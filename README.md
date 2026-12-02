@@ -1,6 +1,8 @@
 # codeprint
 
-codeprint is a Claude Code plugin that learns how you write Vue code while Claude builds a real feature in your repo, and asks you only about the habits your code leaves open.
+codeprint is a Claude Code plugin that teaches Claude your Vue code style by letting you pick between two versions of the code it is about to write.
+
+**You don't write code. You choose.** Claude writes every line. Where your repo doesn't already show how you like things done, it shows you the same piece of code written two ways, side by side, and you pick the one that looks like yours. Press <kbd>A</kbd> or <kbd>B</kbd>. That's the whole job: a few picks, about two minutes per feature, and each pick is remembered so you aren't asked again.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/scorer-dark.png">
@@ -56,10 +58,10 @@ This is a real question Claude wrote while adding a Notes page to [v3-admin-vite
 3. **What it changes** in this feature.
 4. **Option A and option B**: the code about to be written, two ways. They differ in one thing, and the lines that differ are marked.
 5. **Best guess**, selected before you answer.
-6. **Ways out**: write your own version, skip this question, or use best guesses for the rest. Closing the tab does the same.
+6. **Ways out**: skip this question, or use best guesses for the rest. Closing the tab does the same. If neither version is right, you can also type the one you'd prefer; it's optional and never needed.
 7. **Your style so far**: what is settled, what you confirmed, what is still a guess.
 
-Press <kbd>A</kbd> or <kbd>B</kbd> to pick. A question can also show one version to rate from 1 "Not me" to 4 "That's me". Writing your own version counts most.
+Press <kbd>A</kbd> or <kbd>B</kbd> to pick. A question can also show one version to rate from 1 "Not me" to 4 "That's me". You never have to write code; typing your own version is there for when neither fits, and counts most when you do.
 
 ## Install
 

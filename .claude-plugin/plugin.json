@@ -2,7 +2,7 @@
   "name": "codeprint",
   "displayName": "codeprint",
   "version": "0.3.0",
-  "description": "Learns how you write code while Claude builds a real feature: reads the repo, asks a few side-by-side questions up front, and records your confirmed conventions for every later session.",
+  "description": "Teaches Claude your code style: you pick between two versions of the code it is about to write, it builds the feature in the style you chose, and remembers your picks for every later session.",
   "author": {
     "name": "codeprint contributors",
     "url": "https://github.com/telkdev/codeprint"
