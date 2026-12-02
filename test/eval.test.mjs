@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { evaluate, gradeBatch, gradeConformance, gradeScan, report, JARGON, MIN_SCAN, WEIGHTS } from '../eval/score.mjs';
+import { evaluate, gradeBatch, gradeConformance, gradeScan, readHabitCounts, report, JARGON, MIN_SCAN, WEIGHTS } from '../eval/score.mjs';
 import { mergeScan } from '../skills/codeprint/scripts/profile-core.mjs';
 import { scanVue } from '../skills/codeprint/scripts/scan-vue.mjs';
 
@@ -148,4 +148,19 @@ test('fixtures are real projects: exact dependency versions, vitest configured, 
     const config = readdirSync(join(EVAL, 'fixtures', name)).find((f) => /^vite\.config\.[jt]s$/.test(f));
     assert.match(readFileSync(join(EVAL, 'fixtures', name, config), 'utf8'), /environment: 'jsdom'/);
   }
+});
+
+test('conformance: composable extraction is judged from the new files, only when a run asks for it', () => {
+  const page = { path: 'src/pages/a/index.vue', src: '<script setup lang="ts">\nimport { getAApi } from "./apis"\ngetAApi()\n</script>\n' };
+  const thin = { path: 'src/pages/a/index.vue', src: '<script setup lang="ts">\nimport { useA } from "./composables/useA"\nconst { list } = useA()\n</script>\n' };
+  const composable = { path: 'src/pages/a/composables/useA.ts', src: 'import { getAApi } from "../apis"\nexport function useA() { getAApi() }\n' };
+  const counts = (files) => readHabitCounts(files, {})[0].counts;
+  assert.deepEqual(counts([page]), { inline: 1, extract: 0 });
+  assert.deepEqual(counts([thin, composable]), { inline: 0, extract: 1 });
+  assert.deepEqual(counts([page, composable]), { inline: 1, extract: 1 });
+  assert.deepEqual(counts([{ path: 'src/a.ts', src: 'export const a = 1\n' }]), { inline: 0, extract: 0 });
+  const profile = { habits: [{ id: 'vue.composable-extraction', status: 'confirmed', choice: 'extract' }] };
+  assert.equal(gradeConformance([page], profile, {}).habits.length, 0);
+  assert.deepEqual(gradeConformance([page], profile, {}, { readHabits: true }).habits[0].against, ['inline']);
+  assert.equal(gradeConformance([thin, composable], profile, {}, { readHabits: true }).score, 100);
 });

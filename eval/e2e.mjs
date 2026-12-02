@@ -29,6 +29,11 @@
 //   --without-codeprint with --from: delete .codeprint/, the CLAUDE.md line and the git history first, so the run
 //                      sees the repo as if codeprint had never run (and needs no new npm install)
 //   --baseline         mark the run as a comparison: graded and listed, but not counted in the score
+//   --probe            before the run, ask a separate no-tools session in the same folder to quote the first rule of
+//                      .codeprint/conventions.md from its instructions, or say NONE; the reply is recorded. With
+//                      --claude-md import, a probe that does not quote the rule stops the run: the condition did not take
+//   --share-modules    with --from: link the earlier folder's node_modules instead of copying it (large pnpm installs)
+//   --extra <json>     fields merged into run.json (for example the condition and task of a with/without run)
 //   --name <name>      the run folder: eval/runs/<name>/ (default: task or fixture, plus the date)
 //   --model <id>       optional; Claude Code's default model when left out
 //   --max-turns <n>    default 80
@@ -41,7 +46,7 @@
 //   --no-record        run and report, but write nothing under eval/runs
 //
 // What it does: copies the fixture (without expected.json) to a work dir, makes it a
-// real project (git init, npm install, first commit), runs `claude -p` there with
+// real project (git init, npm ci from its lockfile, first commit), runs `claude -p` there with
 // this plugin loaded via --plugin-dir, saves the stream-json transcript next to the
 // work dir, then checks the repo (type check and tests) and copies into eval/runs/<name>/:
 //   run.json      task, model, date, Claude Code version, stats, checks, "handWritten": false
@@ -52,7 +57,7 @@
 //   final.md      the last thing the model said
 
 import { spawn, spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync, createWriteStream } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync, createWriteStream } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -72,9 +77,11 @@ const sh = (cmd, args, cwd, extra = {}) => spawnSync(cmd, args, { cwd, encoding:
 
 function setUpRepo(fixture, work) {
   const dir = mkdtempSync(join(work, `${fixture}-`));
-  cpSync(join(HERE, 'fixtures', fixture), dir, { recursive: true, filter: (src) => !/[\\/](node_modules|dist)$/.test(src) && !src.endsWith('expected.json') && !src.endsWith('package-lock.json') });
+  cpSync(join(HERE, 'fixtures', fixture), dir, { recursive: true, filter: (src) => !/[\\/](node_modules|dist)$/.test(src) && !src.endsWith('expected.json') });
   writeFileSync(join(dir, '.gitignore'), 'node_modules/\ndist/\n');
-  const install = sh('npm', ['install', '--no-audit', '--no-fund', '--loglevel=error'], dir);
+  // Each fixture has a lockfile resolved against the public registry, so a mirror that lacks a new version cannot break a run.
+  const locked = existsSync(join(dir, 'package-lock.json'));
+  const install = sh('npm', [locked ? 'ci' : 'install', '--no-audit', '--no-fund', '--loglevel=error', ...(locked ? ['--registry=https://registry.npmjs.org'] : [])], dir);
   if (install.status !== 0) throw new Error(`npm install failed in ${dir}:\n${install.stderr}`);
   sh('git', ['init', '-q'], dir);
   commitAll(dir, 'fixture');
@@ -97,11 +104,14 @@ function setUpExternal(real, source, work) {
 }
 
 /** A copy of an earlier run's work dir, so several runs can start from the same repo state. */
-function copyRepo(from, work) {
+function copyRepo(from, work, { shareModules = false } = {}) {
   const source = resolve(from);
   if (!existsSync(join(source, '.git'))) throw new Error(`${source} is not the work dir of an earlier run (no .git)`);
   const dir = mkdtempSync(join(work, `${source.split(/[\\/]/).pop().replace(/-[^-]*$/, '')}-`));
-  cpSync(source, dir, { recursive: true });
+  const modules = join(source, 'node_modules');
+  cpSync(source, dir, { recursive: true, ...(shareModules ? { filter: (src) => src !== modules } : {}) });
+  // A pnpm install is hundreds of MB of links; every run reads the same one. git ignores the link (node_modules).
+  if (shareModules && existsSync(modules)) symlinkSync(realpathSync(modules), join(dir, 'node_modules'), 'dir');
   return dir;
 }
 
@@ -154,6 +164,36 @@ function runClaude({ claude, dir, prompt, plain, model, maxTurns, timeoutMin, an
       out.end(() => done({ code, stderr: stderr.slice(-4000), timedOut, args }));
     });
   });
+}
+
+const PROBE_PROMPT = 'Do not use any tools. Answer only from the instructions already in your context, not from files you could open. '
+  + 'If your instructions include a code conventions file with a "## Rules" section, quote the first rule in it word for word '
+  + '(the bold sentence of its first bullet). If they do not, reply with exactly NONE.';
+/** The first rule of a conventions file: the bold sentence of the first bullet under ## Rules. */
+export function firstRule(conventions) {
+  const rules = conventions.split(/^## Rules\s*$/m)[1] ?? '';
+  return rules.match(/^- \*\*(.+?)\*\*/m)?.[1] ?? null;
+}
+const plainText = (text) => String(text).replace(/[*`_]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+/** Is the conventions file in a new session's context? A no-tools session quotes its first rule, or says NONE. */
+function probeRules({ claude, dir, model }) {
+  const path = join(dir, '.codeprint', 'conventions.md');
+  const expected = existsSync(path) ? firstRule(readFileSync(path, 'utf8')) : null;
+  const env = { ...process.env };
+  delete env.CLAUDECODE;
+  delete env.CODEPRINT_ANSWERS;
+  const args = ['-p', PROBE_PROMPT, '--tools', '', '--max-turns', '2', '--output-format', 'json', '--no-session-persistence', ...(model ? ['--model', model] : [])];
+  const run = spawnSync(claude, args, { cwd: dir, env, encoding: 'utf8', timeout: 300_000, maxBuffer: 16 * 1024 * 1024 });
+  let out = {};
+  try { out = JSON.parse(run.stdout); } catch { /* recorded below as no reply */ }
+  const reply = typeof out.result === 'string' ? out.result.trim() : '';
+  return {
+    prompt: PROBE_PROMPT,
+    expected,
+    reply: reply.slice(0, 500),
+    loaded: Boolean(expected && reply && plainText(reply).includes(plainText(expected))),
+    costUsd: out.total_cost_usd ?? null,
+  };
 }
 
 /** The parts of a stream-json transcript worth keeping. */
@@ -242,7 +282,7 @@ async function main(argv) {
     args: argv,
     options: {
       task: { type: 'string' }, fixture: { type: 'string' }, real: { type: 'string' }, external: { type: 'string' }, prompt: { type: 'string' }, answers: { type: 'string' },
-      repo: { type: 'string' }, from: { type: 'string' }, plain: { type: 'boolean', default: false }, 'claude-md': { type: 'string' }, baseline: { type: 'boolean', default: false }, 'without-codeprint': { type: 'boolean', default: false },
+      repo: { type: 'string' }, from: { type: 'string' }, plain: { type: 'boolean', default: false }, probe: { type: 'boolean', default: false }, 'share-modules': { type: 'boolean', default: false }, extra: { type: 'string' }, 'claude-md': { type: 'string' }, baseline: { type: 'boolean', default: false }, 'without-codeprint': { type: 'boolean', default: false },
       name: { type: 'string' }, model: { type: 'string' },
       'max-turns': { type: 'string', default: '80' }, timeout: { type: 'string', default: '40' },
       claude: { type: 'string', default: 'claude' }, work: { type: 'string', default: join(tmpdir(), 'codeprint-e2e') },
@@ -269,7 +309,7 @@ async function main(argv) {
     throw new Error(`--work ${values.work} is inside a session scratchpad, where Claude Code does not load CLAUDE.md; use a folder outside it (the default is ${join(tmpdir(), 'codeprint-e2e')})`);
   }
   mkdirSync(values.work, { recursive: true });
-  const dir = values.repo ? resolve(values.repo) : values.from ? copyRepo(values.from, values.work) : real ? setUpExternal(real, resolve(values.external), values.work) : setUpRepo(fixture, values.work);
+  const dir = values.repo ? resolve(values.repo) : values.from ? copyRepo(values.from, values.work, { shareModules: values['share-modules'] }) : real ? setUpExternal(real, resolve(values.external), values.work) : setUpRepo(fixture, values.work);
   if (values['without-codeprint']) {
     if (!values.from) throw new Error('--without-codeprint needs --from');
     rmSync(join(dir, '.codeprint'), { recursive: true, force: true });
@@ -286,6 +326,16 @@ async function main(argv) {
   rmSync(join(dir, '.codeprint', 'tmp'), { recursive: true, force: true });
   const base = commitAll(dir, `before ${name}`);
   const transcriptPath = `${dir}.${name}.jsonl`;
+  const extra = values.extra ? JSON.parse(values.extra) : {};
+
+  let probe = null;
+  if (values.probe) {
+    probe = probeRules({ claude: values.claude, dir, model: values.model });
+    process.stderr.write(`e2e: ${name}: probe ${probe.loaded ? 'quoted the first rule' : `did not quote it (${probe.reply.slice(0, 80)})`}\n`);
+    if (values['claude-md'] === 'import' && !probe.loaded) {
+      throw new Error(`the probe in ${dir} did not find the rules in context, so this is not an import run; nothing recorded`);
+    }
+  }
 
   process.stderr.write(`e2e: ${name}: running in ${dir}\n`);
   const run = await runClaude({ claude: values.claude, dir, prompt, plain: values.plain, model: values.model, maxTurns: Number(values['max-turns']), timeoutMin: Number(values.timeout), answers, transcriptPath, allow: values.allow, mode: values.mode });
@@ -322,6 +372,7 @@ async function main(argv) {
     ...(values['claude-md'] ? { claudeMd: values['claude-md'] } : {}),
     ...(values['without-codeprint'] ? { codeprint: 'none: .codeprint/ and its git history removed before the run' } : {}),
     ...(values.baseline ? { baseline: true } : {}),
+    ...(probe ? { probe } : {}),
     model: values.model || 'default',
     date,
     claudeVersion: summary.claudeVersion,
@@ -336,7 +387,10 @@ async function main(argv) {
     permissionDenials: summary.permissionDenials,
     toolErrors: summary.toolErrors,
     toolUses: summary.toolUses,
+    // Did the session go looking for codeprint's files itself (a Read, Grep, Glob or command naming .codeprint)?
+    openedCodeprint: summary.toolUses.filter((t) => /\.codeprint\b/.test(t.detail)).length,
     note: '',
+    ...extra,
   };
   // Recorded runs go in the repo: keep local paths out of them.
   const clean = (text) => text.split(dir).join('<repo>').split(ROOT).join('<plugin>');

@@ -1,0 +1,23 @@
+{
+  "real": "v3-admin-vite",
+  "answers": "eval/answers/ww-v3-admin-vite.json",
+  "conditions": {
+    "with": "fresh copy with the learned .codeprint/ and CLAUDE.md holding @.codeprint/conventions.md",
+    "files-only": "fresh copy with the learned .codeprint/, no import line",
+    "without": "fresh copy with no .codeprint/ and no import line (the plain repo)"
+  },
+  "repeats": 3,
+  "habits": {
+    "vue.fetch-location": { "learned": "composable", "repo": "component 3, store 1, composable 0", "class": "against", "repoGuidance": "the repo's own CRUD skill calls the API from the page" },
+    "vue.composable-extraction": { "learned": "extract", "repo": "inline 3, extract 1", "class": "against", "repoGuidance": "AGENTS.md: no abstractions for one-off code" },
+    "vue.object-state": { "learned": "ref", "repo": "reactive 5, ref 1", "class": "against", "repoGuidance": ".cursor/rules/vue.mdc prefers ref" },
+    "vue.vfor-key": { "learned": "id", "repo": "index 7, id 4", "class": "against", "repoGuidance": ".cursor/rules/vue.mdc: avoid the index" },
+    "vue.async-style": { "learned": "then", "repo": "then 5, async-await 4", "class": "with-majority", "repoGuidance": "the repo's CRUD skill uses .then()" },
+    "vue.v-model": { "learned": "define-model", "repo": "define-model 2", "class": "with-majority" },
+    "vue.emits-declaration": { "learned": "typed", "repo": "typed 1", "class": "with-majority" }
+  },
+  "tasks": {
+    "ww-1": "Add an Announcements page in src/pages/announcements. It loads announcements (id, title, author, publishedAt, pinned) from GET /announcements with page and size query parameters, shows them as a list of cards (one el-card per announcement) with a loading indicator and pagination, and has a \"pinned only\" switch that reloads the list. Write the request and response types, and add a route for the page. Do not ask me questions: make reasonable choices, run the type check, and finish.",
+    "ww-2": "Add a reusable FeedbackDialog component in src/common/components/FeedbackDialog/. It is an el-dialog whose visibility the parent controls with v-model. Inside is a form with a required category select, whose options ({ id, name }) are loaded from GET /feedback/categories, and a required message textarea. On submit it posts { categoryId, message } to POST /feedback, closes, and tells the parent that feedback was sent, with the new feedback's id. Do not wire it into any page. Do not ask me questions: make reasonable choices, run the type check, and finish."
+  }
+}

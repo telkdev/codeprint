@@ -1,0 +1,11 @@
+{
+  "vue.object-state": "ref",
+  "vue.fetch-location": "composable",
+  "vue.vfor-key": "id",
+  "vue.composable-extraction": "extract",
+  "vue.async-style": "then",
+  "vue.v-model": "define-model",
+  "vue.emits-declaration": "typed",
+  "vue.test-library": "test-utils",
+  "vue.test-mount": "shallow"
+}

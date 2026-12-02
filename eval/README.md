@@ -50,7 +50,7 @@ Results, habit by habit, are in the report. In short: the scanner as it was at t
 | `notes-tiny` | Three components and a few helpers: too small to show most habits |
 | `admin-legacy` | Options API, JavaScript, Vuex, kebab-case files grouped by feature, `.then()` chains, `handleX` methods, index keys, `shallowMount` |
 
-To try a fixture by hand: copy it somewhere outside this repo, then `npm install`, `npm test`, and `npm run typecheck` (the TypeScript ones). Installed files are ignored by git and by the scanner.
+To try a fixture by hand: copy it somewhere outside this repo, then `npm ci`, `npm test`, and `npm run typecheck` (the TypeScript ones). Installed files are ignored by git and by the scanner. Each fixture has a `package-lock.json` resolved against the public npm registry, committed since 002 (before, fixtures had none, and a registry mirror that lacked a just-published version broke installs mid-run); `npm ci` from it installs the same versions every time.
 
 `expected.json` lists, for each habit the scanner counts, the status the fixture was built to have (`consistent`, `split` or `silent`) and the choice where it is consistent. It is written from the design of the fixture. Do not regenerate it from scanner output: that would make the grader agree with whatever the scanner does.
 
@@ -140,7 +140,7 @@ node eval/e2e.mjs --fixture shop-consistent --prompt scan --name shop-consistent
 node eval/e2e.mjs --task dashboard-split-2 --repo <work dir printed by the first run> --name dashboard-split-2-after-1
 ```
 
-It copies the fixture (without `expected.json`) to a temporary folder, makes it a real project (`npm install`, `git init`, a first commit), and runs `claude -p "/codeprint:codeprint <prompt>"` there with this checkout loaded through `--plugin-dir`, in `acceptEdits` mode with `node`, `npm`, `npx`, `git` and a few read-only commands allowed (`--allow` and `--mode` change that). The stream-json transcript is saved next to the work folder. Afterwards it runs the fixture's own type check and tests, and writes the folder above with `"handWritten": false`. Local paths are replaced by `<repo>` and `<plugin>`. `--repo` reuses an earlier run's folder, for a second feature on a repo codeprint already knows. Run `node eval/e2e.mjs` without arguments for the options.
+It copies the fixture (without `expected.json`) to a temporary folder, makes it a real project (`npm ci` from the fixture's committed lockfile, `git init`, a first commit), and runs `claude -p "/codeprint:codeprint <prompt>"` there with this checkout loaded through `--plugin-dir`, in `acceptEdits` mode with `node`, `npm`, `npx`, `git` and a few read-only commands allowed (`--allow` and `--mode` change that). The stream-json transcript is saved next to the work folder. Afterwards it runs the fixture's own type check and tests, and writes the folder above with `"handWritten": false`. Local paths are replaced by `<repo>` and `<plugin>`. `--repo` reuses an earlier run's folder, for a second feature on a repo codeprint already knows. Run `node eval/e2e.mjs` without arguments for the options.
 
 **A later session, without the plugin.** To check that a scan's rules reach the next session (`scan`, then a new session that only has `CLAUDE.md`), copy the scan's work folder and run a plain prompt there:
 
@@ -247,6 +247,28 @@ What this adds to the 0.4.0 runs: on a mixed repo, rules settled by `learn` chan
 The developer's own time in a learn session was not measured with a person: 7 to 9 questions at the page's estimate of 30 seconds each is about 4 minutes, and Claude's preparation before the first round took about 1 to 2 minutes of the 2 to 2.5 minutes each session ran.
 
 Task lists were widened after real runs showed what the features touch: `admin-legacy-1` (an audit-log page that loads data) now lists loading state, failure reporting and styling, and `notes-tiny-1` (a new filter component) folder layout and styling. The `only-touched-habits` failures left in the report are cases where the model asked about something the task list does not name but the feature arguably does touch (v-model for a menu, how a new composable holds state). Read them as a limit of hand-written touch lists as much as a fault of the run.
+
+#### With and without the rules, repeated, on a real project (002)
+
+The question: does a later, ordinary session (plugin not loaded) write different code because `learn` settled some habits? The 0.5.0 runs said "yes" once, on a fixture. This round repeats it on v3-admin-vite. The design below was written and committed before any of its runs; [ww/design.json](ww/design.json) holds the same in a form the scorer reads.
+
+**Learned state.** One `learn` session on v3-admin-vite at the pinned commit, headless, with the answers in [answers/ww-v3-admin-vite.json](answers/ww-v3-admin-vite.json), recorded as `ww-learn`. Its `.codeprint/` is then frozen and used unchanged by every treatment run. The answers are a realistic mix for this repo's owner. Against the majority of the existing code: fetch data in a composable (the code: 3 pages and 1 store call the API, 0 composables), extract logic into a composable early (inline 3, extract 1), hold object state in `ref()` (reactive 5, ref 1), key `v-for` by id (index 7, id 4). With the majority: `.then()` chains (then 5, await 4), `defineModel()`, typed emits, Vue Test Utils with `shallowMount`. The repo's own guidance pulls both ways, and that is part of the test: its `.cursor/rules` prefer `ref` and say not to key by index, while its `.claude/skills/v3-create-crud` skill calls the API from the page with `.then()`. So the cleanest signal is the two habits nothing in the repo supports (fetching in a composable, extracting early); `ref` and id keys are against the code but not against its written rules. If `learn` does not ask about one of these habits, it drops out of the scoring and that is said.
+
+**Conditions.** Each run starts from a fresh copy of the repo at the pinned commit (the same install), in a normal folder under `/tmp/claude-0/ww/` (not a session scratchpad), plugin not loaded, default model, default allowed tools of `e2e.mjs`:
+
+1. **with**: the learned `.codeprint/` committed, and `@.codeprint/conventions.md` appended to `CLAUDE.md` (which already imports `AGENTS.md`).
+2. **files-only**: the learned `.codeprint/` committed, no import line.
+3. **without**: no `.codeprint/`, no line, git history reset to one commit: the plain repo.
+
+**Tasks.** Two, fixed wording, no mention of codeprint, rules or conventions ([ww/design.json](ww/design.json)): `ww-1`, an Announcements page with a list of cards loaded from an API, a loading indicator, pagination and a filter switch, plus a route; `ww-2`, a reusable FeedbackDialog opened with `v-model`, with a form whose select options come from an API, that posts and tells the parent. Both end "Do not ask me questions: make reasonable choices, run the type check, and finish", because the repo's `AGENTS.md` tells Claude to stop and ask when unsure, and a headless run cannot answer.
+
+**Repeats.** 3 per condition per task: 18 runs.
+
+**Checking the condition took effect.** Before every run, `e2e.mjs --probe` asks a separate no-tools session in the same folder to quote the first rule of the conventions file from its instructions, or say NONE, and records the reply. A "with" run whose probe does not quote the rule is refused, not recorded. Afterwards each run records whether the session opened `.codeprint/` on its own (any tool call naming it).
+
+**Scoring.** Per run, for each learned habit the new files show: followed, not followed (any use of another option counts as not followed), or not applicable (the new code does not show the habit). By the scanner's detectors on the files the run created (`gradeConformance` in `score.mjs`), against the frozen learned profile in all three conditions. `composable-extraction` has no detector in the scanner; `score.mjs` gets a file-level check for it (a new `useX` file: extracted; a new component that fetches and no new `useX` file: inline). A second, separate pass of notes by reading the code covers what a regex cannot decide. Also recorded: type check, lint and tests after the run, turns, cost, and whether the session opened `.codeprint/`.
+
+**Report.** Per condition, adherence on the four against-majority habits, as followed out of applicable, with the spread across the three repeats of each task. No significance tests: with 3 runs per cell, a difference of 3 of 3 against 0 of 3 is worth reporting, 2 of 3 against 1 of 3 is not.
 
 ### Calibration runs
 

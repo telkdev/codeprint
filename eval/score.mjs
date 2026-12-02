@@ -201,7 +201,7 @@ function listFiles(dir, base = dir) {
 
 // --- 3. conformance ---------------------------------------------------------------
 
-function readTree(dir) {
+export function readTree(dir) {
   const files = [];
   const walk = (current) => {
     for (const entry of readdirSync(current, { withFileTypes: true })) {
@@ -215,14 +215,29 @@ function readTree(dir) {
 }
 
 /**
+ * File-level checks for habits the scanner leaves to reading, where the new files alone decide it.
+ * Only composable-extraction for now: a new useX file means logic was extracted; a new component
+ * that calls the network itself means it was kept inline. Both at once counts both.
+ * @returns {{ id: string, counts: Record<string, number> }[]}
+ */
+export function readHabitCounts(files, stack) {
+  const code = files.filter((f) => !/\.(spec|test)\.[jt]sx?$/.test(f.path));
+  const extracted = code.some((f) => /\.(?:[jt]sx?|mjs)$/.test(f.path) && /^use[A-Z]/.test(f.path.split('/').pop()));
+  const fetchesInline = scanFiles(code.filter((f) => f.path.endsWith('.vue')), stack).habits.find((h) => h.id === 'vue.fetch-location').counts.component > 0;
+  return [{ id: 'vue.composable-extraction', counts: { inline: fetchesInline ? 1 : 0, extract: extracted ? 1 : 0 } }];
+}
+
+/**
  * Do new files follow the settled habits? Uses the scanner's own detectors on
- * the new files only, so it can only judge habits the scanner can count.
+ * the new files only, so it can only judge habits the scanner can count, plus,
+ * with readHabits, the file-level checks in readHabitCounts.
  * @param {{ path: string, src: string }[]} files  the code the skill wrote
  * @param {object} profile  what was settled when it wrote them
  * @param {object} stack    readStack() of the repo
+ * @param {{ readHabits?: boolean }} [options]
  */
-export function gradeConformance(files, profile, stack) {
-  const { habits: found } = scanFiles(files, stack);
+export function gradeConformance(files, profile, stack, { readHabits = false } = {}) {
+  const found = [...scanFiles(files, stack).habits, ...(readHabits ? readHabitCounts(files, stack) : [])];
   const habits = [];
   for (const habit of profile.habits.filter((h) => SETTLED.has(h.status))) {
     const counts = found.find((f) => f.id === habit.id)?.counts;
@@ -280,7 +295,7 @@ export function gradeRun(dir, tasks) {
       const habit = profile.habits.find((h) => h.id === habitId);
       if (habit) Object.assign(habit, { status: 'confirmed', choice });
     }
-    result.conformance = gradeConformance(readTree(join(dir, 'files')), profile, fixtureDir ? readStack(fixtureDir) : run.stack ?? {});
+    result.conformance = gradeConformance(readTree(join(dir, 'files')), profile, fixtureDir ? readStack(fixtureDir) : run.stack ?? {}, { readHabits: Boolean(run.readChecks) });
   }
 
   result.calibration = Object.values(result.expect).includes('low');
