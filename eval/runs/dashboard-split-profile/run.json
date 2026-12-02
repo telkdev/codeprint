@@ -1,0 +1,53 @@
+{
+  "fixture": "dashboard-split",
+  "handWritten": false,
+  "prompt": "/codeprint:codeprint profile",
+  "model": "default",
+  "date": "2026-12-02",
+  "claudeVersion": "2.1.334",
+  "answersFile": null,
+  "allowedTools": "Read,Edit,Write,Glob,Grep,Skill,Bash(node:*),Bash(npm:*),Bash(npx:*),Bash(git:*),Bash(ls:*),Bash(mkdir:*),Bash(cat:*),Bash(cp:*)",
+  "profile": "profile-before.json",
+  "confirmed": {},
+  "checks": {
+    "exitCode": 0,
+    "timedOut": false,
+    "batchValid": null,
+    "questions": 0,
+    "guessed": null,
+    "typecheck": null,
+    "test": null,
+    "profileWritten": true,
+    "conventionsWritten": true,
+    "changesFiles": [
+      "2026-12-02-add-saved-views-named-sets-of-filters-and-a-menu-to-switch-b.json",
+      "2026-12-02-alerts-panel-with-dismiss.json",
+      "2026-12-02-review.json"
+    ],
+    "claudeMdChanged": false,
+    "claudeMdImport": "unasked"
+  },
+  "stats": {
+    "turns": 2,
+    "costUsd": 0.0802962,
+    "durationSeconds": 8,
+    "usage": {
+      "input": 4,
+      "output": 545,
+      "cacheRead": 74742,
+      "cacheWrite": 16841
+    },
+    "resultSubtype": "success",
+    "isError": false
+  },
+  "skillListed": true,
+  "permissionDenials": [],
+  "toolErrors": [],
+  "toolUses": [
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" show --profile .codeprint/profile.json"
+    }
+  ],
+  "note": ""
+}

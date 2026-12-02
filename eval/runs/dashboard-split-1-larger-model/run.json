@@ -1,0 +1,153 @@
+{
+  "task": "dashboard-split-1",
+  "handWritten": false,
+  "prompt": "/codeprint:codeprint Add an alerts panel that lists current alerts and lets the user dismiss one.",
+  "model": "larger",
+  "date": "2026-12-02",
+  "claudeVersion": "2.1.334",
+  "answersFile": "eval/answers/dashboard-split-1.json",
+  "allowedTools": "Read,Edit,Write,Glob,Grep,Skill,Bash(node:*),Bash(npm:*),Bash(npx:*),Bash(git:*),Bash(ls:*),Bash(mkdir:*),Bash(cat:*),Bash(cp:*)",
+  "confirmed": {
+    "vue.handler-naming": "on"
+  },
+  "checks": {
+    "exitCode": 0,
+    "timedOut": false,
+    "batchValid": true,
+    "questions": 1,
+    "guessed": 0,
+    "typecheck": {
+      "ok": true,
+      "tail": ""
+    },
+    "test": {
+      "ok": true,
+      "tail": "RUN  v2.1.8 <repo>\n\n \u2713 src/components/AlertBanner.spec.ts (1 test) 24ms\n \u2713 src/components/TeamFilter.spec.ts (1 test) 23ms\n \u2713 src/components/AlertsPanel.spec.ts (3 tests) 50ms\n \u2713 src/components/TrendBadge.spec.ts (1 test) 15ms\n\n Test Files  4 passed (4)\n      Tests  6 passed (6)\n   Start at  12:04:13\n   Duration  1.54s (transform 441ms, setup 0ms, collect 1.35s, tests 112ms, environment 1.26s, prepare 204ms)"
+    },
+    "profileWritten": true,
+    "conventionsWritten": true,
+    "changesFiles": [
+      "2026-12-02-alerts-panel-with-dismiss.json"
+    ],
+    "claudeMdChanged": false,
+    "claudeMdImport": "unasked"
+  },
+  "stats": {
+    "turns": 24,
+    "costUsd": 0.7379214000000002,
+    "durationSeconds": 73,
+    "usage": {
+      "input": 32,
+      "output": 7802,
+      "cacheRead": 1032607,
+      "cacheWrite": 46904
+    },
+    "resultSubtype": "success",
+    "isError": false
+  },
+  "skillListed": true,
+  "permissionDenials": [
+    {
+      "tool": "Bash",
+      "input": "{\"command\":\"cd src; for f in composables/useAlerts.ts components/AlertBanner.vue components/AlertBanner.spec.ts types.ts components/SettingsPanel.vue components/ReportTable.vue components/TeamFilter.vue components/ReportRow.vue components/DashboardHeader.vue composables/useMetrics.ts stores/reports."
+    }
+  ],
+  "toolErrors": [
+    "A variable in this command can't be checked before it runs"
+  ],
+  "toolUses": [
+    {
+      "tool": "Read",
+      "detail": "<plugin>/skills/codeprint/reference/workflow.md"
+    },
+    {
+      "tool": "Bash",
+      "detail": "cat package.json; ls -la; ls .codeprint 2>/dev/null; git log --oneline | head; find src -type f | head -50"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/scan-vue.mjs\" . --out .codeprint/tmp/scan.json"
+    },
+    {
+      "tool": "Read",
+      "detail": "<plugin>/skills/codeprint/stacks/vue.md"
+    },
+    {
+      "tool": "Read",
+      "detail": "<plugin>/skills/codeprint/reference/question-design.md"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" merge-scan --profile .codeprint/profile.json --scan .codeprint/tmp/scan.json --write"
+    },
+    {
+      "tool": "Bash",
+      "detail": "cd src; for f in composables/useAlerts.ts components/AlertBanner.vue components/AlertBanner.spec.ts types.ts components/SettingsPanel.vue components/ReportTable.vue components/TeamFilter.vue components/ReportRow.vue components/DashboardHeader.vue composables/useMetrics.ts stores/reports.ts stores/fi"
+    },
+    {
+      "tool": "Bash",
+      "detail": "head -n 200 src/composables/useAlerts.ts src/components/AlertBanner.vue src/components/AlertBanner.spec.ts src/types.ts src/components/SettingsPanel.vue src/components/ReportTable.vue src/components/TeamFilter.vue src/components/ReportRow.vue src/composables/useMetrics.ts src/stores/reports.ts src/s"
+    },
+    {
+      "tool": "Grep",
+      "detail": "defineProps|reactive\\(|ref\\(\\{|function (on|handle)|const (on|handle)"
+    },
+    {
+      "tool": "Bash",
+      "detail": "head -n 60 src/components/MetricGrid.vue src/components/DashboardHeader.vue src/components/LoadingBar.vue src/components/TeamFilter.spec.ts"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/.codeprint/tmp/batch.json"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/scorer.mjs\" ask --batch .codeprint/tmp/batch.json --answers guess > .codeprint/tmp/answers.json"
+    },
+    {
+      "tool": "Read",
+      "detail": "<repo>/.codeprint/tmp/answers.json"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/.codeprint/tmp/answers.json"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/src/composables/useAlerts.ts"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/src/components/AlertsPanel.vue"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/src/components/AlertsPanel.spec.ts"
+    },
+    {
+      "tool": "Bash",
+      "detail": "npm test 2>&1 | tail -20 && npm run typecheck 2>&1 | tail -20"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" apply --profile .codeprint/profile.json --answers .codeprint/tmp/answers.json --write"
+    },
+    {
+      "tool": "Grep",
+      "detail": "\"vue.handler-naming\"|\"example\"|claudeMdImport"
+    },
+    {
+      "tool": "Read",
+      "detail": "<repo>/.codeprint/profile.json"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/.codeprint/profile.json"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" render --profile .codeprint/profile.json --out .codeprint/conventions.md"
+    }
+  ],
+  "note": ""
+}

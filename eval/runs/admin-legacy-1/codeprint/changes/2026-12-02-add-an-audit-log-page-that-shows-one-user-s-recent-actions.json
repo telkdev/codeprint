@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-02",
+  "feature": "Add an audit-log page that shows one user's recent actions",
+  "cap": 4,
+  "edits": [
+    {
+      "op": "replace",
+      "habitId": "vue.loading-state",
+      "before": {
+        "status": "silent",
+        "choice": "flags",
+        "confidence": 0.2
+      },
+      "after": {
+        "status": "guessed",
+        "choice": "flags",
+        "confidence": 0.3
+      },
+      "reason": "not answered; went with best guess \"An isLoading flag and an error ref\"",
+      "sourceAnswerId": "q1"
+    },
+    {
+      "op": "add",
+      "habitId": "vue.error-reporting",
+      "before": {
+        "status": "silent",
+        "choice": null,
+        "confidence": 0
+      },
+      "after": {
+        "status": "guessed",
+        "choice": "error-state",
+        "confidence": 0.3
+      },
+      "reason": "not answered; went with best guess \"Keep it in state and show it inline\"",
+      "sourceAnswerId": "q2"
+    }
+  ],
+  "learned": [
+    "Best guess for now: track requests with an isLoading ref and an error ref. Not confirmed.",
+    "Best guess for now: when a user action fails, keep the error in state and show it next to the control. Not confirmed."
+  ]
+}

@@ -32,7 +32,7 @@ test('counts the habits of the fixture repo', () => {
     'vue.store-style': { setup: 1, options: 0 },
     'vue.state-library': { pinia: 1, vuex: 0 },
     'vue.block-order': { 'script-first': 3, 'template-first': 1 },
-    'vue.styling': { scoped: 3, modules: 0, utility: 0 },
+    'vue.styling': { scoped: 3, modules: 0, utility: 0, global: 0 },
     'vue.handler-naming': { on: 2, handle: 1 },
     'vue.file-naming': { pascal: 3, kebab: 1 },
     'vue.folder-layout': { 'by-feature': 0, 'by-type': 4 },

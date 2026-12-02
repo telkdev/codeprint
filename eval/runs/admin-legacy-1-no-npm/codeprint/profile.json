@@ -1,0 +1,818 @@
+{
+  "version": 1,
+  "stack": "vue",
+  "updated": "2026-12-02",
+  "scannedAt": "2026-12-02",
+  "budget": 5,
+  "claudeMdImport": "unasked",
+  "habits": [
+    {
+      "id": "vue.component-api",
+      "stack": "vue",
+      "title": "How components are written",
+      "options": [
+        {
+          "id": "script-setup",
+          "label": "<script setup>",
+          "rule": "Write components with <script setup>."
+        },
+        {
+          "id": "define-component",
+          "label": "defineComponent()",
+          "rule": "Write components with defineComponent() and a setup() function."
+        },
+        {
+          "id": "options-api",
+          "label": "Options API",
+          "rule": "Write components with the Options API."
+        }
+      ],
+      "status": "consistent",
+      "choice": "options-api",
+      "confidence": 0.83,
+      "evidence": {
+        "counts": {
+          "script-setup": 0,
+          "define-component": 0,
+          "options-api": 10
+        },
+        "examples": [
+          "src/modules/billing/invoice-table.vue",
+          "src/modules/billing/payment-status.vue",
+          "src/modules/billing/plan-badge.vue"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-02",
+          "feature": null,
+          "source": "scan",
+          "detail": "10 of 10 files use \"Options API\""
+        }
+      ]
+    },
+    {
+      "id": "vue.script-lang",
+      "stack": "vue",
+      "title": "TypeScript or JavaScript in components",
+      "options": [
+        {
+          "id": "ts",
+          "label": "TypeScript",
+          "rule": "Use TypeScript in components (lang=\"ts\")."
+        },
+        {
+          "id": "js",
+          "label": "JavaScript",
+          "rule": "Use plain JavaScript in components."
+        }
+      ],
+      "status": "consistent",
+      "choice": "js",
+      "confidence": 0.83,
+      "evidence": {
+        "counts": {
+          "ts": 0,
+          "js": 10
+        },
+        "examples": [
+          "src/modules/billing/invoice-table.vue",
+          "src/modules/billing/payment-status.vue",
+          "src/modules/billing/plan-badge.vue"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-02",
+          "feature": null,
+          "source": "scan",
+          "detail": "10 of 10 files use \"JavaScript\""
+        }
+      ]
+    },
+    {
+      "id": "vue.props-declaration",
+      "stack": "vue",
+      "title": "How props are declared",
+      "options": [
+        {
+          "id": "type-based",
+          "label": "Props typed with a TypeScript type",
+          "rule": "Declare props with a TypeScript type: defineProps<Props>()."
+        },
+        {
+          "id": "runtime",
+          "label": "Props as a runtime object",
+          "rule": "Declare props with a runtime object: defineProps({ ... })."
+        }
+      ],
+      "status": "silent",
+      "choice": null,
+      "confidence": 0,
+      "evidence": {
+        "counts": {
+          "type-based": 0,
+          "runtime": 0
+        },
+        "examples": []
+      },
+      "history": []
+    },
+    {
+      "id": "vue.emits-declaration",
+      "stack": "vue",
+      "title": "How emitted events are declared",
+      "options": [
+        {
+          "id": "typed",
+          "label": "Emits typed with a TypeScript type",
+          "rule": "Declare emits with a TypeScript type: defineEmits<{ ... }>()."
+        },
+        {
+          "id": "runtime",
+          "label": "Emits as a list of names",
+          "rule": "Declare emits as a list of event names: defineEmits([...])."
+        }
+      ],
+      "status": "silent",
+      "choice": null,
+      "confidence": 0,
+      "evidence": {
+        "counts": {
+          "typed": 0,
+          "runtime": 0
+        },
+        "examples": []
+      },
+      "history": []
+    },
+    {
+      "id": "vue.v-model",
+      "stack": "vue",
+      "title": "How a component supports v-model",
+      "options": [
+        {
+          "id": "define-model",
+          "label": "defineModel()",
+          "rule": "Support v-model with defineModel()."
+        },
+        {
+          "id": "prop-emit",
+          "label": "modelValue prop + update event",
+          "rule": "Support v-model with a modelValue prop and an update:modelValue emit."
+        }
+      ],
+      "status": "consistent",
+      "choice": "prop-emit",
+      "confidence": 0.6,
+      "evidence": {
+        "counts": {
+          "define-model": 0,
+          "prop-emit": 3
+        },
+        "examples": [
+          "src/modules/shared/text-field.vue",
+          "src/modules/shared/toggle-switch.vue",
+          "src/modules/users/role-picker.vue"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-02",
+          "feature": null,
+          "source": "scan",
+          "detail": "3 of 3 files use \"modelValue prop + update event\""
+        }
+      ]
+    },
+    {
+      "id": "vue.object-state",
+      "stack": "vue",
+      "title": "How object state is held",
+      "options": [
+        {
+          "id": "ref",
+          "label": "ref() for objects too",
+          "rule": "Hold object state in ref(), not reactive()."
+        },
+        {
+          "id": "reactive",
+          "label": "reactive() for objects",
+          "rule": "Hold object state in reactive()."
+        }
+      ],
+      "status": "silent",
+      "choice": null,
+      "confidence": 0,
+      "evidence": {
+        "counts": {
+          "ref": 0,
+          "reactive": 0
+        },
+        "examples": []
+      },
+      "history": []
+    },
+    {
+      "id": "vue.store-style",
+      "stack": "vue",
+      "title": "How Pinia stores are written",
+      "options": [
+        {
+          "id": "setup",
+          "label": "Setup stores (a function)",
+          "rule": "Write Pinia stores as setup stores: defineStore(id, () => { ... })."
+        },
+        {
+          "id": "options",
+          "label": "Option stores (state/getters/actions)",
+          "rule": "Write Pinia stores as option stores with state, getters and actions."
+        }
+      ],
+      "status": "silent",
+      "choice": null,
+      "confidence": 0,
+      "evidence": {
+        "counts": {
+          "setup": 0,
+          "options": 0
+        },
+        "examples": []
+      },
+      "history": []
+    },
+    {
+      "id": "vue.state-library",
+      "stack": "vue",
+      "title": "Which library holds shared state",
+      "options": [
+        {
+          "id": "pinia",
+          "label": "Pinia",
+          "rule": "Keep shared state in Pinia stores."
+        },
+        {
+          "id": "vuex",
+          "label": "Vuex",
+          "rule": "Keep shared state in the Vuex store."
+        }
+      ],
+      "status": "consistent",
+      "choice": "vuex",
+      "confidence": 0.67,
+      "evidence": {
+        "counts": {
+          "pinia": 0,
+          "vuex": 4
+        },
+        "examples": [
+          "src/modules/billing/invoice-table.vue",
+          "src/modules/billing/payment-status.vue",
+          "src/modules/users/user-list.vue"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-02",
+          "feature": null,
+          "source": "scan",
+          "detail": "4 of 4 files use \"Vuex\""
+        }
+      ]
+    },
+    {
+      "id": "vue.block-order",
+      "stack": "vue",
+      "title": "Order of blocks in a component file",
+      "options": [
+        {
+          "id": "script-first",
+          "label": "Script, then template",
+          "rule": "Order component blocks: <script>, <template>, <style>."
+        },
+        {
+          "id": "template-first",
+          "label": "Template, then script",
+          "rule": "Order component blocks: <template>, <script>, <style>."
+        }
+      ],
+      "status": "consistent",
+      "choice": "template-first",
+      "confidence": 0.83,
+      "evidence": {
+        "counts": {
+          "script-first": 0,
+          "template-first": 10
+        },
+        "examples": [
+          "src/modules/billing/invoice-table.vue",
+          "src/modules/billing/payment-status.vue",
+          "src/modules/billing/plan-badge.vue"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-02",
+          "feature": null,
+          "source": "scan",
+          "detail": "10 of 10 files use \"Template, then script\""
+        }
+      ]
+    },
+    {
+      "id": "vue.styling",
+      "stack": "vue",
+      "title": "How components are styled",
+      "options": [
+        {
+          "id": "scoped",
+          "label": "Scoped CSS",
+          "rule": "Style components with <style scoped>."
+        },
+        {
+          "id": "modules",
+          "label": "CSS modules",
+          "rule": "Style components with CSS modules (<style module>)."
+        },
+        {
+          "id": "utility",
+          "label": "Utility classes",
+          "rule": "Style components with utility classes in the template, not <style> blocks."
+        },
+        {
+          "id": "global",
+          "label": "Plain, unscoped style blocks",
+          "rule": "Style components with a plain <style> block, not scoped and not a CSS module."
+        }
+      ],
+      "status": "consistent",
+      "choice": "global",
+      "confidence": 0.6,
+      "evidence": {
+        "counts": {
+          "scoped": 0,
+          "modules": 0,
+          "utility": 0,
+          "global": 3
+        },
+        "examples": [
+          "src/modules/billing/invoice-table.vue",
+          "src/modules/shared/page-header.vue",
+          "src/modules/users/user-list.vue"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-02",
+          "feature": null,
+          "source": "scan",
+          "detail": "3 of 3 files use \"Plain, unscoped style blocks\""
+        }
+      ]
+    },
+    {
+      "id": "vue.handler-naming",
+      "stack": "vue",
+      "title": "How event handlers are named",
+      "options": [
+        {
+          "id": "on",
+          "label": "onSomething",
+          "rule": "Name event handlers onX (onSubmit, onSelect)."
+        },
+        {
+          "id": "handle",
+          "label": "handleSomething",
+          "rule": "Name event handlers handleX (handleSubmit, handleSelect)."
+        }
+      ],
+      "status": "consistent",
+      "choice": "handle",
+      "confidence": 0.78,
+      "evidence": {
+        "counts": {
+          "on": 0,
+          "handle": 7
+        },
+        "examples": [
+          "src/modules/billing/invoice-table.vue",
+          "src/modules/shared/text-field.vue",
+          "src/modules/shared/toggle-switch.vue"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-02",
+          "feature": null,
+          "source": "scan",
+          "detail": "7 of 7 files use \"handleSomething\""
+        }
+      ]
+    },
+    {
+      "id": "vue.file-naming",
+      "stack": "vue",
+      "title": "How component files are named",
+      "options": [
+        {
+          "id": "pascal",
+          "label": "PascalCase.vue",
+          "rule": "Name component files in PascalCase (OrderRow.vue)."
+        },
+        {
+          "id": "kebab",
+          "label": "kebab-case.vue",
+          "rule": "Name component files in kebab-case (order-row.vue)."
+        }
+      ],
+      "status": "consistent",
+      "choice": "kebab",
+      "confidence": 0.83,
+      "evidence": {
+        "counts": {
+          "pascal": 0,
+          "kebab": 10
+        },
+        "examples": [
+          "src/modules/billing/invoice-table.vue",
+          "src/modules/billing/payment-status.vue",
+          "src/modules/billing/plan-badge.vue"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-02",
+          "feature": null,
+          "source": "scan",
+          "detail": "10 of 10 files use \"kebab-case.vue\""
+        }
+      ]
+    },
+    {
+      "id": "vue.folder-layout",
+      "stack": "vue",
+      "title": "Where components live",
+      "options": [
+        {
+          "id": "by-feature",
+          "label": "Grouped by feature",
+          "rule": "Put a component in its feature folder, next to the code it belongs with."
+        },
+        {
+          "id": "by-type",
+          "label": "Grouped by type",
+          "rule": "Put components under components/, composables under composables/, stores under stores/."
+        }
+      ],
+      "status": "consistent",
+      "choice": "by-feature",
+      "confidence": 0.83,
+      "evidence": {
+        "counts": {
+          "by-feature": 10,
+          "by-type": 0
+        },
+        "examples": [
+          "src/modules/billing/invoice-table.vue",
+          "src/modules/billing/payment-status.vue",
+          "src/modules/billing/plan-badge.vue"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-02",
+          "feature": null,
+          "source": "scan",
+          "detail": "10 of 10 files use \"Grouped by feature\""
+        }
+      ]
+    },
+    {
+      "id": "vue.import-style",
+      "stack": "vue",
+      "title": "How files import from other folders",
+      "options": [
+        {
+          "id": "alias",
+          "label": "Alias imports (@/...)",
+          "rule": "Import across folders with the @/ alias, not ../ paths."
+        },
+        {
+          "id": "relative",
+          "label": "Relative imports (../...)",
+          "rule": "Import across folders with relative ../ paths."
+        }
+      ],
+      "status": "consistent",
+      "choice": "relative",
+      "confidence": 0.75,
+      "evidence": {
+        "counts": {
+          "alias": 0,
+          "relative": 6
+        },
+        "examples": [
+          "src/modules/billing/invoice-table.vue",
+          "src/modules/users/user-form.vue",
+          "src/modules/users/user-row.vue"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-02",
+          "feature": null,
+          "source": "scan",
+          "detail": "6 of 6 files use \"Relative imports (../...)\""
+        }
+      ]
+    },
+    {
+      "id": "vue.async-style",
+      "stack": "vue",
+      "title": "How async code is written",
+      "options": [
+        {
+          "id": "async-await",
+          "label": "async / await",
+          "rule": "Write async code with async/await."
+        },
+        {
+          "id": "then",
+          "label": ".then() chains",
+          "rule": "Write async code with .then() chains."
+        }
+      ],
+      "status": "consistent",
+      "choice": "then",
+      "confidence": 0.67,
+      "evidence": {
+        "counts": {
+          "async-await": 0,
+          "then": 4
+        },
+        "examples": [
+          "src/modules/users/user-form.vue",
+          "src/store/modules/audit.js",
+          "src/store/modules/billing.js"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-02",
+          "feature": null,
+          "source": "scan",
+          "detail": "4 of 4 files use \".then() chains\""
+        }
+      ]
+    },
+    {
+      "id": "vue.fetch-location",
+      "stack": "vue",
+      "title": "Where data is fetched",
+      "options": [
+        {
+          "id": "component",
+          "label": "In the component",
+          "rule": "Fetch data in the component that shows it."
+        },
+        {
+          "id": "composable",
+          "label": "In a composable",
+          "rule": "Fetch data in a composable; components call the composable."
+        },
+        {
+          "id": "store",
+          "label": "In a store",
+          "rule": "Fetch data in a store action; components read the store."
+        },
+        {
+          "id": "service",
+          "label": "In an API module",
+          "rule": "Fetch data through a plain API module; components and stores call it."
+        }
+      ],
+      "status": "consistent",
+      "choice": "store",
+      "confidence": 0.6,
+      "evidence": {
+        "counts": {
+          "component": 0,
+          "composable": 0,
+          "store": 3,
+          "service": 0
+        },
+        "examples": [
+          "src/store/modules/audit.js",
+          "src/store/modules/billing.js",
+          "src/store/modules/users.js"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-02",
+          "feature": null,
+          "source": "scan",
+          "detail": "3 of 3 files use \"In a store\""
+        }
+      ]
+    },
+    {
+      "id": "vue.vfor-key",
+      "stack": "vue",
+      "title": "What v-for uses as a key",
+      "options": [
+        {
+          "id": "id",
+          "label": "The item's own id",
+          "rule": "Key v-for lists by a stable id from the item, never the index."
+        },
+        {
+          "id": "index",
+          "label": "The loop index",
+          "rule": "Key v-for lists by index."
+        }
+      ],
+      "status": "consistent",
+      "choice": "index",
+      "confidence": 0.6,
+      "evidence": {
+        "counts": {
+          "id": 0,
+          "index": 3
+        },
+        "examples": [
+          "src/modules/billing/invoice-table.vue",
+          "src/modules/users/role-picker.vue",
+          "src/modules/users/user-list.vue"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-02",
+          "feature": null,
+          "source": "scan",
+          "detail": "3 of 3 files use \"The loop index\""
+        }
+      ]
+    },
+    {
+      "id": "vue.test-library",
+      "stack": "vue",
+      "title": "Which library component tests use",
+      "options": [
+        {
+          "id": "test-utils",
+          "label": "Vue Test Utils",
+          "rule": "Test components with Vitest and Vue Test Utils."
+        },
+        {
+          "id": "testing-library",
+          "label": "Testing Library",
+          "rule": "Test components with Vitest and Testing Library."
+        }
+      ],
+      "status": "consistent",
+      "choice": "test-utils",
+      "confidence": 0.6,
+      "evidence": {
+        "counts": {
+          "test-utils": 3,
+          "testing-library": 0
+        },
+        "examples": [
+          "src/modules/billing/plan-badge.test.js",
+          "src/modules/shared/text-field.test.js",
+          "src/modules/shared/toggle-switch.test.js"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-02",
+          "feature": null,
+          "source": "scan",
+          "detail": "3 of 3 files use \"Vue Test Utils\""
+        }
+      ]
+    },
+    {
+      "id": "vue.test-mount",
+      "stack": "vue",
+      "title": "How tests mount a component",
+      "options": [
+        {
+          "id": "mount",
+          "label": "mount()",
+          "rule": "Mount components fully in tests with mount()."
+        },
+        {
+          "id": "shallow",
+          "label": "shallowMount()",
+          "rule": "Mount components with shallowMount() and stub children."
+        }
+      ],
+      "status": "consistent",
+      "choice": "shallow",
+      "confidence": 0.6,
+      "evidence": {
+        "counts": {
+          "mount": 0,
+          "shallow": 3
+        },
+        "examples": [
+          "src/modules/billing/plan-badge.test.js",
+          "src/modules/shared/text-field.test.js",
+          "src/modules/shared/toggle-switch.test.js"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-02",
+          "feature": null,
+          "source": "scan",
+          "detail": "3 of 3 files use \"shallowMount()\""
+        }
+      ]
+    },
+    {
+      "id": "vue.test-naming",
+      "stack": "vue",
+      "title": "How test cases are declared",
+      "options": [
+        {
+          "id": "it",
+          "label": "it('does something')",
+          "rule": "Declare test cases with it('...')."
+        },
+        {
+          "id": "test",
+          "label": "test('does something')",
+          "rule": "Declare test cases with test('...')."
+        }
+      ],
+      "status": "consistent",
+      "choice": "test",
+      "confidence": 0.6,
+      "evidence": {
+        "counts": {
+          "it": 0,
+          "test": 3
+        },
+        "examples": [
+          "src/modules/billing/plan-badge.test.js",
+          "src/modules/shared/text-field.test.js",
+          "src/modules/shared/toggle-switch.test.js"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-02",
+          "feature": null,
+          "source": "scan",
+          "detail": "3 of 3 files use \"test('does something')\""
+        }
+      ]
+    },
+    {
+      "id": "vue.loading-state",
+      "stack": "vue",
+      "title": "How loading and failure are tracked",
+      "options": [
+        {
+          "id": "flags",
+          "label": "An isLoading flag and an error ref",
+          "rule": "Track requests with an isLoading ref and an error ref."
+        },
+        {
+          "id": "status",
+          "label": "One status ref ('idle' | 'loading' | ...)",
+          "rule": "Track requests with a single status ref ('idle' | 'loading' | 'ready' | 'failed')."
+        }
+      ],
+      "status": "guessed",
+      "choice": "flags",
+      "confidence": 0.3,
+      "evidence": {
+        "counts": {
+          "flags": 1
+        },
+        "examples": [
+          "src/store/modules/users.js"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-02",
+          "feature": null,
+          "source": "scan",
+          "detail": "1 of 1 files use \"An isLoading flag and an error ref\""
+        },
+        {
+          "date": "2026-12-02",
+          "feature": "Audit-log page for one user's recent actions",
+          "source": "guess",
+          "detail": "not answered; went with best guess \"An isLoading flag and an error ref\""
+        }
+      ]
+    }
+  ]
+}

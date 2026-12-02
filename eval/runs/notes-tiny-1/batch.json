@@ -1,0 +1,30 @@
+{
+  "feature": "Add tags to notes with a tag filter",
+  "budget": 5,
+  "questions": [
+    {
+      "id": "q1",
+      "habitId": "vue.v-model",
+      "title": "How should the new TagFilter support v-model?",
+      "why": "Your repo has no example: no component supports v-model yet.",
+      "affects": "Decides how TagFilter.vue passes the selected tag to App.vue.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "defineModel",
+          "value": "define-model",
+          "lang": "vue",
+          "code": "<script setup lang=\"ts\">\nconst model = defineModel<string | null>({ required: true })\ndefineProps<{ tags: string[] }>()\n</script>\n\n<template>\n  <select v-model=\"model\">\n    <option :value=\"null\">All</option>\n    <option v-for=\"tag in tags\" :key=\"tag\" :value=\"tag\">{{ tag }}</option>\n  </select>\n</template>"
+        },
+        {
+          "label": "modelValue prop and emit",
+          "value": "prop-emit",
+          "lang": "vue",
+          "code": "<script setup lang=\"ts\">\ndefineProps<{ modelValue: string | null; tags: string[] }>()\nconst emit = defineEmits<{ 'update:modelValue': [value: string | null] }>()\n</script>\n\n<template>\n  <select :value=\"modelValue\" @change=\"emit('update:modelValue', ($event.target as HTMLSelectElement).value || null)\">\n    <option value=\"\">All</option>\n    <option v-for=\"tag in tags\" :key=\"tag\" :value=\"tag\">{{ tag }}</option>\n  </select>\n</template>"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "supporting v-model"
+    }
+  ]
+}

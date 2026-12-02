@@ -3,3 +3,6 @@ node_modules/
 *.log
 # codeprint's own output when the plugin is tried inside this repo
 /.codeprint/
+# fixtures are installed and built by eval/e2e.mjs and by hand; keep only their sources
+eval/fixtures/*/package-lock.json
+eval/fixtures/*/dist/

@@ -1,0 +1,25 @@
+{
+  "feature": "Audit-log page for one user's recent actions",
+  "status": "unanswered",
+  "elapsedSeconds": 0,
+  "answers": [
+    {
+      "id": "q1",
+      "habitId": "vue.loading-state",
+      "trait": "tracking loading",
+      "kind": "pick",
+      "source": "guess",
+      "choice": 0,
+      "value": "flags",
+      "label": "A loading flag in the store",
+      "guess": {
+        "choice": 0,
+        "value": "flags",
+        "label": "A loading flag in the store"
+      }
+    }
+  ],
+  "guessed": [
+    "q1"
+  ]
+}

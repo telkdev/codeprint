@@ -1,0 +1,153 @@
+{
+  "task": "notes-tiny-1",
+  "handWritten": false,
+  "prompt": "/codeprint:codeprint Add tags to notes, with a tag filter above the list.",
+  "model": "default",
+  "date": "2026-12-02",
+  "claudeVersion": "2.1.334",
+  "answersFile": "eval/answers/notes-tiny-1.json",
+  "allowedTools": "Read,Edit,Write,Glob,Grep,Skill,Bash(node:*),Bash(npm:*),Bash(npx:*),Bash(git:*),Bash(ls:*),Bash(mkdir:*),Bash(cat:*),Bash(cp:*)",
+  "confirmed": {},
+  "checks": {
+    "exitCode": 0,
+    "timedOut": false,
+    "batchValid": true,
+    "questions": 1,
+    "guessed": 1,
+    "typecheck": {
+      "ok": true,
+      "tail": ""
+    },
+    "test": {
+      "ok": true,
+      "tail": "RUN  v2.1.8 <repo>\n\nNo test files found, exiting with code 0\n\ninclude: **/*.{test,spec}.?(c|m)[jt]s?(x)\nexclude:  **/node_modules/**, **/dist/**, **/cypress/**, **/.{idea,git,cache,output,temp}/**, **/{karma,rollup,webpack,vite,vitest,jest,ava,babel,nyc,cypress,tsup,build,eslint,prettier}.config.*"
+    },
+    "profileWritten": true,
+    "conventionsWritten": true,
+    "changesFiles": [
+      "2026-12-02-add-tags-to-notes-with-a-tag-filter.json"
+    ],
+    "claudeMdChanged": false,
+    "claudeMdImport": "unasked"
+  },
+  "stats": {
+    "turns": 23,
+    "costUsd": 0.28920179999999995,
+    "durationSeconds": 48,
+    "usage": {
+      "input": 26,
+      "output": 7513,
+      "cacheRead": 722718,
+      "cacheWrite": 35437
+    },
+    "resultSubtype": "success",
+    "isError": false
+  },
+  "skillListed": true,
+  "permissionDenials": [
+    {
+      "tool": "Bash",
+      "input": "{\"command\":\"grep -n -A12 -E \\\"vue.v-model|vue.props-declaration\\\" <plugin>/skills/codeprint/stacks/vue.md | head -70\",\"description\":\"Look up option ids\"}"
+    },
+    {
+      "tool": "Bash",
+      "input": "{\"command\":\"cat > src/types.ts <<'EOF'\\nexport interface Note {\\n  id: string\\n  text: string\\n  tags: string[]\\n  updatedAt: number\\n}\\nEOF\\ncat > src/utils/storage.ts <<'EOF'\\nimport type { Note } from '../types'\\n\\nconst KEY = 'notes'\\n\\nexport function loadNotes(): Note[] {\\n  const stored: Note"
+    }
+  ],
+  "toolErrors": [
+    "Exit code 2\n{\n  \"name\": \"notes-tiny\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"scripts\": {\n    \"dev\": \"vite\",\n    \"typecheck\": \"vue-tsc --noEmit\",\n    \"build\": \"vue-tsc --noEmit && vite build\",\n    \"test\": \"vitest run --passWithNoTests\"\n  },\n  \"dependencies\": {\n    \"vue\": \"3.5.13\"\n  },\n  \"devDepend",
+    "This Bash command contains multiple operations. The following part requires approval: grep -n -A12 -E \"vue.v-model|vue.props-declaration\" <plugin>/skills/codeprint/stacks/vue.md",
+    "Contains brace with quote character (expansion obfuscation)"
+  ],
+  "toolUses": [
+    {
+      "tool": "Read",
+      "detail": "<plugin>/skills/codeprint/reference/workflow.md"
+    },
+    {
+      "tool": "Bash",
+      "detail": "cat package.json; git ls-files | head -50; ls -a .codeprint 2>/dev/null"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/scan-vue.mjs\" . --out .codeprint/tmp/scan.json"
+    },
+    {
+      "tool": "Bash",
+      "detail": "cat src/App.vue src/components/*.vue src/types.ts src/utils/*.ts"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" merge-scan --profile .codeprint/profile.json --scan .codeprint/tmp/scan.json --write"
+    },
+    {
+      "tool": "Read",
+      "detail": "<plugin>/skills/codeprint/reference/question-design.md"
+    },
+    {
+      "tool": "Bash",
+      "detail": "grep -n -A12 -E \"vue.v-model|vue.props-declaration\" <plugin>/skills/codeprint/stacks/vue.md | head -70"
+    },
+    {
+      "tool": "Grep",
+      "detail": "v-model|props-declaration"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/.codeprint/tmp/batch.json"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/scorer.mjs\" ask --batch .codeprint/tmp/batch.json --answers guess > .codeprint/tmp/answers.json"
+    },
+    {
+      "tool": "Bash",
+      "detail": "cat > src/types.ts <<'EOF'\nexport interface Note {\n  id: string\n  text: string\n  tags: string[]\n  updatedAt: number\n}\nEOF\ncat > src/utils/storage.ts <<'EOF'\nimport type { Note } from '../types'\n\nconst KEY = 'notes'\n\nexport function loadNotes(): Note[] {\n  const stored: Note[] = JSON.parse(localStora"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/src/types.ts"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/src/utils/storage.ts"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/src/utils/tags.ts"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/src/components/TagFilter.vue"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/src/components/NoteEditor.vue"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/src/components/NoteList.vue"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/src/App.vue"
+    },
+    {
+      "tool": "Bash",
+      "detail": "npm run typecheck 2>&1 | tail -15"
+    },
+    {
+      "tool": "Bash",
+      "detail": "npm test 2>&1 | tail -8"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" apply --profile .codeprint/profile.json --answers .codeprint/tmp/answers.json --write"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" render --profile .codeprint/profile.json --out .codeprint/conventions.md"
+    }
+  ],
+  "note": ""
+}

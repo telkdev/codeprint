@@ -1,0 +1,48 @@
+{
+  "feature": "Add an audit-log page that shows one user's recent actions",
+  "budget": 5,
+  "questions": [
+    {
+      "id": "q1",
+      "habitId": "vue.loading-state",
+      "title": "How should the audit log track loading and failure?",
+      "why": "Your repo has one example: the users store keeps a loading flag. Nothing tracks failure yet.",
+      "affects": "Decides the state in the audit store and what audit-log.vue checks in its template.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "A loading flag and an error value",
+          "value": "flags",
+          "lang": "js",
+          "code": "state: () => ({ entries: [], loading: false, error: null }),\n\nfetchEntries({ commit }, userId) {\n  commit('setLoading', true)\n  commit('setError', null)\n  return api\n    .get(`/audit?user=${userId}`)\n    .then((response) => commit('setEntries', response.data))\n    .catch((error) => commit('setError', error))\n    .then(() => commit('setLoading', false))\n}\n\n// template\n// <p v-if=\"loading\">Loading...</p>\n// <p v-else-if=\"error\">...</p>"
+        },
+        {
+          "label": "One status value and an error value",
+          "value": "status",
+          "lang": "js",
+          "code": "state: () => ({ entries: [], status: 'idle', error: null }),\n\nfetchEntries({ commit }, userId) {\n  commit('setStatus', 'loading')\n  commit('setError', null)\n  return api\n    .get(`/audit?user=${userId}`)\n    .then((response) => commit('setEntries', response.data))\n    .then(() => commit('setStatus', 'ready'))\n    .catch((error) => { commit('setError', error); commit('setStatus', 'failed') })\n}\n\n// template\n// <p v-if=\"status === 'loading'\">Loading...</p>\n// <p v-else-if=\"status === 'failed'\">...</p>"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "tracking loading and failure"
+    },
+    {
+      "id": "q2",
+      "habitId": "vue.error-reporting",
+      "title": "Is this how the audit log should show a failed load?",
+      "why": "Your repo has no example: nothing handles a failed request yet, and there is no toast or notification component.",
+      "affects": "Decides whether audit-log.vue shows the failure next to the list or interrupts with a notification.",
+      "kind": "rate",
+      "options": [
+        {
+          "label": "Keep the error in state and show it above the list",
+          "value": "error-state",
+          "lang": "vue",
+          "code": "<p v-if=\"error\" class=\"audit-log-error\">\n  Could not load the audit log.\n  <button type=\"button\" @click=\"handleRetry\">Retry</button>\n</p>\n<ul v-else class=\"audit-log-entries\">\n  <li v-for=\"(entry, index) in recentEntries\" :key=\"index\">\n    {{ formatDate(entry.at) }} {{ entry.action }}\n  </li>\n</ul>"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "reporting a failed load"
+    }
+  ]
+}

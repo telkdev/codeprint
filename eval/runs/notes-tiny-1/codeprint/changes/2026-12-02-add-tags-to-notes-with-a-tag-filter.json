@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-02",
+  "feature": "Add tags to notes with a tag filter",
+  "cap": 3,
+  "edits": [
+    {
+      "op": "add",
+      "habitId": "vue.v-model",
+      "before": {
+        "status": "silent",
+        "choice": null,
+        "confidence": 0
+      },
+      "after": {
+        "status": "guessed",
+        "choice": "define-model",
+        "confidence": 0.3
+      },
+      "reason": "not answered; went with best guess \"defineModel()\"",
+      "sourceAnswerId": "q1"
+    }
+  ],
+  "learned": [
+    "Best guess for now: support v-model with defineModel(). Not confirmed."
+  ]
+}

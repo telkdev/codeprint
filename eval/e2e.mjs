@@ -1,0 +1,275 @@
+#!/usr/bin/env node
+// Runs the skill end to end with a real model and records the run for the graders.
+// Not part of `npm test`: it needs the `claude` CLI, a logged-in account, npm and
+// the network, and it costs money. See eval/README.md.
+//
+//   node eval/e2e.mjs --task dashboard-split-1 --answers eval/answers/dashboard-split-1.json --name dashboard-split-1
+//   node eval/e2e.mjs --fixture shop-consistent --prompt scan --name shop-consistent-scan
+//   node eval/e2e.mjs --task dashboard-split-2 --repo <work dir of an earlier run> --name dashboard-split-2-after-1
+//
+// Options:
+//   --task <id>        a task in eval/tasks; its prompt is the feature and its fixture the repo
+//   --fixture <name>   the repo, when there is no task (e.g. --prompt scan)
+//   --prompt <text>    what follows /codeprint:codeprint (default: the task's prompt)
+//   --answers <file>   answers file for the questions (format in skills/codeprint/scripts/answers-file.mjs);
+//                      passed as CODEPRINT_ANSWERS. Leave it out to test a run where nobody answers.
+//   --repo <dir>       reuse the work dir of an earlier run instead of a fresh copy (a second feature)
+//   --name <name>      the run folder: eval/runs/<name>/ (default: task or fixture, plus the date)
+//   --model <id>       optional; Claude Code's default model when left out
+//   --max-turns <n>    default 80
+//   --timeout <min>    default 40
+//   --claude <path>    default: `claude` on PATH
+//   --work <dir>       where work dirs are made (default: the system temp dir)
+//   --allow <list>     comma-separated --allowedTools for the run (default: file tools plus node, npm, npx, git and a few
+//                      read-only shell commands); pass "Read,Glob,Grep" to see what the skill's own allowed-tools covers
+//   --mode <mode>      --permission-mode for the run (default acceptEdits)
+//   --no-record        run and report, but write nothing under eval/runs
+//
+// What it does: copies the fixture (without expected.json) to a work dir, makes it a
+// real project (git init, npm install, first commit), runs `claude -p` there with
+// this plugin loaded via --plugin-dir, saves the stream-json transcript next to the
+// work dir, then checks the repo (type check and tests) and copies into eval/runs/<name>/:
+//   run.json      task, model, date, Claude Code version, stats, checks, "handWritten": false
+//   batch.json    .codeprint/tmp/batch.json, if questions were written
+//   answers.json  .codeprint/tmp/answers.json, if any
+//   files/        every file added or changed outside .codeprint/
+//   codeprint/    profile.json, conventions.md, changes/ and the CLAUDE.md diff, as the run left them
+//   final.md      the last thing the model said
+
+import { spawn, spawnSync } from 'node:child_process';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync, createWriteStream } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { parseArgs } from 'node:util';
+import { validateBatch } from '../skills/codeprint/scripts/batch.mjs';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const ROOT = resolve(HERE, '..');
+// Commands the skill and an ordinary feature need. Everything else is denied in -p mode and shows up in permissionDenials.
+const ALLOWED_TOOLS = ['Read', 'Edit', 'Write', 'Glob', 'Grep', 'Skill', 'Bash(node:*)', 'Bash(npm:*)', 'Bash(npx:*)', 'Bash(git:*)', 'Bash(ls:*)', 'Bash(mkdir:*)', 'Bash(cat:*)', 'Bash(cp:*)'];
+
+const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'));
+const sh = (cmd, args, cwd, extra = {}) => spawnSync(cmd, args, { cwd, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, ...extra });
+
+function setUpRepo(fixture, work) {
+  const dir = mkdtempSync(join(work, `${fixture}-`));
+  cpSync(join(HERE, 'fixtures', fixture), dir, { recursive: true, filter: (src) => !/[\\/](node_modules|dist)$/.test(src) && !src.endsWith('expected.json') && !src.endsWith('package-lock.json') });
+  writeFileSync(join(dir, '.gitignore'), 'node_modules/\ndist/\n');
+  const install = sh('npm', ['install', '--no-audit', '--no-fund', '--loglevel=error'], dir);
+  if (install.status !== 0) throw new Error(`npm install failed in ${dir}:\n${install.stderr}`);
+  sh('git', ['init', '-q'], dir);
+  commitAll(dir, 'fixture');
+  return dir;
+}
+
+function commitAll(dir, message) {
+  sh('git', ['add', '-A'], dir);
+  sh('git', ['-c', 'user.name=codeprint e2e', '-c', 'user.email=e2e@codeprint.invalid', 'commit', '-q', '--allow-empty', '-m', message], dir);
+  return sh('git', ['rev-parse', 'HEAD'], dir).stdout.trim();
+}
+
+/** Run claude -p; resolves with what the transcript says. */
+function runClaude({ claude, dir, prompt, model, maxTurns, timeoutMin, answers, transcriptPath, allow, mode }) {
+  const args = [
+    '-p', `/codeprint:codeprint ${prompt}`,
+    '--plugin-dir', ROOT,
+    ...(model ? ['--model', model] : []),
+    '--max-turns', String(maxTurns),
+    '--output-format', 'stream-json', '--verbose',
+    '--permission-mode', mode,
+    '--allowedTools', allow,
+    '--no-session-persistence',
+  ];
+  const env = { ...process.env };
+  delete env.CLAUDECODE; // the CLI refuses to start inside another session's environment marker
+  if (answers) env.CODEPRINT_ANSWERS = answers;
+  else delete env.CODEPRINT_ANSWERS;
+
+  return new Promise((done) => {
+    const out = createWriteStream(transcriptPath);
+    const child = spawn(claude, args, { cwd: dir, env, stdio: ['ignore', 'pipe', 'pipe'] });
+    let stderr = '';
+    let timedOut = false;
+    child.stdout.pipe(out);
+    child.stderr.on('data', (d) => (stderr += d));
+    const timer = setTimeout(() => { timedOut = true; child.kill('SIGTERM'); }, timeoutMin * 60_000);
+    child.on('close', (code) => {
+      clearTimeout(timer);
+      out.end(() => done({ code, stderr: stderr.slice(-4000), timedOut, args }));
+    });
+  });
+}
+
+/** The parts of a stream-json transcript worth keeping. */
+export function summarise(transcriptText) {
+  const events = transcriptText.split('\n').filter(Boolean).flatMap((line) => { try { return [JSON.parse(line)]; } catch { return []; } });
+  const toolUses = [];
+  const toolErrors = [];
+  for (const e of events) {
+    for (const block of e.message?.content ?? []) {
+      if (e.type === 'assistant' && block.type === 'tool_use') {
+        const input = block.input ?? {};
+        toolUses.push({ tool: block.name, detail: String(input.command ?? input.file_path ?? input.skill ?? input.pattern ?? (input.questions ? `${input.questions.length} questions` : '')).slice(0, 300) });
+      }
+      if (e.type === 'user' && block.type === 'tool_result' && block.is_error) {
+        const text = Array.isArray(block.content) ? block.content.map((c) => c.text ?? '').join(' ') : String(block.content ?? '');
+        toolErrors.push(text.slice(0, 300));
+      }
+    }
+  }
+  const init = events.find((e) => e.type === 'system' && e.subtype === 'init') ?? {};
+  const result = [...events].reverse().find((e) => e.type === 'result') ?? {};
+  return {
+    claudeVersion: init.claude_code_version ?? null,
+    skillListed: (init.slash_commands ?? init.skills ?? []).some((s) => String(s).includes('codeprint')),
+    plugins: init.plugins ?? null,
+    turns: result.num_turns ?? null,
+    costUsd: result.total_cost_usd ?? null,
+    durationSeconds: result.duration_ms ? Math.round(result.duration_ms / 1000) : null,
+    usage: result.usage ? { input: result.usage.input_tokens, output: result.usage.output_tokens, cacheRead: result.usage.cache_read_input_tokens, cacheWrite: result.usage.cache_creation_input_tokens } : null,
+    resultSubtype: result.subtype ?? null,
+    isError: result.is_error ?? null,
+    permissionDenials: (result.permission_denials ?? []).map((d) => ({ tool: d.tool_name, input: JSON.stringify(d.tool_input ?? {}).slice(0, 300) })),
+    toolUses,
+    toolErrors,
+    final: typeof result.result === 'string' ? result.result : '',
+  };
+}
+
+/** Changed and added files outside .codeprint/, relative to the commit made before the run. */
+function changedFiles(dir, base) {
+  const tracked = sh('git', ['diff', '--name-only', base], dir).stdout.split('\n');
+  const untracked = sh('git', ['ls-files', '--others', '--exclude-standard'], dir).stdout.split('\n');
+  return [...new Set([...tracked, ...untracked])].filter((p) => p && !p.startsWith('.codeprint/') && existsSync(join(dir, p))).sort();
+}
+
+const npmScript = (dir, name) => {
+  if (!readJson(join(dir, 'package.json')).scripts?.[name]) return null;
+  const run = sh('npm', ['run', '--silent', name], dir, { timeout: 300_000 });
+  return { ok: run.status === 0, tail: `${run.stdout}${run.stderr}`.trim().split('\n').slice(-15).join('\n') };
+};
+
+/** Habits the answers settled, for the conformance grader: picks, ratings of 3-4, and own versions that were mapped to an option. */
+function confirmedFrom(answers) {
+  const confirmed = {};
+  for (const a of answers?.answers ?? []) {
+    if (!a.value) continue;
+    if (a.source === 'pick' || a.source === 'own' || a.source === 'review' || (a.source === 'rate' && a.rating >= 3)) confirmed[a.habitId] = a.value;
+  }
+  return confirmed;
+}
+
+function copyIfExists(from, to) {
+  if (!existsSync(from)) return false;
+  mkdirSync(dirname(to), { recursive: true });
+  cpSync(from, to, { recursive: true });
+  return true;
+}
+
+async function main(argv) {
+  const { values } = parseArgs({
+    args: argv,
+    options: {
+      task: { type: 'string' }, fixture: { type: 'string' }, prompt: { type: 'string' }, answers: { type: 'string' },
+      repo: { type: 'string' }, name: { type: 'string' }, model: { type: 'string' },
+      'max-turns': { type: 'string', default: '80' }, timeout: { type: 'string', default: '40' },
+      claude: { type: 'string', default: 'claude' }, work: { type: 'string', default: join(tmpdir(), 'codeprint-e2e') },
+      'no-record': { type: 'boolean', default: false }, allow: { type: 'string', default: ALLOWED_TOOLS.join(',') }, mode: { type: 'string', default: 'acceptEdits' },
+    },
+  });
+  const task = values.task ? readJson(join(HERE, 'tasks', `${values.task}.json`)) : null;
+  const fixture = task?.fixture ?? values.fixture;
+  const prompt = values.prompt ?? task?.prompt;
+  if (!fixture || !prompt) throw new Error('give --task, or --fixture with --prompt');
+  const date = new Date().toISOString().slice(0, 10);
+  const name = values.name ?? `${values.task ?? `${fixture}-${prompt.split(' ')[0]}`}-${date}`;
+  const answers = values.answers ? resolve(values.answers) : null;
+  if (answers && !existsSync(answers)) throw new Error(`no answers file at ${answers}`);
+
+  mkdirSync(values.work, { recursive: true });
+  const dir = values.repo ? resolve(values.repo) : setUpRepo(fixture, values.work);
+  const profilePath = join(dir, '.codeprint', 'profile.json');
+  const profileBefore = existsSync(profilePath) ? readFileSync(profilePath, 'utf8') : null;
+  const claudeMdBefore = existsSync(join(dir, 'CLAUDE.md')) ? readFileSync(join(dir, 'CLAUDE.md'), 'utf8') : null;
+  // Clear the last feature's working files so batch.json and answers.json belong to this run.
+  rmSync(join(dir, '.codeprint', 'tmp'), { recursive: true, force: true });
+  const base = commitAll(dir, `before ${name}`);
+  const transcriptPath = `${dir}.${name}.jsonl`;
+
+  process.stderr.write(`e2e: ${name}: running in ${dir}\n`);
+  const run = await runClaude({ claude: values.claude, dir, prompt, model: values.model, maxTurns: Number(values['max-turns']), timeoutMin: Number(values.timeout), answers, transcriptPath, allow: values.allow, mode: values.mode });
+  const summary = summarise(readFileSync(transcriptPath, 'utf8'));
+
+  const tmp = join(dir, '.codeprint', 'tmp');
+  const batch = existsSync(join(tmp, 'batch.json')) ? readJson(join(tmp, 'batch.json')) : null;
+  const answersOut = existsSync(join(tmp, 'answers.json')) ? (() => { try { return readJson(join(tmp, 'answers.json')); } catch { return null; } })() : null;
+  const files = changedFiles(dir, base);
+  const claudeMdAfter = existsSync(join(dir, 'CLAUDE.md')) ? readFileSync(join(dir, 'CLAUDE.md'), 'utf8') : null;
+  const checks = {
+    exitCode: run.code,
+    timedOut: run.timedOut,
+    batchValid: batch ? validateBatch(batch).ok : null,
+    questions: batch?.questions?.length ?? 0,
+    guessed: answersOut?.guessed?.length ?? null,
+    typecheck: files.length ? npmScript(dir, 'typecheck') : null,
+    test: files.length ? npmScript(dir, 'test') : null,
+    profileWritten: existsSync(profilePath),
+    conventionsWritten: existsSync(join(dir, '.codeprint', 'conventions.md')),
+    changesFiles: existsSync(join(dir, '.codeprint', 'changes')) ? readdirSync(join(dir, '.codeprint', 'changes')).sort() : [],
+    claudeMdChanged: claudeMdBefore !== claudeMdAfter,
+    claudeMdImport: existsSync(profilePath) ? readJson(profilePath).claudeMdImport ?? null : null,
+  };
+
+  const record = {
+    ...(task ? { task: task.id } : { fixture }),
+    handWritten: false,
+    prompt: `/codeprint:codeprint ${prompt}`,
+    model: values.model || 'default',
+    date,
+    claudeVersion: summary.claudeVersion,
+    answersFile: answers ? answers.replace(`${ROOT}/`, '') : null,
+    allowedTools: values.allow,
+    permissionMode: values.mode,
+    ...(profileBefore ? { profile: 'profile-before.json' } : {}),
+    confirmed: confirmedFrom(answersOut),
+    checks,
+    stats: { turns: summary.turns, costUsd: summary.costUsd, durationSeconds: summary.durationSeconds, usage: summary.usage, resultSubtype: summary.resultSubtype, isError: summary.isError },
+    skillListed: summary.skillListed,
+    permissionDenials: summary.permissionDenials,
+    toolErrors: summary.toolErrors,
+    toolUses: summary.toolUses,
+    note: '',
+  };
+  // Recorded runs go in the repo: keep local paths out of them.
+  const clean = (text) => text.split(dir).join('<repo>').split(ROOT).join('<plugin>');
+  for (const list of [record.toolUses, record.permissionDenials]) for (const item of list) for (const k of Object.keys(item)) item[k] = clean(item[k]);
+  record.toolErrors = record.toolErrors.map(clean);
+  for (const k of ['typecheck', 'test']) if (checks[k]) checks[k].tail = clean(checks[k].tail);
+
+  if (!values['no-record']) {
+    const out = join(HERE, 'runs', name);
+    rmSync(out, { recursive: true, force: true });
+    mkdirSync(out, { recursive: true });
+    if (batch) writeFileSync(join(out, 'batch.json'), `${JSON.stringify(batch, null, 2)}\n`);
+    if (answersOut) writeFileSync(join(out, 'answers.json'), `${JSON.stringify(answersOut, null, 2)}\n`);
+    if (profileBefore) writeFileSync(join(out, 'profile-before.json'), profileBefore);
+    for (const f of files) copyIfExists(join(dir, f), join(out, 'files', f));
+    for (const f of ['profile.json', 'conventions.md', 'changes']) copyIfExists(join(dir, '.codeprint', f), join(out, 'codeprint', f));
+    const conventionsDiff = sh('git', ['diff', base, '--', '.codeprint/conventions.md', 'CLAUDE.md'], dir).stdout;
+    if (conventionsDiff) writeFileSync(join(out, 'codeprint', 'diff.patch'), conventionsDiff);
+    writeFileSync(join(out, 'final.md'), `${clean(summary.final.trim())}\n`);
+    writeFileSync(join(out, 'run.json'), `${JSON.stringify(record, null, 2)}\n`);
+    process.stderr.write(`e2e: recorded in ${out}\n`);
+  }
+  // Leave the repo committed, so a second feature (--repo) diffs against this run's end state.
+  commitAll(dir, `after ${name}`);
+  process.stdout.write(`${JSON.stringify({ name, workDir: dir, transcript: transcriptPath, checks, stats: record.stats, permissionDenials: summary.permissionDenials.length, files }, null, 2)}\n`);
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main(process.argv.slice(2)).catch((e) => {
+    process.stderr.write(`e2e: ${e.message}\n`);
+    process.exitCode = 1;
+  });
+}

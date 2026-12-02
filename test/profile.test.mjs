@@ -343,3 +343,85 @@ test('cli: clear messages for missing or broken input', () => {
   assert.match(run('apply', '--profile', 'nope.json', '--answers', 'x.json'), /no profile at nope\.json; run merge-scan first/);
   assert.match(run('frobnicate', '--profile', example('profile.json')), /unknown command "frobnicate"/);
 });
+
+test('a habit the scan does not count gets its title, options and rules from the catalog', async () => {
+  const { CATALOG } = await import('../skills/codeprint/scripts/scan-vue.mjs');
+  const result = { feature: 'Sync', answers: [{ id: 'q1', habitId: 'vue.loading-state', trait: 'tracking loading', source: 'guess', value: 'status', label: 'One status' }] };
+  const edits = planEdits(profileOf({ a: 3 }), result, { catalog: CATALOG });
+  assert.equal(edits[0].title, 'How loading and failure are tracked');
+  assert.deepEqual(edits[0].options.map((o) => o.id), ['flags', 'status']);
+  const profile = applyEdits(profileOf({ a: 3 }), edits, result, { date: DATE });
+  assert.match(renderConventions(profile), /- \*\*Track requests with a single status ref/);
+  for (const habit of Object.values(CATALOG)) assert.ok(habit.title && habit.options.every((o) => o.id && o.label && o.rule), habit.title);
+});
+
+test('cli: show lists every habit by what is known, with the ids a question needs; merge-scan --write prints it and ignores tmp/', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'codeprint-show-'));
+  const scan = join(dir, 'scan.json');
+  writeFileSync(scan, JSON.stringify(scanOf({ a: 3, b: 3 })));
+  const profile = join(dir, '.codeprint', 'profile.json');
+  const printed = execFileSync('node', [CLI, 'merge-scan', '--profile', profile, '--scan', scan, '--write'], { encoding: 'utf8' });
+  assert.match(printed, /Your code does both\. Ask only if the feature touches it\.\n- How it is done: Way A \(files: a 3, b 3\) \[x\.habit: a \| b\]/);
+  assert.equal(readFileSync(join(dir, '.codeprint', '.gitignore'), 'utf8'), 'tmp/\n');
+  assert.equal(execFileSync('node', [CLI, 'show', '--profile', profile], { encoding: 'utf8' }), printed.split('\n\n').slice(1).join('\n\n'));
+});
+
+test('cli: read records a habit Claude counted by reading, with the catalog\'s rules and the scan\'s thresholds', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'codeprint-read-'));
+  const scan = join(dir, 'scan.json');
+  writeFileSync(scan, JSON.stringify(scanOf({ a: 3 })));
+  const profile = join(dir, 'profile.json');
+  execFileSync('node', [CLI, 'merge-scan', '--profile', profile, '--scan', scan, '--write', '--date', DATE]);
+  const printed = execFileSync('node', [CLI, 'read', '--profile', profile, '--habit', 'vue.loading-state', '--counts', 'flags=3,status=0', '--examples', 'src/useA.ts,src/useB.ts', '--write', '--date', '2026-11-20'], { encoding: 'utf8' });
+  assert.match(printed, /How loading and failure are tracked: An isLoading flag and an error ref \(3 of 3 files\) \[vue\.loading-state: flags \| status\]/);
+  const saved = JSON.parse(readFileSync(profile, 'utf8'));
+  const habit = saved.habits.find((h) => h.id === 'vue.loading-state');
+  assert.deepEqual([habit.status, habit.choice, habit.evidence.examples], ['consistent', 'flags', ['src/useA.ts', 'src/useB.ts']]);
+  assert.equal(saved.scannedAt, DATE, 'reading one habit is not a scan of the repo');
+  assert.throws(() => execFileSync('node', [CLI, 'read', '--profile', profile, '--habit', 'vue.loading-state', '--counts', 'flag=3'], { stdio: 'pipe' }), /flag is not an option of vue\.loading-state/);
+});
+
+test('cli: example copies a few lines of the developer\'s code under a habit, and refuses long ones', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'codeprint-example-'));
+  const scan = join(dir, 'scan.json');
+  writeFileSync(scan, JSON.stringify(scanOf({ a: 3 })));
+  const profile = join(dir, 'profile.json');
+  execFileSync('node', [CLI, 'merge-scan', '--profile', profile, '--scan', scan, '--write']);
+  const source = join(dir, 'A.vue');
+  writeFileSync(source, '<script setup>\n  function onSave() {\n    save()\n  }\n</script>\n');
+  execFileSync('node', [CLI, 'example', '--profile', profile, '--habit', 'x.habit', '--file', source, '--lines', '2-4', '--write']);
+  const habit = JSON.parse(readFileSync(profile, 'utf8')).habits[0];
+  assert.deepEqual(habit.example, { file: source.replace(/\\/g, '/'), lang: 'vue', code: 'function onSave() {\n  save()\n}' });
+  assert.throws(() => execFileSync('node', [CLI, 'example', '--profile', profile, '--habit', 'x.habit', '--file', source, '--lines', '1-9'], { stdio: 'pipe' }), /8 lines or fewer/);
+});
+
+test('cli: --own says which option a written-out answer amounts to, without editing answers.json', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'codeprint-own-'));
+  const scan = join(dir, 'scan.json');
+  writeFileSync(scan, JSON.stringify(scanOf({ a: 2, b: 2 })));
+  const profile = join(dir, 'profile.json');
+  execFileSync('node', [CLI, 'merge-scan', '--profile', profile, '--scan', scan, '--write']);
+  const answers = join(dir, 'answers.json');
+  writeFileSync(answers, JSON.stringify({ feature: 'F', answers: [{ id: 'q1', habitId: 'x.habit', source: 'own', value: null, label: 'Your own version', text: 'doItWayB()' }] }));
+  execFileSync('node', [CLI, 'apply', '--profile', profile, '--answers', answers, '--own', 'q1=b', '--write']);
+  const habit = JSON.parse(readFileSync(profile, 'utf8')).habits[0];
+  assert.deepEqual([habit.status, habit.choice, habit.confidence], ['confirmed', 'b', 0.95]);
+  assert.throws(() => execFileSync('node', [CLI, 'apply', '--profile', profile, '--answers', answers, '--own', 'q9=b'], { stdio: 'pipe' }), /--own: "q9=b" should be/);
+});
+
+test('cli: run from a subfolder of the repo, the scripts say so instead of writing in the wrong place', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'codeprint-root-'));
+  mkdirSync(join(dir, '.codeprint'));
+  mkdirSync(join(dir, 'src'));
+  writeFileSync(join(dir, 'package.json'), '{}');
+  const fail = (args) => {
+    try {
+      execFileSync('node', args, { cwd: join(dir, 'src'), stdio: 'pipe' });
+      return '';
+    } catch (e) {
+      return String(e.stderr);
+    }
+  };
+  assert.match(fail([CLI, 'show', '--profile', '.codeprint/profile.json']), /\.codeprint\/ is in .*, not here .*run from the repo root/);
+  assert.match(fail([fileURLToPath(new URL('../skills/codeprint/scripts/scan-vue.mjs', import.meta.url)), '.']), /is inside the repo at .*; run from the repo root/);
+});

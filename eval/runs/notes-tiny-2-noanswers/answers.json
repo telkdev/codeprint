@@ -1,0 +1,57 @@
+{
+  "feature": "Sync notes to a server and show the last save result",
+  "status": "unanswered",
+  "elapsedSeconds": 0,
+  "answers": [
+    {
+      "id": "q1",
+      "habitId": "vue.fetch-location",
+      "trait": "where server requests live",
+      "kind": "pick",
+      "source": "guess",
+      "choice": 0,
+      "value": "service",
+      "label": "A plain API module that the composable calls",
+      "guess": {
+        "choice": 0,
+        "value": "service",
+        "label": "A plain API module that the composable calls"
+      }
+    },
+    {
+      "id": "q2",
+      "habitId": "vue.loading-state",
+      "trait": "tracking loading and failure",
+      "kind": "pick",
+      "source": "guess",
+      "choice": 1,
+      "value": "status",
+      "label": "One status ref",
+      "guess": {
+        "choice": 1,
+        "value": "status",
+        "label": "One status ref"
+      }
+    },
+    {
+      "id": "q3",
+      "habitId": "vue.composable-state",
+      "trait": "state inside composables",
+      "kind": "pick",
+      "source": "guess",
+      "choice": 0,
+      "value": "refs",
+      "label": "Separate refs, returned as an object",
+      "guess": {
+        "choice": 0,
+        "value": "refs",
+        "label": "Separate refs, returned as an object"
+      }
+    }
+  ],
+  "guessed": [
+    "q1",
+    "q2",
+    "q3"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "feature": "Alerts panel with dismiss",
+  "status": "submitted",
+  "elapsedSeconds": 0,
+  "answers": [
+    {
+      "id": "q1",
+      "habitId": "vue.handler-naming",
+      "trait": "naming event handlers",
+      "kind": "pick",
+      "source": "own",
+      "choice": null,
+      "value": "on",
+      "label": "onSomething",
+      "text": "function onDismiss(id: string) {\n  dismiss(id)\n}",
+      "guess": {
+        "choice": 0,
+        "value": "on",
+        "label": "onDismiss"
+      }
+    }
+  ],
+  "guessed": []
+}

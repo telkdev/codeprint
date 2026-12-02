@@ -1,0 +1,78 @@
+{
+  "feature": "Sync notes to a server and show whether the last save worked",
+  "budget": 5,
+  "questions": [
+    {
+      "id": "q1",
+      "habitId": "vue.fetch-location",
+      "title": "Where should the server call for syncing notes live?",
+      "why": "Your repo has no example: nothing fetches data yet.",
+      "affects": "Decides whether the fetch sits in a util, a composable, or the component.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "A composable calls the server",
+          "value": "composable",
+          "lang": "ts",
+          "code": "// src/composables/useNoteSync.ts\nexport function useNoteSync() {\n  const status = ref<SyncStatus>('idle')\n  async function sync(notes: Note[]) {\n    status.value = 'saving'\n    const res = await fetch('/api/notes', {\n      method: 'PUT',\n      body: JSON.stringify(notes),\n    })\n    status.value = res.ok ? 'saved' : 'error'\n  }\n  return { status, sync }\n}"
+        },
+        {
+          "label": "A service util calls the server, the composable wraps it",
+          "value": "service",
+          "lang": "ts",
+          "code": "// src/utils/sync.ts\nexport async function pushNotes(notes: Note[]) {\n  return fetch('/api/notes', {\n    method: 'PUT',\n    body: JSON.stringify(notes),\n  })\n}\n\n// src/composables/useNoteSync.ts\nasync function sync(notes: Note[]) {\n  status.value = 'saving'\n  const res = await pushNotes(notes)\n  status.value = res.ok ? 'saved' : 'error'\n}"
+        }
+      ],
+      "guess": 1,
+      "traitRevealed": "where data is fetched"
+    },
+    {
+      "id": "q2",
+      "habitId": "vue.async-style",
+      "title": "How should the sync code handle async work?",
+      "why": "Your repo has no example: no async code yet.",
+      "affects": "Decides the shape of sync() and its error handling.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "async/await with try/catch",
+          "value": "async-await",
+          "lang": "ts",
+          "code": "async function sync(notes: Note[]) {\n  status.value = 'saving'\n  try {\n    await pushNotes(notes)\n    status.value = 'saved'\n  } catch {\n    status.value = 'error'\n  }\n}"
+        },
+        {
+          "label": ".then() chains",
+          "value": "then",
+          "lang": "ts",
+          "code": "function sync(notes: Note[]) {\n  status.value = 'saving'\n  return pushNotes(notes)\n    .then(() => { status.value = 'saved' })\n    .catch(() => { status.value = 'error' })\n}"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "writing async code"
+    },
+    {
+      "id": "q3",
+      "habitId": "vue.object-state",
+      "title": "How should the sync state (status and last attempt time) be held?",
+      "why": "Your repo has no example: state so far is single refs.",
+      "affects": "Decides how the composable stores and returns its state.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "Separate refs",
+          "value": "ref",
+          "lang": "ts",
+          "code": "const status = ref<SyncStatus>('idle')\nconst lastAttempt = ref<number | null>(null)\n\nreturn { status, lastAttempt, sync }"
+        },
+        {
+          "label": "One reactive object",
+          "value": "reactive",
+          "lang": "ts",
+          "code": "const state = reactive({\n  status: 'idle' as SyncStatus,\n  lastAttempt: null as number | null,\n})\n\nreturn { state, sync }"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "holding object state"
+    }
+  ]
+}

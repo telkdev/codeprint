@@ -1,0 +1,5 @@
+{
+  "vue.props-declaration": "type-based",
+  "vue.emits-declaration": "typed",
+  "vue.vfor-key": "id"
+}

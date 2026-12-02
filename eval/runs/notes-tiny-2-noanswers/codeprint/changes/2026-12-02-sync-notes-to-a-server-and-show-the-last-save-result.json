@@ -1,0 +1,62 @@
+{
+  "date": "2026-12-02",
+  "feature": "Sync notes to a server and show the last save result",
+  "cap": 5,
+  "edits": [
+    {
+      "op": "add",
+      "habitId": "vue.fetch-location",
+      "before": {
+        "status": "silent",
+        "choice": null,
+        "confidence": 0
+      },
+      "after": {
+        "status": "guessed",
+        "choice": "service",
+        "confidence": 0.3
+      },
+      "reason": "not answered; went with best guess \"In an API module\"",
+      "sourceAnswerId": "q1"
+    },
+    {
+      "op": "add",
+      "habitId": "vue.loading-state",
+      "before": null,
+      "after": {
+        "status": "guessed",
+        "choice": "status",
+        "confidence": 0.3
+      },
+      "reason": "not answered; went with best guess \"One status ref\"",
+      "sourceAnswerId": "q2",
+      "title": "tracking loading and failure",
+      "option": {
+        "id": "status",
+        "label": "One status ref"
+      }
+    },
+    {
+      "op": "add",
+      "habitId": "vue.composable-state",
+      "before": null,
+      "after": {
+        "status": "guessed",
+        "choice": "refs",
+        "confidence": 0.3
+      },
+      "reason": "not answered; went with best guess \"Separate refs, returned as an object\"",
+      "sourceAnswerId": "q3",
+      "title": "state inside composables",
+      "option": {
+        "id": "refs",
+        "label": "Separate refs, returned as an object"
+      }
+    }
+  ],
+  "learned": [
+    "Best guess for now: fetch data through a plain API module; components and stores call it. Not confirmed.",
+    "Best guess for now: tracking loading and failure: One status ref. Not confirmed.",
+    "Best guess for now: state inside composables: Separate refs, returned as an object. Not confirmed."
+  ]
+}

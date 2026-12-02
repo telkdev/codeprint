@@ -1,0 +1,57 @@
+{
+  "feature": "Sync notes to a server and show whether the last save worked",
+  "status": "unanswered",
+  "elapsedSeconds": 0,
+  "answers": [
+    {
+      "id": "q1",
+      "habitId": "vue.fetch-location",
+      "trait": "where data is fetched",
+      "kind": "pick",
+      "source": "guess",
+      "choice": 1,
+      "value": "service",
+      "label": "A service util calls the server, the composable wraps it",
+      "guess": {
+        "choice": 1,
+        "value": "service",
+        "label": "A service util calls the server, the composable wraps it"
+      }
+    },
+    {
+      "id": "q2",
+      "habitId": "vue.async-style",
+      "trait": "writing async code",
+      "kind": "pick",
+      "source": "guess",
+      "choice": 0,
+      "value": "async-await",
+      "label": "async/await with try/catch",
+      "guess": {
+        "choice": 0,
+        "value": "async-await",
+        "label": "async/await with try/catch"
+      }
+    },
+    {
+      "id": "q3",
+      "habitId": "vue.object-state",
+      "trait": "holding object state",
+      "kind": "pick",
+      "source": "guess",
+      "choice": 0,
+      "value": "ref",
+      "label": "Separate refs",
+      "guess": {
+        "choice": 0,
+        "value": "ref",
+        "label": "Separate refs"
+      }
+    }
+  ],
+  "guessed": [
+    "q1",
+    "q2",
+    "q3"
+  ]
+}

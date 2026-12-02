@@ -1,0 +1,41 @@
+{
+  "feature": "Add an audit-log page that shows one user's recent actions",
+  "status": "unanswered",
+  "elapsedSeconds": 0,
+  "answers": [
+    {
+      "id": "q1",
+      "habitId": "vue.loading-state",
+      "trait": "tracking loading and failure",
+      "kind": "pick",
+      "source": "guess",
+      "choice": 0,
+      "value": "flags",
+      "label": "A loading flag and an error value",
+      "guess": {
+        "choice": 0,
+        "value": "flags",
+        "label": "A loading flag and an error value"
+      }
+    },
+    {
+      "id": "q2",
+      "habitId": "vue.error-reporting",
+      "trait": "reporting a failed load",
+      "kind": "rate",
+      "source": "guess",
+      "choice": 0,
+      "value": "error-state",
+      "label": "Keep the error in state and show it above the list",
+      "guess": {
+        "choice": 0,
+        "value": "error-state",
+        "label": "Keep the error in state and show it above the list"
+      }
+    }
+  ],
+  "guessed": [
+    "q1",
+    "q2"
+  ]
+}

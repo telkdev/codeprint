@@ -1,0 +1,22 @@
+diff --git a/.codeprint/conventions.md b/.codeprint/conventions.md
+index fcc67e8..d1cbc52 100644
+--- a/.codeprint/conventions.md
++++ b/.codeprint/conventions.md
+@@ -63,6 +63,8 @@ How code is written in this repo. Follow these.
+ - **Declare test cases with it('...').** (from your code, 3 of 3 files; medium confidence)
+   See `src/components/AlertBanner.spec.ts`.
+ 
++- **Support v-model with a modelValue prop and an update:modelValue emit.** (confirmed by you; high confidence)
++
+ - **Key v-for lists by a stable id from the item, never the index.** (from your code, 3 of 3 files; medium confidence)
+   See `src/components/MetricGrid.vue`.
+ 
+@@ -76,8 +78,6 @@ Best guesses the developer has not confirmed. Follow them, but do not treat them
+ - **Hold object state in ref(), not reactive().** (your code is mixed; low confidence)
+   See `src/components/SettingsPanel.vue`.
+ 
+-- **Support v-model with defineModel().** (best guess, not confirmed; low confidence)
+-
+ ## Avoid
+ 
+ Things the developer said are not their style.

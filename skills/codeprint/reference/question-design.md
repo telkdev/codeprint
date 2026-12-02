@@ -94,7 +94,7 @@ A complete example is in `examples/vue-demo/batch.json`.
 
 ## The result
 
-What `scorer.mjs` prints, and what you write by hand after asking in the terminal:
+What `scorer.mjs` prints (and saves with `--out`), whether the answers came from the page, from replies you collected in the terminal (`--answers <file>`), or from nobody (`--answers guess`):
 
 ```json
 {
@@ -117,4 +117,4 @@ What `scorer.mjs` prints, and what you write by hand after asking in the termina
 }
 ```
 
-`source` says how each answer came about: `pick`, `rate`, `own` (the developer's own text is in `text`), or `guess` (nobody answered; `value` is the best guess). `status` is `submitted`, `closed` (the tab was closed) or `timeout`; in all three every question has an entry and you proceed.
+`source` says how each answer came about: `pick`, `rate`, `own` (the developer's own text is in `text`), or `guess` (nobody answered; `value` is the best guess). `status` is `submitted`, `closed` (the tab was closed), `timeout`, or `unanswered` (`--answers guess`: nobody could answer); in all four every question has an entry and you proceed.

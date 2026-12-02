@@ -1,0 +1,60 @@
+{
+  "date": "2026-12-02",
+  "feature": "Sync notes to a server and show whether the last save worked",
+  "cap": 5,
+  "edits": [
+    {
+      "op": "add",
+      "habitId": "vue.fetch-location",
+      "before": {
+        "status": "silent",
+        "choice": null,
+        "confidence": 0
+      },
+      "after": {
+        "status": "guessed",
+        "choice": "service",
+        "confidence": 0.3
+      },
+      "reason": "not answered; went with best guess \"In an API module\"",
+      "sourceAnswerId": "q1"
+    },
+    {
+      "op": "add",
+      "habitId": "vue.async-style",
+      "before": {
+        "status": "silent",
+        "choice": null,
+        "confidence": 0
+      },
+      "after": {
+        "status": "guessed",
+        "choice": "async-await",
+        "confidence": 0.3
+      },
+      "reason": "not answered; went with best guess \"async / await\"",
+      "sourceAnswerId": "q2"
+    },
+    {
+      "op": "add",
+      "habitId": "vue.object-state",
+      "before": {
+        "status": "silent",
+        "choice": null,
+        "confidence": 0
+      },
+      "after": {
+        "status": "guessed",
+        "choice": "ref",
+        "confidence": 0.3
+      },
+      "reason": "not answered; went with best guess \"ref() for objects too\"",
+      "sourceAnswerId": "q3"
+    }
+  ],
+  "learned": [
+    "Best guess for now: fetch data through a plain API module; components and stores call it. Not confirmed.",
+    "Best guess for now: write async code with async/await. Not confirmed.",
+    "Best guess for now: hold object state in ref(), not reactive(). Not confirmed."
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "date": "2026-12-02",
+  "feature": "Add saved views: named sets of filters and a menu to switch between them",
+  "cap": 5,
+  "edits": [
+    {
+      "op": "replace",
+      "habitId": "vue.composable-state",
+      "before": {
+        "status": "split",
+        "choice": "reactive",
+        "confidence": 0.33
+      },
+      "after": {
+        "status": "guessed",
+        "choice": "reactive",
+        "confidence": 0.33
+      },
+      "reason": "not answered; went with best guess \"One reactive object\"",
+      "sourceAnswerId": "q1"
+    },
+    {
+      "op": "replace",
+      "habitId": "vue.props-declaration",
+      "before": {
+        "status": "split",
+        "choice": "type-based",
+        "confidence": 0.28
+      },
+      "after": {
+        "status": "confirmed",
+        "choice": "runtime",
+        "confidence": 0.8
+      },
+      "reason": "chose \"Props as a runtime object\"",
+      "sourceAnswerId": "q2"
+    },
+    {
+      "op": "add",
+      "habitId": "vue.v-model",
+      "before": {
+        "status": "silent",
+        "choice": null,
+        "confidence": 0
+      },
+      "after": {
+        "status": "guessed",
+        "choice": "define-model",
+        "confidence": 0.3
+      },
+      "reason": "not answered; went with best guess \"defineModel()\"",
+      "sourceAnswerId": "q3"
+    }
+  ],
+  "learned": [
+    "Best guess for now: hold composable state in one reactive() object and return it. Not confirmed.",
+    "Now sure: declare props with a runtime object: defineProps({ ... }).",
+    "Best guess for now: support v-model with defineModel(). Not confirmed."
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "feature": "Alerts panel with dismiss",
+  "budget": 5,
+  "questions": [
+    {
+      "id": "q1",
+      "habitId": "vue.handler-naming",
+      "title": "How should the alerts panel name its click handlers?",
+      "why": "Your repo does both: 4 components use onSomething, 3 use handleSomething.",
+      "affects": "Decides the names of the dismiss and load-more handlers in AlertsPanel.vue.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "onSomething",
+          "value": "on",
+          "lang": "vue",
+          "code": "<script setup lang=\"ts\">\nconst { alerts, paging, loadMore, dismiss } = useAlerts()\n\nfunction onDismiss(id: string) {\n  dismiss(id)\n}\n\nfunction onLoadMore() {\n  loadMore()\n}\n</script>\n\n<template>\n  <AlertBanner v-for=\"alert in alerts\" :key=\"alert.id\" :alert=\"alert\" @dismiss=\"onDismiss\" />\n  <button v-if=\"paging.hasMore\" type=\"button\" @click=\"onLoadMore\">Load more</button>\n</template>"
+        },
+        {
+          "label": "handleSomething",
+          "value": "handle",
+          "lang": "vue",
+          "code": "<script setup lang=\"ts\">\nconst { alerts, paging, loadMore, dismiss } = useAlerts()\n\nfunction handleDismiss(id: string) {\n  dismiss(id)\n}\n\nfunction handleLoadMore() {\n  loadMore()\n}\n</script>\n\n<template>\n  <AlertBanner v-for=\"alert in alerts\" :key=\"alert.id\" :alert=\"alert\" @dismiss=\"handleDismiss\" />\n  <button v-if=\"paging.hasMore\" type=\"button\" @click=\"handleLoadMore\">Load more</button>\n</template>"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "naming event handlers"
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "fixture": "dashboard-split",
+  "handWritten": false,
+  "prompt": "/codeprint:codeprint review: the v-model guess is wrong, I use a modelValue prop with an update:modelValue emit",
+  "model": "default",
+  "date": "2026-12-02",
+  "claudeVersion": "2.1.334",
+  "answersFile": null,
+  "allowedTools": "Read,Edit,Write,Glob,Grep,Skill,Bash(node:*),Bash(npm:*),Bash(npx:*),Bash(git:*),Bash(ls:*),Bash(mkdir:*),Bash(cat:*),Bash(cp:*)",
+  "profile": "profile-before.json",
+  "confirmed": {
+    "vue.v-model": "prop-emit"
+  },
+  "checks": {
+    "exitCode": 0,
+    "timedOut": false,
+    "batchValid": null,
+    "questions": 0,
+    "guessed": null,
+    "typecheck": null,
+    "test": null,
+    "profileWritten": true,
+    "conventionsWritten": true,
+    "changesFiles": [
+      "2026-12-02-add-saved-views-named-sets-of-filters-and-a-menu-to-switch-b.json",
+      "2026-12-02-alerts-panel-with-dismiss.json",
+      "2026-12-02-review.json"
+    ],
+    "claudeMdChanged": false,
+    "claudeMdImport": "unasked"
+  },
+  "stats": {
+    "turns": 12,
+    "costUsd": 0.1294677,
+    "durationSeconds": 19,
+    "usage": {
+      "input": 12,
+      "output": 1758,
+      "cacheRead": 268437,
+      "cacheWrite": 21255
+    },
+    "resultSubtype": "success",
+    "isError": false
+  },
+  "skillListed": true,
+  "permissionDenials": [
+    {
+      "tool": "Bash",
+      "input": "{\"command\":\"mkdir -p .codeprint/tmp && cat > .codeprint/tmp/answers.json <<'EOF'\\n{\\n  \\\"feature\\\": \\\"Review\\\",\\n  \\\"answers\\\": [\\n    { \\\"id\\\": \\\"review-1\\\", \\\"habitId\\\": \\\"vue.v-model\\\", \\\"source\\\": \\\"review\\\", \\\"value\\\": \\\"prop-emit\\\", \\\"label\\\": \\\"modelValue prop + update event\\\" }\\n  ]\\n}\\nEOF\\"
+    }
+  ],
+  "toolErrors": [
+    "Contains brace with quote character (expansion obfuscation)",
+    "Exit code 1\ncodeprint profile: cannot read answers file: .codeprint/tmp/answers.json"
+  ],
+  "toolUses": [
+    {
+      "tool": "Grep",
+      "detail": "review"
+    },
+    {
+      "tool": "Bash",
+      "detail": "ls .codeprint .codeprint/changes 2>&1 | head -30"
+    },
+    {
+      "tool": "Read",
+      "detail": "<plugin>/skills/codeprint/reference/workflow.md"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" show --profile .codeprint/profile.json; grep -rn -i \"v-model\\|modelValue\" .codeprint/profile.json | head"
+    },
+    {
+      "tool": "Bash",
+      "detail": "mkdir -p .codeprint/tmp && cat > .codeprint/tmp/answers.json <<'EOF'\n{\n  \"feature\": \"Review\",\n  \"answers\": [\n    { \"id\": \"review-1\", \"habitId\": \"vue.v-model\", \"source\": \"review\", \"value\": \"prop-emit\", \"label\": \"modelValue prop + update event\" }\n  ]\n}\nEOF\ngrep -rn \"defineModel\" --include=*.vue --incl"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" apply --profile .codeprint/profile.json --answers .codeprint/tmp/answers.json --write"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/.codeprint/tmp/answers.json"
+    },
+    {
+      "tool": "Grep",
+      "detail": "defineModel"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" apply --profile .codeprint/profile.json --answers .codeprint/tmp/answers.json --write"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" render --profile .codeprint/profile.json --out .codeprint/conventions.md"
+    },
+    {
+      "tool": "Read",
+      "detail": "<repo>/src/components/SavedViewsMenu.vue"
+    }
+  ],
+  "note": ""
+}

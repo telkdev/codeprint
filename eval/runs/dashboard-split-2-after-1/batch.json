@@ -1,0 +1,78 @@
+{
+  "feature": "Saved views: named sets of filters and a menu to switch between them",
+  "budget": 5,
+  "questions": [
+    {
+      "id": "q1",
+      "habitId": "vue.composable-state",
+      "title": "How should useSavedViews hold and return its state?",
+      "why": "Your composables do both: useMetrics and useReportExport return one reactive object, useAlerts returns separate refs (2 against 1).",
+      "affects": "Decides how SavedViewsMenu and every caller read the views and the active view.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "One reactive object",
+          "value": "reactive",
+          "lang": "ts",
+          "code": "export function useSavedViews() {\n  const state = reactive({\n    views: [] as SavedView[],\n    activeId: null as string | null,\n  })\n\n  function save(name: string, filters: ViewFilters) { /* ... */ }\n  function apply(id: string) { /* ... */ }\n  function remove(id: string) { /* ... */ }\n\n  return { state, save, apply, remove }\n}"
+        },
+        {
+          "label": "Separate refs",
+          "value": "refs",
+          "lang": "ts",
+          "code": "export function useSavedViews() {\n  const views = ref<SavedView[]>([])\n  const activeId = ref<string | null>(null)\n\n  function save(name: string, filters: ViewFilters) { /* ... */ }\n  function apply(id: string) { /* ... */ }\n  function remove(id: string) { /* ... */ }\n\n  return { views, activeId, save, apply, remove }\n}"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "state inside composables"
+    },
+    {
+      "id": "q2",
+      "habitId": "vue.object-state",
+      "title": "How should the set of filters in a view be held?",
+      "why": "Your repo does both: 3 files wrap objects in ref(), 3 use reactive().",
+      "affects": "Decides how the filters store and the composable read and write the range and team of a view.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "A ref holding the object",
+          "value": "ref",
+          "lang": "ts",
+          "code": "const current = ref<ViewFilters>({ range: '7d', teamId: '' })\n\nfunction capture(): ViewFilters {\n  return { ...current.value }\n}\n\nfunction restore(filters: ViewFilters) {\n  current.value = { ...filters }\n}"
+        },
+        {
+          "label": "A reactive object",
+          "value": "reactive",
+          "lang": "ts",
+          "code": "const current = reactive<ViewFilters>({ range: '7d', teamId: '' })\n\nfunction capture(): ViewFilters {\n  return { ...current }\n}\n\nfunction restore(filters: ViewFilters) {\n  Object.assign(current, filters)\n}"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "holding object state"
+    },
+    {
+      "id": "q3",
+      "habitId": "vue.props-declaration",
+      "title": "How should SavedViewsMenu declare its props?",
+      "why": "Your repo does both: 5 components type their props, 4 use a runtime object.",
+      "affects": "Decides how the new menu component declares views and activeId.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "Props typed with a TypeScript type",
+          "value": "type-based",
+          "lang": "vue",
+          "code": "<script setup lang=\"ts\">\nimport type { SavedView } from '@/types'\n\ninterface Props {\n  views: SavedView[]\n  activeId: string | null\n}\n\nconst props = defineProps<Props>()\n</script>"
+        },
+        {
+          "label": "Props as a runtime object",
+          "value": "runtime",
+          "lang": "vue",
+          "code": "<script setup lang=\"ts\">\nimport type { PropType } from 'vue'\nimport type { SavedView } from '@/types'\n\nconst props = defineProps({\n  views: { type: Array as PropType<SavedView[]>, required: true },\n  activeId: { type: String as PropType<string | null>, default: null },\n})\n</script>"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "declaring props"
+    }
+  ]
+}

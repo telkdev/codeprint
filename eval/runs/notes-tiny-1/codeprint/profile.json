@@ -1,0 +1,713 @@
+{
+  "version": 1,
+  "stack": "vue",
+  "updated": "2026-12-02",
+  "scannedAt": "2026-12-02",
+  "budget": 5,
+  "claudeMdImport": "unasked",
+  "habits": [
+    {
+      "id": "vue.component-api",
+      "stack": "vue",
+      "title": "How components are written",
+      "options": [
+        {
+          "id": "script-setup",
+          "label": "<script setup>",
+          "rule": "Write components with <script setup>."
+        },
+        {
+          "id": "define-component",
+          "label": "defineComponent()",
+          "rule": "Write components with defineComponent() and a setup() function."
+        },
+        {
+          "id": "options-api",
+          "label": "Options API",
+          "rule": "Write components with the Options API."
+        }
+      ],
+      "status": "consistent",
+      "choice": "script-setup",
+      "confidence": 0.6,
+      "evidence": {
+        "counts": {
+          "script-setup": 3,
+          "define-component": 0,
+          "options-api": 0
+        },
+        "examples": [
+          "src/App.vue",
+          "src/components/NoteEditor.vue",
+          "src/components/NoteList.vue"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-02",
+          "feature": null,
+          "source": "scan",
+          "detail": "3 of 3 files use \"<script setup>\""
+        }
+      ]
+    },
+    {
+      "id": "vue.script-lang",
+      "stack": "vue",
+      "title": "TypeScript or JavaScript in components",
+      "options": [
+        {
+          "id": "ts",
+          "label": "TypeScript",
+          "rule": "Use TypeScript in components (lang=\"ts\")."
+        },
+        {
+          "id": "js",
+          "label": "JavaScript",
+          "rule": "Use plain JavaScript in components."
+        }
+      ],
+      "status": "consistent",
+      "choice": "ts",
+      "confidence": 0.6,
+      "evidence": {
+        "counts": {
+          "ts": 3,
+          "js": 0
+        },
+        "examples": [
+          "src/App.vue",
+          "src/components/NoteEditor.vue",
+          "src/components/NoteList.vue"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-02",
+          "feature": null,
+          "source": "scan",
+          "detail": "3 of 3 files use \"TypeScript\""
+        }
+      ]
+    },
+    {
+      "id": "vue.props-declaration",
+      "stack": "vue",
+      "title": "How props are declared",
+      "options": [
+        {
+          "id": "type-based",
+          "label": "Props typed with a TypeScript type",
+          "rule": "Declare props with a TypeScript type: defineProps<Props>()."
+        },
+        {
+          "id": "runtime",
+          "label": "Props as a runtime object",
+          "rule": "Declare props with a runtime object: defineProps({ ... })."
+        }
+      ],
+      "status": "silent",
+      "choice": "type-based",
+      "confidence": 0.2,
+      "evidence": {
+        "counts": {
+          "type-based": 1,
+          "runtime": 0
+        },
+        "examples": [
+          "src/components/NoteList.vue"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-02",
+          "feature": null,
+          "source": "scan",
+          "detail": "1 of 1 files use \"Props typed with a TypeScript type\""
+        }
+      ]
+    },
+    {
+      "id": "vue.emits-declaration",
+      "stack": "vue",
+      "title": "How emitted events are declared",
+      "options": [
+        {
+          "id": "typed",
+          "label": "Emits typed with a TypeScript type",
+          "rule": "Declare emits with a TypeScript type: defineEmits<{ ... }>()."
+        },
+        {
+          "id": "runtime",
+          "label": "Emits as a list of names",
+          "rule": "Declare emits as a list of event names: defineEmits([...])."
+        }
+      ],
+      "status": "silent",
+      "choice": "typed",
+      "confidence": 0.2,
+      "evidence": {
+        "counts": {
+          "typed": 2,
+          "runtime": 0
+        },
+        "examples": [
+          "src/components/NoteEditor.vue",
+          "src/components/NoteList.vue"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-02",
+          "feature": null,
+          "source": "scan",
+          "detail": "2 of 2 files use \"Emits typed with a TypeScript type\""
+        }
+      ]
+    },
+    {
+      "id": "vue.v-model",
+      "stack": "vue",
+      "title": "How a component supports v-model",
+      "options": [
+        {
+          "id": "define-model",
+          "label": "defineModel()",
+          "rule": "Support v-model with defineModel()."
+        },
+        {
+          "id": "prop-emit",
+          "label": "modelValue prop + update event",
+          "rule": "Support v-model with a modelValue prop and an update:modelValue emit."
+        }
+      ],
+      "status": "guessed",
+      "choice": "define-model",
+      "confidence": 0.3,
+      "evidence": {
+        "counts": {
+          "define-model": 0,
+          "prop-emit": 0
+        },
+        "examples": []
+      },
+      "history": [
+        {
+          "date": "2026-12-02",
+          "feature": "Add tags to notes with a tag filter",
+          "source": "guess",
+          "detail": "not answered; went with best guess \"defineModel()\""
+        }
+      ]
+    },
+    {
+      "id": "vue.object-state",
+      "stack": "vue",
+      "title": "How object state is held",
+      "options": [
+        {
+          "id": "ref",
+          "label": "ref() for objects too",
+          "rule": "Hold object state in ref(), not reactive()."
+        },
+        {
+          "id": "reactive",
+          "label": "reactive() for objects",
+          "rule": "Hold object state in reactive()."
+        }
+      ],
+      "status": "silent",
+      "choice": null,
+      "confidence": 0,
+      "evidence": {
+        "counts": {
+          "ref": 0,
+          "reactive": 0
+        },
+        "examples": []
+      },
+      "history": []
+    },
+    {
+      "id": "vue.store-style",
+      "stack": "vue",
+      "title": "How Pinia stores are written",
+      "options": [
+        {
+          "id": "setup",
+          "label": "Setup stores (a function)",
+          "rule": "Write Pinia stores as setup stores: defineStore(id, () => { ... })."
+        },
+        {
+          "id": "options",
+          "label": "Option stores (state/getters/actions)",
+          "rule": "Write Pinia stores as option stores with state, getters and actions."
+        }
+      ],
+      "status": "silent",
+      "choice": null,
+      "confidence": 0,
+      "evidence": {
+        "counts": {
+          "setup": 0,
+          "options": 0
+        },
+        "examples": []
+      },
+      "history": []
+    },
+    {
+      "id": "vue.state-library",
+      "stack": "vue",
+      "title": "Which library holds shared state",
+      "options": [
+        {
+          "id": "pinia",
+          "label": "Pinia",
+          "rule": "Keep shared state in Pinia stores."
+        },
+        {
+          "id": "vuex",
+          "label": "Vuex",
+          "rule": "Keep shared state in the Vuex store."
+        }
+      ],
+      "status": "silent",
+      "choice": null,
+      "confidence": 0,
+      "evidence": {
+        "counts": {
+          "pinia": 0,
+          "vuex": 0
+        },
+        "examples": []
+      },
+      "history": []
+    },
+    {
+      "id": "vue.block-order",
+      "stack": "vue",
+      "title": "Order of blocks in a component file",
+      "options": [
+        {
+          "id": "script-first",
+          "label": "Script, then template",
+          "rule": "Order component blocks: <script>, <template>, <style>."
+        },
+        {
+          "id": "template-first",
+          "label": "Template, then script",
+          "rule": "Order component blocks: <template>, <script>, <style>."
+        }
+      ],
+      "status": "consistent",
+      "choice": "script-first",
+      "confidence": 0.6,
+      "evidence": {
+        "counts": {
+          "script-first": 3,
+          "template-first": 0
+        },
+        "examples": [
+          "src/App.vue",
+          "src/components/NoteEditor.vue",
+          "src/components/NoteList.vue"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-02",
+          "feature": null,
+          "source": "scan",
+          "detail": "3 of 3 files use \"Script, then template\""
+        }
+      ]
+    },
+    {
+      "id": "vue.styling",
+      "stack": "vue",
+      "title": "How components are styled",
+      "options": [
+        {
+          "id": "scoped",
+          "label": "Scoped CSS",
+          "rule": "Style components with <style scoped>."
+        },
+        {
+          "id": "modules",
+          "label": "CSS modules",
+          "rule": "Style components with CSS modules (<style module>)."
+        },
+        {
+          "id": "utility",
+          "label": "Utility classes",
+          "rule": "Style components with utility classes in the template, not <style> blocks."
+        }
+      ],
+      "status": "silent",
+      "choice": "scoped",
+      "confidence": 0.2,
+      "evidence": {
+        "counts": {
+          "scoped": 2,
+          "modules": 0,
+          "utility": 0
+        },
+        "examples": [
+          "src/components/NoteEditor.vue",
+          "src/components/NoteList.vue"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-02",
+          "feature": null,
+          "source": "scan",
+          "detail": "2 of 2 files use \"Scoped CSS\""
+        }
+      ]
+    },
+    {
+      "id": "vue.handler-naming",
+      "stack": "vue",
+      "title": "How event handlers are named",
+      "options": [
+        {
+          "id": "on",
+          "label": "onSomething",
+          "rule": "Name event handlers onX (onSubmit, onSelect)."
+        },
+        {
+          "id": "handle",
+          "label": "handleSomething",
+          "rule": "Name event handlers handleX (handleSubmit, handleSelect)."
+        }
+      ],
+      "status": "silent",
+      "choice": "on",
+      "confidence": 0.2,
+      "evidence": {
+        "counts": {
+          "on": 2,
+          "handle": 0
+        },
+        "examples": [
+          "src/components/NoteEditor.vue",
+          "src/components/NoteList.vue"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-02",
+          "feature": null,
+          "source": "scan",
+          "detail": "2 of 2 files use \"onSomething\""
+        }
+      ]
+    },
+    {
+      "id": "vue.file-naming",
+      "stack": "vue",
+      "title": "How component files are named",
+      "options": [
+        {
+          "id": "pascal",
+          "label": "PascalCase.vue",
+          "rule": "Name component files in PascalCase (OrderRow.vue)."
+        },
+        {
+          "id": "kebab",
+          "label": "kebab-case.vue",
+          "rule": "Name component files in kebab-case (order-row.vue)."
+        }
+      ],
+      "status": "consistent",
+      "choice": "pascal",
+      "confidence": 0.6,
+      "evidence": {
+        "counts": {
+          "pascal": 3,
+          "kebab": 0
+        },
+        "examples": [
+          "src/App.vue",
+          "src/components/NoteEditor.vue",
+          "src/components/NoteList.vue"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-02",
+          "feature": null,
+          "source": "scan",
+          "detail": "3 of 3 files use \"PascalCase.vue\""
+        }
+      ]
+    },
+    {
+      "id": "vue.folder-layout",
+      "stack": "vue",
+      "title": "Where components live",
+      "options": [
+        {
+          "id": "by-feature",
+          "label": "Grouped by feature",
+          "rule": "Put a component in its feature folder, next to the code it belongs with."
+        },
+        {
+          "id": "by-type",
+          "label": "Grouped by type",
+          "rule": "Put components under components/, composables under composables/, stores under stores/."
+        }
+      ],
+      "status": "silent",
+      "choice": "by-type",
+      "confidence": 0.2,
+      "evidence": {
+        "counts": {
+          "by-feature": 0,
+          "by-type": 2
+        },
+        "examples": [
+          "src/components/NoteEditor.vue",
+          "src/components/NoteList.vue"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-02",
+          "feature": null,
+          "source": "scan",
+          "detail": "2 of 2 files use \"Grouped by type\""
+        }
+      ]
+    },
+    {
+      "id": "vue.import-style",
+      "stack": "vue",
+      "title": "How files import from other folders",
+      "options": [
+        {
+          "id": "alias",
+          "label": "Alias imports (@/...)",
+          "rule": "Import across folders with the @/ alias, not ../ paths."
+        },
+        {
+          "id": "relative",
+          "label": "Relative imports (../...)",
+          "rule": "Import across folders with relative ../ paths."
+        }
+      ],
+      "status": "silent",
+      "choice": "relative",
+      "confidence": 0.2,
+      "evidence": {
+        "counts": {
+          "alias": 0,
+          "relative": 2
+        },
+        "examples": [
+          "src/components/NoteList.vue",
+          "src/utils/storage.ts"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-02",
+          "feature": null,
+          "source": "scan",
+          "detail": "2 of 2 files use \"Relative imports (../...)\""
+        }
+      ]
+    },
+    {
+      "id": "vue.async-style",
+      "stack": "vue",
+      "title": "How async code is written",
+      "options": [
+        {
+          "id": "async-await",
+          "label": "async / await",
+          "rule": "Write async code with async/await."
+        },
+        {
+          "id": "then",
+          "label": ".then() chains",
+          "rule": "Write async code with .then() chains."
+        }
+      ],
+      "status": "silent",
+      "choice": null,
+      "confidence": 0,
+      "evidence": {
+        "counts": {
+          "async-await": 0,
+          "then": 0
+        },
+        "examples": []
+      },
+      "history": []
+    },
+    {
+      "id": "vue.fetch-location",
+      "stack": "vue",
+      "title": "Where data is fetched",
+      "options": [
+        {
+          "id": "component",
+          "label": "In the component",
+          "rule": "Fetch data in the component that shows it."
+        },
+        {
+          "id": "composable",
+          "label": "In a composable",
+          "rule": "Fetch data in a composable; components call the composable."
+        },
+        {
+          "id": "store",
+          "label": "In a store",
+          "rule": "Fetch data in a store action; components read the store."
+        },
+        {
+          "id": "service",
+          "label": "In an API module",
+          "rule": "Fetch data through a plain API module; components and stores call it."
+        }
+      ],
+      "status": "silent",
+      "choice": null,
+      "confidence": 0,
+      "evidence": {
+        "counts": {
+          "component": 0,
+          "composable": 0,
+          "store": 0,
+          "service": 0
+        },
+        "examples": []
+      },
+      "history": []
+    },
+    {
+      "id": "vue.vfor-key",
+      "stack": "vue",
+      "title": "What v-for uses as a key",
+      "options": [
+        {
+          "id": "id",
+          "label": "The item's own id",
+          "rule": "Key v-for lists by a stable id from the item, never the index."
+        },
+        {
+          "id": "index",
+          "label": "The loop index",
+          "rule": "Key v-for lists by index."
+        }
+      ],
+      "status": "silent",
+      "choice": "id",
+      "confidence": 0.2,
+      "evidence": {
+        "counts": {
+          "id": 1,
+          "index": 0
+        },
+        "examples": [
+          "src/components/NoteList.vue"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-02",
+          "feature": null,
+          "source": "scan",
+          "detail": "1 of 1 files use \"The item's own id\""
+        }
+      ]
+    },
+    {
+      "id": "vue.test-library",
+      "stack": "vue",
+      "title": "Which library component tests use",
+      "options": [
+        {
+          "id": "test-utils",
+          "label": "Vue Test Utils",
+          "rule": "Test components with Vitest and Vue Test Utils."
+        },
+        {
+          "id": "testing-library",
+          "label": "Testing Library",
+          "rule": "Test components with Vitest and Testing Library."
+        }
+      ],
+      "status": "silent",
+      "choice": null,
+      "confidence": 0,
+      "evidence": {
+        "counts": {
+          "test-utils": 0,
+          "testing-library": 0
+        },
+        "examples": []
+      },
+      "history": []
+    },
+    {
+      "id": "vue.test-mount",
+      "stack": "vue",
+      "title": "How tests mount a component",
+      "options": [
+        {
+          "id": "mount",
+          "label": "mount()",
+          "rule": "Mount components fully in tests with mount()."
+        },
+        {
+          "id": "shallow",
+          "label": "shallowMount()",
+          "rule": "Mount components with shallowMount() and stub children."
+        }
+      ],
+      "status": "silent",
+      "choice": null,
+      "confidence": 0,
+      "evidence": {
+        "counts": {
+          "mount": 0,
+          "shallow": 0
+        },
+        "examples": []
+      },
+      "history": []
+    },
+    {
+      "id": "vue.test-naming",
+      "stack": "vue",
+      "title": "How test cases are declared",
+      "options": [
+        {
+          "id": "it",
+          "label": "it('does something')",
+          "rule": "Declare test cases with it('...')."
+        },
+        {
+          "id": "test",
+          "label": "test('does something')",
+          "rule": "Declare test cases with test('...')."
+        }
+      ],
+      "status": "silent",
+      "choice": null,
+      "confidence": 0,
+      "evidence": {
+        "counts": {
+          "it": 0,
+          "test": 0
+        },
+        "examples": []
+      },
+      "history": []
+    }
+  ]
+}

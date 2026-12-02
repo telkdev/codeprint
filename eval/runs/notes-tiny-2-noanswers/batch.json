@@ -1,0 +1,78 @@
+{
+  "feature": "Sync notes to a server and show the last save result",
+  "budget": 5,
+  "questions": [
+    {
+      "id": "q1",
+      "habitId": "vue.fetch-location",
+      "title": "Where should the request that sends notes to the server live?",
+      "why": "Your repo has no example: nothing calls a server yet.",
+      "affects": "Decides which files exist for the sync: a plain API module or a composable that owns the request.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "A plain API module that the composable calls",
+          "value": "service",
+          "lang": "ts",
+          "code": "// src/utils/sync.ts\nexport async function pushNotes(notes: Note[]) {\n  const res = await fetch(SYNC_URL, {\n    method: 'PUT',\n    body: JSON.stringify(notes),\n  })\n  if (!res.ok) throw new Error(`Sync failed: ${res.status}`)\n}\n\n// src/composables/useNoteSync.ts\nawait pushNotes(notes)"
+        },
+        {
+          "label": "The composable owns the request",
+          "value": "composable",
+          "lang": "ts",
+          "code": "// src/composables/useNoteSync.ts\nasync function sync(notes: Note[]) {\n  const res = await fetch(SYNC_URL, {\n    method: 'PUT',\n    body: JSON.stringify(notes),\n  })\n  if (!res.ok) throw new Error(`Sync failed: ${res.status}`)\n}"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "where server requests live"
+    },
+    {
+      "id": "q2",
+      "habitId": "vue.loading-state",
+      "title": "How should the sync track that it is running, worked, or failed?",
+      "why": "Your repo has no example: nothing loads or saves remotely yet.",
+      "affects": "Decides what SyncStatus.vue checks to show the last save result.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "An isSyncing flag and an error ref",
+          "value": "flags",
+          "lang": "ts",
+          "code": "const isSyncing = ref(false)\nconst error = ref<Error | null>(null)\n\nisSyncing.value = true\nerror.value = null\ntry {\n  await pushNotes(notes)\n} catch (e) {\n  error.value = e as Error\n} finally {\n  isSyncing.value = false\n}"
+        },
+        {
+          "label": "One status ref",
+          "value": "status",
+          "lang": "ts",
+          "code": "const status = ref<'idle' | 'syncing' | 'saved' | 'failed'>('idle')\nconst error = ref<Error | null>(null)\n\nstatus.value = 'syncing'\ntry {\n  await pushNotes(notes)\n  status.value = 'saved'\n} catch (e) {\n  error.value = e as Error\n  status.value = 'failed'\n}"
+        }
+      ],
+      "guess": 1,
+      "traitRevealed": "tracking loading and failure"
+    },
+    {
+      "id": "q3",
+      "habitId": "vue.composable-state",
+      "title": "How should useNoteSync hold and return its state?",
+      "why": "Your repo has no composables yet.",
+      "affects": "Decides how App.vue reads the sync state.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "Separate refs, returned as an object",
+          "value": "refs",
+          "lang": "ts",
+          "code": "const status = ref<SyncStatus>('idle')\nconst error = ref<Error | null>(null)\nreturn { status, error, sync }"
+        },
+        {
+          "label": "One reactive object",
+          "value": "reactive",
+          "lang": "ts",
+          "code": "const state = reactive({ status: 'idle' as SyncStatus, error: null as Error | null })\nreturn { state, sync }"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "state inside composables"
+    }
+  ]
+}

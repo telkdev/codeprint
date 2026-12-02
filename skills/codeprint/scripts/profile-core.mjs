@@ -80,7 +80,7 @@ function readCounts(habit, counts) {
  * habits, but never overrides something the developer told us directly; it
  * can only lower confidence when new code keeps going the other way.
  */
-export function mergeScan(profile, scan, date) {
+export function mergeScan(profile, scan, date, { partial = false } = {}) {
   const next = structuredClone(profile ?? emptyProfile(scan.stack));
   next.stack = scan.stack ?? next.stack;
 
@@ -129,7 +129,8 @@ export function mergeScan(profile, scan, date) {
     }
   }
   next.updated = date;
-  next.scannedAt = date;
+  // A partial merge (habits Claude read for itself) is not a scan of the repo.
+  if (!partial) next.scannedAt = date;
   return next;
 }
 
@@ -245,7 +246,7 @@ function editOp(before, after) {
  * change. Nothing is applied. An answer that changes nothing yields no edit.
  * @returns {{ op, habitId, before, after, reason, sourceAnswerId, title?, option? }[]}
  */
-export function planEdits(profile, result) {
+export function planEdits(profile, result, { catalog = {} } = {}) {
   const work = structuredClone(profile ?? emptyProfile());
   const edits = [];
   (result.answers ?? []).forEach((answer, n) => {
@@ -253,7 +254,9 @@ export function planEdits(profile, result) {
     let habit = work.habits.find((h) => h.id === answer.habitId);
     const isNew = !habit;
     if (isNew) {
-      habit = newHabit({ id: answer.habitId, stack: work.stack, title: answer.trait ?? answer.habitId });
+      // A habit the scan does not count: take its title and options from the catalog when it is there.
+      const known = catalog[answer.habitId];
+      habit = newHabit({ id: answer.habitId, stack: work.stack, title: known?.title ?? answer.trait ?? answer.habitId, options: structuredClone(known?.options ?? []) });
       work.habits.push(habit);
     }
     const before = isNew ? null : snapshot(habit);
@@ -264,7 +267,8 @@ export function planEdits(profile, result) {
 
     const edit = { op: editOp(before, after), habitId: habit.id, before, after, reason, sourceAnswerId: answerId(answer, n) };
     if (isNew) edit.title = habit.title;
-    if (habit.options.length > knownOptions) edit.option = habit.options[habit.options.length - 1];
+    if (isNew && habit.options.length) edit.options = habit.options;
+    else if (habit.options.length > knownOptions) edit.option = habit.options[habit.options.length - 1];
     edits.push(edit);
   });
   return edits;
@@ -293,7 +297,7 @@ export function applyEdits(profile, edits, result, { date, feature = result.feat
 
     let habit = next.habits.find((h) => h.id === edit.habitId);
     if (!habit) {
-      habit = newHabit({ id: edit.habitId, stack: next.stack, title: edit.title ?? cause.trait ?? edit.habitId });
+      habit = newHabit({ id: edit.habitId, stack: next.stack, title: edit.title ?? cause.trait ?? edit.habitId, options: structuredClone(edit.options ?? []) });
       next.habits.push(habit);
     } else if (edit.before && !sameState(edit.before, snapshot(habit))) {
       throw new Error(`${at}: "before" does not match the profile; the edit was made against an older version`);
@@ -445,4 +449,34 @@ export function styleSummary(profile) {
     confidence: habit.confidence,
     evidence: evidenceText(habit),
   }));
+}
+
+// --- A plain overview, for Claude and for `/codeprint:codeprint profile` ----
+
+const OVERVIEW_GROUPS = [
+  ['consistent', 'Your code answers these. Follow them; never ask.'],
+  ['confirmed', 'You told me these. Follow them; never ask.'],
+  ['split', 'Your code does both. Ask only if the feature touches it.'],
+  ['silent', 'Too few examples to tell. Ask only if the feature touches it.'],
+  ['guessed', 'Best guesses, not confirmed. May be asked in a later feature.'],
+  ['rejected', 'You said this is not you. Avoid it.'],
+];
+
+/** Every habit in one line, grouped by status, with the id Claude needs for a question. */
+export function profileOverview(profile) {
+  const out = [];
+  for (const [status, heading] of OVERVIEW_GROUPS) {
+    const habits = profile.habits.filter((h) => h.status === status).sort((a, b) => (a.id < b.id ? -1 : 1));
+    if (!habits.length) continue;
+    out.push(heading);
+    for (const h of habits) {
+      const counts = Object.entries(h.evidence.counts).filter(([, n]) => n > 0).map(([id, n]) => `${id} ${n}`).join(', ');
+      const choice = h.choice === null ? 'no leaning yet' : optionLabel(h, h.choice);
+      const evidence = counts && (status === 'split' || status === 'silent') ? `files: ${counts}` : evidenceText(h);
+      // The ids are what a question's habitId and option values must use.
+      out.push(`- ${h.title}: ${status === 'rejected' ? `not "${choice}"` : choice} (${evidence}) [${h.id}: ${h.options.map((o) => o.id).join(' | ')}]`);
+    }
+    out.push('');
+  }
+  return out.length ? out.join('\n') : 'Nothing known yet.\n';
 }

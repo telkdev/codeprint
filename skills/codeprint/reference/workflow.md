@@ -13,7 +13,7 @@ Everything codeprint writes goes in `.codeprint/` at the root of the developer's
 | `.codeprint/changes/<date>-<feature>.json` | The edits one feature made to the profile, each tied to an answer | Yes |
 | `.codeprint/tmp/` | `scan.json`, `batch.json`, `answers.json` for the feature in progress | No |
 
-On the first run, create `.codeprint/.gitignore` containing the single line `tmp/`.
+`merge-scan --write` creates `.codeprint/.gitignore` (the single line `tmp/`) on the first run.
 
 ## 1. Detect the stack
 
@@ -39,13 +39,21 @@ A scan never overrides something the developer confirmed. See [profile-format.md
 Two things the script cannot do, which are your job:
 
 1. **Check the counts that matter.** The scan is regex. For each habit the feature touches, open two or three of the listed example files and make sure the count means what it says. If it does not (a match inside a comment, generated code, a vendored folder), correct `counts` and `status` in `profile.json` by hand and add a `history` entry with `source: "scan"` saying what you saw.
-2. **Add the habits that need reading.** The catalog marks some habits "Read to find out". For those the feature touches, read up to eight relevant files, then add a habit record to `profile.json` with the same shape as the others: counts of what you saw, example paths, and a status by the same thresholds. Do not do this for habits the feature does not touch; they can wait for a feature that does.
+2. **Add the habits that need reading.** The catalog marks some habits "Read to find out". For those the feature touches, read up to eight relevant files, count the files that show each option, and record the counts (never edit `profile.json` by hand for this):
+
+   ```bash
+   node "<skill>/scripts/profile.mjs" read --profile .codeprint/profile.json --habit vue.composable-state --counts refs=1,reactive=2 --examples src/composables/useMetrics.ts --write
+   ```
+
+   It applies the same thresholds as a scan, takes the title, options and rules from the catalog, and prints the updated overview. Do not do this for habits the feature does not touch; they can wait for a feature that does.
 
 Keep this quick. The developer is waiting to build something.
 
 ## 3. Plan the feature
 
-Say in a few lines what you will add and change: files, components, composables, stores, tests. Ask for a yes or a correction. This is ordinary planning, not a codeprint question, and it does not count against the budget.
+Say in a few lines what you will add and change: files, components, composables, stores, tests. Ask for a yes or a correction with AskUserQuestion (one question, options "Go ahead" and "Change the plan"; the tool's own "Other" takes a correction). This is ordinary planning, not a codeprint question, and it does not count against the budget.
+
+If AskUserQuestion is not available, nobody can reply during this run (`claude -p`, a script): state the plan and go straight on. Ending the turn to wait would end the run with nothing built.
 
 The plan is what makes the questions concrete: you now know which files you are about to write, so each question can show the real code.
 
@@ -58,7 +66,7 @@ The plan is what makes the questions concrete: you now know which files you are 
 5. Write `.codeprint/tmp/batch.json` and run the scorer:
 
 ```bash
-node "<skill>/scripts/scorer.mjs" ask --batch .codeprint/tmp/batch.json --profile .codeprint/profile.json --timeout 540 > .codeprint/tmp/answers.json
+node "<skill>/scripts/scorer.mjs" ask --batch .codeprint/tmp/batch.json --profile .codeprint/profile.json --timeout 540 --out .codeprint/tmp/answers.json
 ```
 
 Tell the developer in one line that a page with N questions has opened and that it should take about a minute or two. Then wait: the command blocks until they finish. Give the tool call a 600000 ms timeout so the script's own 540 second timeout fires first and exits cleanly.
@@ -67,13 +75,15 @@ What comes back:
 
 | Exit | stdout | Meaning |
 | --- | --- | --- |
-| 0 | `{ status: "submitted" \| "closed" \| "timeout", answers, guessed, elapsedSeconds }` | Proceed. Every question has an entry; the ones in `guessed` hold the best guess. |
-| 2 | `{ status: "no-browser", reason }` | No browser here (SSH, cloud session, no display, or it never loaded). Use the terminal fallback below. |
+| 0 | `{ status: "submitted" \| "closed" \| "timeout" \| "unanswered", answers, guessed, elapsedSeconds }` | Proceed. Every question has an entry; the ones in `guessed` hold the best guess. |
+| 2 | `{ status: "no-browser", reason, hint }` | No browser here (SSH, cloud session, no display, or it never loaded). Use the terminal fallback below. |
 | 1 | nothing; the problem is on stderr | The batch is invalid or an argument is wrong. Fix it and run again. |
 
-A `timeout` or `closed` result is not a failure. Do not ask again. Carry on with the guesses.
+A `timeout`, `closed` or `unanswered` result is not a failure. Do not ask again. Carry on with the guesses.
 
-If an answer has `source: "own"`, the developer wrote their own version. Read `text`, work out which option it corresponds to, and before step 6 set that answer's `value` (an existing option id from the profile, or a new short id) and `label` (plain words for it). If it matches nothing, leave them empty: the text itself is kept as the example.
+If the environment variable `CODEPRINT_ANSWERS` names a file, the scorer answers from it without opening anything (scripted runs use this). You run the same command either way.
+
+If an answer has `source: "own"`, the developer wrote their own version. Read `text` and work out which option it amounts to (an existing option id, or a new short id). Do not edit `answers.json`: pass it to `apply` in step 6 as `--own q2=on` (several: `--own q2=on,q4=status`). If it matches nothing, leave it out: the text itself is kept as the example.
 
 ### Terminal fallback
 
@@ -87,9 +97,27 @@ Ask with the AskUserQuestion tool, all questions in one call (it takes up to fou
 - For a rate question, the options are "That's me", "Close", "Off", "Not me", each with the same code as `preview`.
 - The tool's own "Other" choice is "write my own": whatever the developer types there is their version.
 
-If AskUserQuestion is not available either, print the questions as plain text with the code side by side as fenced blocks, and accept one-line answers like `1A 2B 3 skip`.
+Then write the replies to `.codeprint/tmp/replies.json`, keyed by question id, and let the scorer turn them into `answers.json` in the same shape as a browser session:
 
-Then write `.codeprint/tmp/answers.json` yourself in the shape the scorer prints (see [question-design.md](question-design.md#the-result)): one entry per question with `id`, `habitId`, `trait`, `source` (`pick`, `rate`, `own` or `guess`), `value`, `label`, and `rating` or `text` where they apply. A question the developer skipped or ignored is `source: "guess"` with the guess's value.
+```json
+{ "q1": "runtime", "q2": { "own": "the code they typed under Other" }, "q3": "guess", "q4": { "rate": 3 } }
+```
+
+A value is an option's `value` (safest, because AskUserQuestion listed the guess first), a letter in batch order (`"A"`, `"B"`, `"C"`), `{ "rate": 1-4 }` for a rate question, `{ "own": "..." }` for their own version, or `"guess"`. Leave out what they skipped.
+
+```bash
+node "<skill>/scripts/scorer.mjs" ask --batch .codeprint/tmp/batch.json --answers .codeprint/tmp/replies.json --out .codeprint/tmp/answers.json
+```
+
+### Nobody to answer
+
+If AskUserQuestion is not available either, nobody can reply during this run. Do not print the questions and stop. Run:
+
+```bash
+node "<skill>/scripts/scorer.mjs" ask --batch .codeprint/tmp/batch.json --answers guess --out .codeprint/tmp/answers.json
+```
+
+Every question takes its best guess (`status: "unanswered"`), `apply` records them as guesses, and the summary says that nobody was there to answer and that `/codeprint:codeprint review` can correct them.
 
 ## 5. Build
 
@@ -111,21 +139,27 @@ node "<skill>/scripts/profile.mjs" apply --profile .codeprint/profile.json --ans
 node "<skill>/scripts/profile.mjs" render --profile .codeprint/profile.json --out .codeprint/conventions.md
 ```
 
-`apply` does not rewrite the profile. It turns the answers into a short list of edits (`add`, `replace`, `delete`, `demote`), each naming the answer that caused it, checks the list, applies it, and saves it as `.codeprint/changes/<date>-<feature>.json`. It prints a "What I learned this time" block; keep it for the summary.
+Add `--own <id>=<option>` to `apply` for each own-version answer you matched to an option. `apply` does not rewrite the profile. It turns the answers into a short list of edits (`add`, `replace`, `delete`, `demote`), each naming the answer that caused it, checks the list, applies it, and saves it as `.codeprint/changes/<date>-<feature>.json`. It prints a "What I learned this time" block; keep it for the summary.
 
 If the developer's own-version answer taught you something about a second habit, you may add an edit for it by hand: run `apply` without `--write` to get the planned edits, add yours (it must cite the same answer in `sourceAnswerId` and give a `reason`), and pass the list back with `--edits`. The cap is the number of answers plus two. An edit without a cause is refused.
 
-After `apply`, give each newly settled habit a small example from the developer's own code if it has none: set `example` on the habit in `profile.json` to `{ "file": "src/...", "lang": "vue", "code": "..." }`, at most eight lines, copied from a file the developer wrote (not from the code you just generated, unless there is nothing else). Then run `render`.
+After `apply`, give each newly settled habit a small example from the developer's own code if it has none, at most eight lines from a file the developer wrote (not from the code you just generated, unless there is nothing else). Then run `render`.
+
+```bash
+node "<skill>/scripts/profile.mjs" example --profile .codeprint/profile.json --habit vue.handler-naming --file src/components/TeamFilter.vue --lines 15-17 --write
+```
 
 ### The CLAUDE.md offer
 
-Only when `claudeMdImport` in the profile is `"unasked"`: ask once whether to add this line to the repo's `CLAUDE.md` (creating the file if needed), so that every later session reads the conventions:
+Only when `claudeMdImport` in the profile is `"unasked"`: ask once (AskUserQuestion) whether to add this line to the repo's `CLAUDE.md` (creating the file if needed), so that every later session reads the conventions:
 
 ```
 @.codeprint/conventions.md
 ```
 
 Set `claudeMdImport` to `"added"` or `"declined"` and never ask again. This one line is the only change codeprint ever makes to `CLAUDE.md`.
+
+With nobody to answer, do not touch `CLAUDE.md` and leave `claudeMdImport` at `"unasked"`, so the offer is made the first time someone is there. End the summary with one line saying how to add it by hand.
 
 ## 7. Summarise
 
@@ -148,8 +182,8 @@ If there were no guesses, leave the third part out.
 
 `/codeprint:codeprint review` is how a developer corrects guesses, whenever they like.
 
-1. Read `.codeprint/profile.json` and list every habit with status `guessed`, newest first, each with the plain-language rule and the `file:line` where it was applied (from the last summary if it is in this conversation, otherwise find it in the code).
-2. Ask which are wrong. One message, not one question per habit. "All fine" is a valid answer.
+1. Run `profile.mjs show` and list every habit under "Best guesses", each with the plain-language rule and the `file:line` where it was applied (from the last summary if it is in this conversation, otherwise find it in the code).
+2. Ask which are wrong, in one AskUserQuestion call (multiSelect, one option per guess; "Other" takes "use X instead"). "All fine" is a valid answer. If the request already says what to change (`/codeprint:codeprint review loading uses a status ref`), use that and do not ask. With nobody to answer and nothing in the request, list the guesses, change nothing, and stop.
 3. Write `.codeprint/tmp/answers.json` with one entry per habit they spoke about:
 
    ```json

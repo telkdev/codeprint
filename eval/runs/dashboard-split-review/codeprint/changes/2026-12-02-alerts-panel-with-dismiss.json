@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-02",
+  "feature": "Alerts panel with dismiss",
+  "cap": 3,
+  "edits": [
+    {
+      "op": "replace",
+      "habitId": "vue.handler-naming",
+      "before": {
+        "status": "split",
+        "choice": "on",
+        "confidence": 0.29
+      },
+      "after": {
+        "status": "confirmed",
+        "choice": "on",
+        "confidence": 0.95
+      },
+      "reason": "function onDismiss(id: string) {\n  dismiss(id)\n}",
+      "sourceAnswerId": "q1"
+    }
+  ],
+  "learned": [
+    "Now sure: name event handlers onX (onSubmit, onSelect)."
+  ]
+}

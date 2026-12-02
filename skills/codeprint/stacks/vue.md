@@ -343,6 +343,7 @@ Ask: "How should the new components be styled?"
 - `scoped`: `<style scoped>` with plain class names.
 - `modules`: `<style module>` and `:class="$style.card"`.
 - `utility`: utility classes in the template (Tailwind, UnoCSS), no style block.
+- `global`: a plain `<style>` block (often `lang="scss"`), neither scoped nor a module.
 
 Find out: counted, from style tags and whether a utility CSS package is installed.
 Worth asking: when the feature adds visible components and the repo is split, which happens in repos adopting a utility framework.

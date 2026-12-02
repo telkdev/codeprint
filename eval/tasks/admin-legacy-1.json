@@ -9,6 +9,9 @@
     "vue.fetch-location",
     "vue.folder-layout",
     "vue.file-naming",
-    "vue.async-style"
+    "vue.async-style",
+    "vue.loading-state",
+    "vue.styling",
+    "vue.error-reporting"
   ]
 }

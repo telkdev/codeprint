@@ -1,0 +1,40 @@
+diff --git a/.codeprint/conventions.md b/.codeprint/conventions.md
+index 169d039..d3eda5d 100644
+--- a/.codeprint/conventions.md
++++ b/.codeprint/conventions.md
+@@ -15,6 +15,9 @@ How code is written in this repo. Follow these.
+ - **Write components with <script setup>.** (from your code, 12 of 12 files; high confidence)
+   See `src/components/AlertBanner.vue`.
+ 
++- **In composables, keep state in separate refs and return them as a plain object.** (confirmed by you; high confidence)
++  See `src/composables/useAlerts.ts`.
++
+ - **Declare emits with a TypeScript type: defineEmits<{ ... }>().** (from your code, 4 of 4 files; medium confidence)
+   See `src/components/AlertBanner.vue`.
+ 
+@@ -39,6 +42,12 @@ How code is written in this repo. Follow these.
+ - **Import across folders with the @/ alias, not ../ paths.** (from your code, 13 of 13 files; high confidence)
+   See `src/components/AlertBanner.vue`.
+ 
++- **Hold object state in reactive().** (confirmed by you; high confidence)
++  See `src/components/SettingsPanel.vue`.
++
++- **Declare props with a runtime object: defineProps({ ... }).** (confirmed by you; high confidence)
++  See `src/components/AlertBanner.vue`.
++
+ - **Use TypeScript in components (lang="ts").** (from your code, 12 of 12 files; high confidence)
+   See `src/components/AlertBanner.vue`.
+ 
+@@ -67,11 +76,7 @@ How code is written in this repo. Follow these.
+ 
+ Best guesses the developer has not confirmed. Follow them, but do not treat them as settled.
+ 
+-- **Hold object state in ref(), not reactive().** (your code is mixed; low confidence)
+-  See `src/components/SettingsPanel.vue`.
+-
+-- **Declare props with a TypeScript type: defineProps<Props>().** (your code is mixed; low confidence)
+-  See `src/components/AlertBanner.vue`.
++None yet.
+ 
+ ## Avoid
+ 

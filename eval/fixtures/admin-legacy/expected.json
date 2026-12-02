@@ -34,7 +34,8 @@
       "choice": "template-first"
     },
     "vue.styling": {
-      "status": "silent"
+      "status": "consistent",
+      "choice": "global"
     },
     "vue.handler-naming": {
       "status": "consistent",

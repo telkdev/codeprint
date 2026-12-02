@@ -2,8 +2,22 @@
 // Command line for the style profile. The logic lives in profile-core.mjs.
 //
 //   profile.mjs merge-scan --profile <file> --scan <file> [--write]
-//   profile.mjs apply      --profile <file> --answers <file> [--edits <file>] [--feature <name>] [--write]
+//   profile.mjs apply      --profile <file> --answers <file> [--own <id=option,...>] [--edits <file>] [--feature <name>] [--write]
 //   profile.mjs render     --profile <file> [--out <file>]
+//   profile.mjs show       --profile <file>
+//   profile.mjs read       --profile <file> --habit <id> --counts <option=n,...> [--examples <file,...>] [--title <text>] [--write]
+//   profile.mjs example    --profile <file> --habit <id> --file <path> --lines <from-to> [--write]
+//
+// `example` copies a few lines (at most 8) of the developer's own code into a habit's
+// `example`, shown under its rule in conventions.md.
+//
+// `read` records a habit the scanner cannot count, from files Claude read: the
+// counts go through the same thresholds as a scan, and the title, options and
+// rules come from the catalog (scan-vue.mjs READ_HABITS) when the id is in it.
+//
+// `merge-scan --write` also creates <profile dir>/.gitignore (ignoring tmp/) if it
+// is missing, and prints the overview that `show` prints: every habit in one line,
+// grouped by what is known, with its id.
 //
 // Without --write / --out the result goes to stdout and no file is touched.
 //
@@ -14,14 +28,26 @@
 // adjusted by hand; it is checked the same way (cited, current, under the cap).
 
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { applyEdits, editCap, learnedLines, mergeScan, planEdits, renderConventions } from './profile-core.mjs';
+import { CATALOG } from './scan-vue.mjs';
+import { applyEdits, editCap, learnedLines, mergeScan, planEdits, profileOverview, renderConventions } from './profile-core.mjs';
 
 const USAGE = `Usage:
   profile.mjs merge-scan --profile <file> --scan <file> [--write]
-  profile.mjs apply      --profile <file> --answers <file> [--edits <file>] [--feature <name>] [--write]
-  profile.mjs render     --profile <file> [--out <file>]`;
+  profile.mjs apply      --profile <file> --answers <file> [--own <id=option,...>] [--edits <file>] [--feature <name>] [--write]
+  profile.mjs render     --profile <file> [--out <file>]
+  profile.mjs show       --profile <file>
+  profile.mjs read       --profile <file> --habit <id> --counts <option=n,...> [--examples <file,...>] [--title <text>] [--write]
+  profile.mjs example    --profile <file> --habit <id> --file <path> --lines <from-to> [--write]`;
+
+/** .codeprint/ paths are relative to the repo root; from a subfolder they would point nowhere. */
+function checkRoot(paths) {
+  if (existsSync('.codeprint') || !paths.some((p) => typeof p === 'string' && /^\.?\/?\.codeprint[\\/]/.test(p))) return;
+  for (let dir = resolve('..'); dir !== dirname(dir); dir = dirname(dir)) {
+    if (existsSync(join(dir, '.codeprint'))) throw new Error(`.codeprint/ is in ${dir}, not here (${process.cwd()}); run from the repo root (cd ${dir})`);
+  }
+}
 
 function readJson(path, what) {
   let text;
@@ -51,11 +77,29 @@ function changesPath(profilePath, date, feature) {
   return path;
 }
 
+/**
+ * --own q2=on,q4=status: say which option each own-version answer amounts to
+ * (or a new short id), so nobody edits answers.json by hand. An own answer left
+ * unmapped is kept as "own", with the developer's text as the example.
+ */
+function mapOwnAnswers(result, spec) {
+  if (!spec) return;
+  for (const part of spec.split(',')) {
+    const [id, value] = part.split('=').map((x) => x?.trim());
+    const answer = (result.answers ?? []).find((a) => a.id === id);
+    if (!answer || !value) throw new Error(`--own: "${part}" should be <question id>=<option id>`);
+    if (answer.source !== 'own') throw new Error(`--own: ${id} is not an own-version answer`);
+    answer.value = value;
+    answer.label = null;
+  }
+}
+
 /** Apply answers as cited edits; print or save the result. */
 function apply(values, existing, date) {
   const result = readJson(values.answers, 'answers');
+  mapOwnAnswers(result, values.own);
   const feature = values.feature ?? result.feature ?? null;
-  const edits = values.edits ? readJson(values.edits, 'edits') : planEdits(existing, result);
+  const edits = values.edits ? readJson(values.edits, 'edits') : planEdits(existing, result, { catalog: CATALOG });
   if (!Array.isArray(edits)) throw new Error('--edits must be a JSON array of edits');
   const profile = applyEdits(existing, edits, result, { date, feature });
   const learned = learnedLines(edits, profile);
@@ -72,6 +116,60 @@ function apply(values, existing, date) {
   process.stdout.write(`What I learned this time\n${lines.join('\n')}\n\n${edits.length} edit(s) saved to ${path}\n`);
 }
 
+const MAX_EXAMPLE_LINES = 8;
+const LANG = { '.vue': 'vue', '.ts': 'ts', '.tsx': 'ts', '.js': 'js', '.jsx': 'js', '.mjs': 'js', '.css': 'css', '.scss': 'css', '.html': 'html' };
+
+/** Copy lines from one of the developer's files into a habit's example. */
+function setExample(values, profile, date) {
+  if (!profile) throw new Error(`no profile at ${values.profile}; run merge-scan first`);
+  if (!values.habit || !values.file || !values.lines) throw new Error('example needs --habit, --file and --lines (e.g. --lines 4-9)');
+  const habit = profile.habits.find((h) => h.id === values.habit);
+  if (!habit) throw new Error(`no habit ${values.habit} in the profile`);
+  const [from, to = from] = values.lines.split('-').map(Number);
+  if (!(from >= 1 && to >= from)) throw new Error('--lines must be a range like 4-9');
+  if (to - from + 1 > MAX_EXAMPLE_LINES) throw new Error(`--lines: keep an example to ${MAX_EXAMPLE_LINES} lines or fewer`);
+  let text;
+  try {
+    text = readFileSync(values.file, 'utf8');
+  } catch {
+    throw new Error(`cannot read ${values.file}`);
+  }
+  const lines = text.split('\n').slice(from - 1, to);
+  const indent = Math.min(...lines.filter((l) => l.trim()).map((l) => l.match(/^\s*/)[0].length));
+  const code = lines.map((l) => l.slice(indent)).join('\n').trimEnd();
+  if (!code) throw new Error(`lines ${values.lines} of ${values.file} are empty`);
+  const ext = values.file.slice(values.file.lastIndexOf('.'));
+  const next = structuredClone(profile);
+  next.habits.find((h) => h.id === values.habit).example = { file: values.file.replace(/\\/g, '/'), lang: LANG[ext] ?? '', code };
+  next.updated = date;
+  const out = `${JSON.stringify(next, null, 2)}\n`;
+  if (values.write) {
+    save(values.profile, out);
+    process.stdout.write(`Saved the example for ${values.habit}:\n${code}\n`);
+  } else process.stdout.write(out);
+}
+
+/** A one-habit scan from what Claude counted by reading: --counts refs=1,reactive=2. */
+function readHabit(values, profile) {
+  if (!values.habit || !values.counts) throw new Error('read needs --habit and --counts (e.g. --counts refs=1,reactive=2)');
+  const counts = {};
+  for (const part of values.counts.split(',')) {
+    const [id, n] = part.split('=').map((x) => x.trim());
+    if (!id || !/^\d+$/.test(n ?? '')) throw new Error(`--counts: "${part}" is not option=number`);
+    counts[id] = Number(n);
+  }
+  const known = CATALOG[values.habit] ?? profile.habits.find((h) => h.id === values.habit);
+  const options = known?.options ?? Object.keys(counts).map((id) => ({ id, label: id }));
+  const unknown = Object.keys(counts).filter((id) => !options.some((o) => o.id === id));
+  if (unknown.length) throw new Error(`--counts: ${unknown.join(', ')} is not an option of ${values.habit} (options: ${options.map((o) => o.id).join(', ')})`);
+  const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0];
+  const examples = values.examples ? values.examples.split(',').map((f) => f.trim()).filter(Boolean) : [];
+  return {
+    stack: profile.stack,
+    habits: [{ id: values.habit, title: values.title ?? known?.title ?? values.habit, options, counts, examples: top ? { [top]: examples } : {} }],
+  };
+}
+
 function main(argv) {
   const { positionals, values } = parseArgs({
     args: argv,
@@ -83,14 +181,26 @@ function main(argv) {
       edits: { type: 'string' },
       feature: { type: 'string' },
       date: { type: 'string' }, // for reproducible output; defaults to today
+      habit: { type: 'string' },
+      counts: { type: 'string' },
+      examples: { type: 'string' },
+      title: { type: 'string' },
+      file: { type: 'string' },
+      lines: { type: 'string' },
+      own: { type: 'string' },
       out: { type: 'string' },
       write: { type: 'boolean', default: false },
     },
   });
   const command = positionals[0];
   if (!values.profile) throw new Error(`--profile is required\n\n${USAGE}`);
+  if (command !== 'merge-scan') checkRoot([values.profile, values.answers, values.edits]);
   const date = values.date ?? new Date().toISOString().slice(0, 10);
 
+  if (command === 'show') {
+    process.stdout.write(profileOverview(readJson(values.profile, 'profile')));
+    return;
+  }
   if (command === 'render') {
     const text = renderConventions(readJson(values.profile, 'profile'));
     if (values.out) save(values.out, text);
@@ -105,13 +215,27 @@ function main(argv) {
     if (!existing) throw new Error(`no profile at ${values.profile}; run merge-scan first`);
     return apply(values, existing, date);
   }
-  if (command !== 'merge-scan') throw new Error(`unknown command "${command ?? ''}"\n\n${USAGE}`);
-  if (!values.scan) throw new Error('--scan is required for merge-scan');
-  const next = mergeScan(existing, readJson(values.scan, 'scan'), date);
+  if (command === 'example') return setExample(values, existing, date);
+  if (command !== 'merge-scan' && command !== 'read') throw new Error(`unknown command "${command ?? ''}"\n\n${USAGE}`);
+  let next;
+  if (command === 'read') {
+    if (!existing) throw new Error(`no profile at ${values.profile}; run merge-scan first`);
+    next = mergeScan(existing, readHabit(values, existing), date, { partial: true });
+  } else {
+    if (!values.scan) throw new Error('--scan is required for merge-scan');
+    next = mergeScan(existing, readJson(values.scan, 'scan'), date);
+  }
 
   const text = `${JSON.stringify(next, null, 2)}\n`;
-  if (values.write) save(values.profile, text);
-  else process.stdout.write(text);
+  if (!values.write) {
+    process.stdout.write(text);
+    return;
+  }
+  save(values.profile, text);
+  // Working files for the feature in progress stay out of git.
+  const ignore = join(dirname(values.profile), '.gitignore');
+  if (!existsSync(ignore)) save(ignore, 'tmp/\n');
+  process.stdout.write(`Saved ${values.profile}.\n\n${profileOverview(next)}`);
 }
 
 try {

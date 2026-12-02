@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-02",
+  "feature": "Audit-log page for one user's recent actions",
+  "cap": 3,
+  "edits": [
+    {
+      "op": "replace",
+      "habitId": "vue.loading-state",
+      "before": {
+        "status": "silent",
+        "choice": "flags",
+        "confidence": 0.2
+      },
+      "after": {
+        "status": "guessed",
+        "choice": "flags",
+        "confidence": 0.3
+      },
+      "reason": "not answered; went with best guess \"An isLoading flag and an error ref\"",
+      "sourceAnswerId": "q1"
+    }
+  ],
+  "learned": [
+    "Best guess for now: track requests with an isLoading ref and an error ref. Not confirmed."
+  ]
+}

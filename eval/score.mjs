@@ -31,6 +31,8 @@ const HIGH = 80; // a run meant to score high must reach this
 export const JARGON = ['hypothesis', 'hypotheses', 'dimension', 'heuristic', 'confidence score', 'profile', 'eligible', 'schema', 'batch', 'enum', 'trait', 'habitid'];
 // Above this share of differing lines, two options are not "the same code with one thing changed".
 const MAX_DIFFERING_SHARE = 0.75;
+// A reason cites evidence when it gives a count (in digits or words) or says there is none.
+const EVIDENCE = /\d|\b(?:no|nothing|never|none|both)\b|\b(?:one|two|three|four|five|six|seven|eight|nine|ten)\s+(?:of\b|[a-z]+s\b|example|file|component|composable|store|place)/i;
 const ASKABLE = new Set(['split', 'silent', 'guessed', 'rejected']);
 const SETTLED = new Set(['consistent', 'confirmed']);
 
@@ -116,7 +118,7 @@ export function gradeBatch(batch, { profile, touches }) {
     check('only-open-habits', failing((q) => ASKABLE.has(statusOf(q.habitId))), 'asks what the repo or the developer already answered'),
     check('only-touched-habits', failing((q) => touches.includes(q.habitId)), 'asks about something this feature does not touch'),
     check('no-repeats', failing((q) => !seen.has(q.habitId) && seen.add(q.habitId)), 'asks about the same habit twice'),
-    check('says-why', failing((q) => typeof q.why === 'string' && /\d|\bno\b|\bnothing\b|\bnever\b|\bnone\b/i.test(q.why) && typeof q.affects === 'string' && q.affects.trim() !== ''), 'no reason with evidence, or no effect'),
+    check('says-why', failing((q) => typeof q.why === 'string' && EVIDENCE.test(q.why) && typeof q.affects === 'string' && q.affects.trim() !== ''), 'no reason with evidence, or no effect'),
     check('has-best-guess', failing((q) => Number.isInteger(q.guess ?? (q.kind === 'rate' ? 0 : undefined))), 'no pre-selected best guess'),
     check('one-thing-differs', failing((q) => Array.isArray(q.options) && q.options.every((o) => typeof o?.code === 'string') && oneThingDiffers(q)), 'options differ in more than one thing (or not at all)'),
     check('plain-language', failing((q) => !JARGON.some((word) => shownText(q).join(' ').toLowerCase().includes(word))), 'uses internal jargon'),
@@ -167,14 +169,25 @@ export function gradeRun(dir, tasks) {
   const run = readJson(join(dir, 'run.json'));
   const task = run.task ? tasks.find((t) => t.id === run.task) : null;
   if (run.task && !task) throw new Error(`${dir}: unknown task "${run.task}"`);
-  const fixtureDir = task ? join(HERE, 'fixtures', task.fixture) : null;
+  const fixture = task?.fixture ?? run.fixture ?? null;
+  const fixtureDir = fixture ? join(HERE, 'fixtures', fixture) : null;
 
-  let profile = fixtureDir ? fixtureProfile(fixtureDir) : readJson(resolve(dir, run.profile));
+  // A run on a repo codeprint had already learned from (a second feature) brings the profile it started with.
+  let profile = run.profile ? readJson(resolve(dir, run.profile)) : fixtureDir ? fixtureProfile(fixtureDir) : null;
   const touches = task?.touches ?? run.touches ?? [];
   const batchPath = run.batch ? resolve(dir, run.batch) : join(dir, 'batch.json');
   const result = { name: dir.split(sep).pop(), task: run.task ?? null, handWritten: Boolean(run.handWritten), expect: run.expect ?? {}, note: run.note ?? '' };
 
+  if (!profile && (existsSync(batchPath) || existsSync(join(dir, 'files')))) throw new Error(`${dir}: run.json needs a task, a fixture or a profile`);
   if (existsSync(batchPath)) result.questions = gradeBatch(readJson(batchPath), { profile, touches });
+  if (profile && task) {
+    // How much this run asked, against how much it could have: a run that never asks still scores well elsewhere.
+    result.asked = result.questions ? readJson(batchPath).questions?.length ?? 0 : 0;
+    result.open = touches.filter((id) => ASKABLE.has(profile.habits.find((h) => h.id === id)?.status ?? 'silent')).length;
+  }
+  if (!run.handWritten) result.model = run.model ?? null;
+  // What eval/e2e.mjs saw when it ran the repo's own type check and tests after the run.
+  if (run.checks) result.repoChecks = ['typecheck', 'test'].filter((k) => run.checks[k]).map((k) => `${k} ${run.checks[k].ok ? 'ok' : 'FAILED'}`).join(', ') || null;
   if (existsSync(join(dir, 'files'))) {
     // What the developer answered in this run counts as settled for the code that followed.
     profile = structuredClone(profile);
@@ -257,10 +270,12 @@ export function report(result) {
 
   out.push('2. Question discipline and 3. conformance (recorded runs in eval/runs)', '');
   out.push(table([
-    ['run', 'kind', 'questions', 'conformance', 'notes'],
+    ['run', 'kind', 'asked', 'repo checks', 'questions', 'conformance', 'notes'],
     ...result.runs.map((r) => [
       r.name,
-      `${r.handWritten ? 'hand-written' : 'recorded'}${r.calibration ? ', calibration' : ''}`,
+      `${r.handWritten ? 'hand-written' : `recorded${r.model ? ` (${r.model})` : ''}`}${r.calibration ? ', calibration' : ''}`,
+      r.open === undefined ? '-' : `${r.asked} (${r.open} open)`,
+      r.repoChecks ?? '-',
       show(r.questions?.score),
       show(r.conformance?.score),
       [
@@ -271,6 +286,7 @@ export function report(result) {
   ]));
   out.push('');
   if (result.modelRuns === 0) out.push('Note: no run here was produced by a model. The hand-written runs only show that the graders tell good from bad.', '');
+  else out.push(`${result.modelRuns} runs were recorded from real sessions (eval/e2e.mjs); the hand-written ones show that the graders tell good from bad. "asked" is the number of questions, with how many habits the task touches were still open; "repo checks" is the fixture's own type check and tests after the run.`, '');
 
   out.push(table([
     ['part', 'score', 'weight'],

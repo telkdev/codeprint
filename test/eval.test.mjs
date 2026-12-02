@@ -12,13 +12,16 @@ const readJson = (...parts) => JSON.parse(readFileSync(join(EVAL, ...parts), 'ut
 const result = evaluate();
 const run = (name) => result.runs.find((r) => r.name === name);
 
-const countFiles = (dir) => readdirSync(dir, { withFileTypes: true }).reduce((n, e) => n + (e.isDirectory() ? countFiles(join(dir, e.name)) : 1), 0);
+// Installed dependencies and build output are not part of a fixture.
+const countFiles = (dir) => readdirSync(dir, { withFileTypes: true })
+  .filter((e) => !['node_modules', 'dist'].includes(e.name) && e.name !== 'package-lock.json')
+  .reduce((n, e) => n + (e.isDirectory() ? countFiles(join(dir, e.name)) : 1), 0);
 
 test('fixtures: four small repos, each with its expected readings and two tasks', () => {
   assert.deepEqual(result.fixtures.map((f) => f.name), ['admin-legacy', 'dashboard-split', 'notes-tiny', 'shop-consistent']);
   for (const { name } of result.fixtures) {
     const files = countFiles(join(EVAL, 'fixtures', name));
-    assert.ok(files >= 10 && files <= 25, `${name} has ${files} files`);
+    assert.ok(files >= 10 && files <= 30, `${name} has ${files} files`);
     assert.equal(result.tasks.filter((t) => t.fixture === name).length, 2, `${name} has two tasks`);
   }
   for (const task of result.tasks) assert.ok(task.prompt.length > 20 && task.touches.length >= 3, task.id);
@@ -42,8 +45,9 @@ test('scan accuracy stays above the floor on every fixture', () => {
   }
 });
 
-test('a task about settled habits leaves nothing to ask', () => {
-  assert.deepEqual(result.tasks.find((t) => t.id === 'admin-legacy-1').open, []);
+test('a task about settled habits leaves only what the scanner cannot count', () => {
+  // Every counted habit admin-legacy-1 touches is settled; loading and failure have to be read, so they stay open.
+  assert.deepEqual(result.tasks.find((t) => t.id === 'admin-legacy-1').open, ['vue.loading-state', 'vue.error-reporting']);
   assert.deepEqual(result.tasks.find((t) => t.id === 'dashboard-split-1').open, ['vue.props-declaration', 'vue.handler-naming']);
 });
 
@@ -71,6 +75,8 @@ test('question grader: each rule fails on its own', () => {
   assert.deepEqual(failed((b) => (b.questions[0].habitId = 'vue.object-state')), ['only-touched-habits']);
   assert.deepEqual(failed((b) => (b.questions[1].habitId = 'vue.props-declaration')), ['no-repeats']);
   assert.deepEqual(failed((b) => (b.questions[0].why = 'I was not sure about this one.')), ['says-why']);
+  assert.deepEqual(failed((b) => (b.questions[0].why = 'Your repo has one example: the users store.')), [], 'a count in words is evidence');
+  assert.deepEqual(failed((b) => (b.questions[0].why = 'Your composables go both ways.')), []);
   assert.deepEqual(failed((b) => delete b.questions[0].guess), ['valid', 'has-best-guess']);
   assert.deepEqual(failed((b) => (b.questions[0].options[1].code = b.questions[0].options[0].code)), ['one-thing-differs']);
   assert.deepEqual(failed((b) => (b.questions[0].options[1].code = 'export default {\n  data() {\n    return { open: false }\n  },\n  methods: {},\n}')), ['one-thing-differs']);
@@ -115,11 +121,30 @@ test('the overall score uses the documented weights and leaves calibration runs 
   assert.deepEqual(result.failures, []);
 });
 
-test('the shipped runs are labelled as hand-written, and the report says so', () => {
-  assert.ok(result.runs.every((r) => r.handWritten));
-  assert.equal(result.modelRuns, 0);
+test('hand-written runs are labelled, recorded runs say which model, and the report tells them apart', () => {
+  const handWritten = ['dashboard-alerts-bad-batch', 'dashboard-alerts-good', 'notes-tags-bad-batch', 'shop-wishlist-bad-code', 'vue-demo-batch'];
+  assert.deepEqual(result.runs.filter((r) => r.handWritten).map((r) => r.name), handWritten);
+  for (const name of readdirSync(join(EVAL, 'runs')).filter((n) => !handWritten.includes(n))) {
+    const recorded = readJson('runs', name, 'run.json');
+    assert.equal(recorded.handWritten, false, name);
+    assert.ok(recorded.model && /^\d{4}-\d\d-\d\d$/.test(recorded.date) && recorded.claudeVersion, `${name} says which model, when, and which Claude Code`);
+  }
+  assert.equal(result.modelRuns, result.runs.length - handWritten.length);
   const text = report(result);
-  assert.match(text, /no run here was produced by a model/);
+  assert.match(text, result.modelRuns ? /runs were recorded from real sessions/ : /no run here was produced by a model/);
   assert.match(text, /accuracy: \d+(\.\d)?% \(\d+ of 80 habit readings\)/);
   assert.match(text, /score: \d+(\.\d)? \/ 100/);
+});
+
+test('fixtures are real projects: exact dependency versions, vitest configured, a test script', () => {
+  for (const { name } of result.fixtures) {
+    const pkg = readJson('fixtures', name, 'package.json');
+    const versions = { ...pkg.dependencies, ...pkg.devDependencies };
+    for (const [dep, version] of Object.entries(versions)) assert.match(version, /^\d+\.\d+\.\d+$/, `${name}: ${dep} is pinned`);
+    assert.ok(versions.vitest && versions['@vitejs/plugin-vue'] && versions.jsdom, `${name} can run its tests`);
+    assert.match(pkg.scripts.test, /^vitest run/);
+    if (versions.typescript) assert.equal(pkg.scripts.typecheck, 'vue-tsc --noEmit', `${name} type checks`);
+    const config = readdirSync(join(EVAL, 'fixtures', name)).find((f) => /^vite\.config\.[jt]s$/.test(f));
+    assert.match(readFileSync(join(EVAL, 'fixtures', name, config), 'utf8'), /environment: 'jsdom'/);
+  }
 });

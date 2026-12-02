@@ -1,0 +1,74 @@
+{
+  "fixture": "shop-consistent",
+  "handWritten": false,
+  "prompt": "/codeprint:codeprint scan",
+  "model": "default",
+  "date": "2026-12-02",
+  "claudeVersion": "2.1.334",
+  "answersFile": null,
+  "confirmed": {},
+  "checks": {
+    "exitCode": 0,
+    "timedOut": false,
+    "batchValid": null,
+    "questions": 0,
+    "guessed": null,
+    "typecheck": null,
+    "test": null,
+    "profileWritten": true,
+    "conventionsWritten": false,
+    "changesFiles": [],
+    "claudeMdChanged": false,
+    "claudeMdImport": "unasked"
+  },
+  "stats": {
+    "turns": 7,
+    "costUsd": 0.1402169,
+    "durationSeconds": 16,
+    "usage": {
+      "input": 12,
+      "output": 1579,
+      "cacheRead": 275989,
+      "cacheWrite": 24201
+    },
+    "resultSubtype": "success",
+    "isError": false
+  },
+  "skillListed": true,
+  "permissionDenials": [
+    {
+      "tool": "Bash",
+      "input": "{\"command\":\"mkdir -p .codeprint/tmp && printf 'tmp/\\\\n' > .codeprint/.gitignore && S=<plugin>/skills/codeprint/scripts && node $S/scan-vue.mjs . --out .codeprint/tmp/scan.json && node $S/profile.mjs merge-scan --profile .codeprint/profile.json --scan .codeprint/tmp/scan.json --write && n"
+    }
+  ],
+  "toolErrors": [
+    "A variable in this command can't be checked before it runs"
+  ],
+  "toolUses": [
+    {
+      "tool": "Read",
+      "detail": "<plugin>/skills/codeprint/reference/workflow.md"
+    },
+    {
+      "tool": "Bash",
+      "detail": "cat package.json && ls -a .codeprint 2>&1 | head"
+    },
+    {
+      "tool": "Bash",
+      "detail": "mkdir -p .codeprint/tmp && printf 'tmp/\\n' > .codeprint/.gitignore && S=<plugin>/skills/codeprint/scripts && node $S/scan-vue.mjs . --out .codeprint/tmp/scan.json && node $S/profile.mjs merge-scan --profile .codeprint/profile.json --scan .codeprint/tmp/scan.json --write && node -e '\ncons"
+    },
+    {
+      "tool": "Bash",
+      "detail": "mkdir -p .codeprint/tmp && printf 'tmp/\\n' > .codeprint/.gitignore && node <plugin>/skills/codeprint/scripts/scan-vue.mjs . --out .codeprint/tmp/scan.json && node <plugin>/skills/codeprint/scripts/profile.mjs merge-scan --profile .codeprint/profile.json --scan .codeprint/tmp/"
+    },
+    {
+      "tool": "Bash",
+      "detail": "ls .codeprint && head -c 3000 .codeprint/profile.json"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node -e '\nconst p=JSON.parse(require(\"fs\").readFileSync(\".codeprint/profile.json\"));\nfor(const h of p.habits)console.log(h.status.padEnd(11),h.id.padEnd(28),h.choice||\"-\",JSON.stringify(h.evidence.counts))'"
+    }
+  ],
+  "note": ""
+}

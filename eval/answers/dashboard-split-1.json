@@ -1,0 +1,6 @@
+{
+  "vue.props-declaration": "runtime",
+  "vue.object-state": "reactive",
+  "vue.emits-declaration": "runtime",
+  "vue.handler-naming": { "own": "function onDismiss(id: string) {\n  dismiss(id)\n}" }
+}

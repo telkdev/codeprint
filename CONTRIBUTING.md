@@ -76,7 +76,7 @@ Node.js is the next one planned; `stacks/node.md` has the draft habit list.
 
 `SKILL.md` and the files under `reference/` are prompts. Whether a change to them is an improvement is an empirical question, and `eval/` exists to answer it. The short version (the long one is in [eval/README.md](eval/README.md)):
 
-1. **Record runs.** For each task in `eval/tasks/`, copy its fixture to a scratch folder, run the skill there in Claude Code with the task's prompt, and save into `eval/runs/<name>/`: the `batch.json` the skill wrote, and the files it added or changed under `files/`. Add a `run.json` naming the task.
+1. **Record runs.** `node eval/e2e.mjs --task <id> --answers eval/answers/<id>.json --name <name>` copies the task's fixture to a scratch folder, installs it, runs the skill there with `claude -p`, and saves the run into `eval/runs/<name>/` (the `batch.json` the skill wrote, the files it changed, the profile and conventions it left, and a `run.json` with model, date and checks). It needs the `claude` CLI logged in, and it costs a model run, so it is not part of `npm test`.
 2. **Score them.** `npm run eval` grades every run: did the questions keep to the rules, and does the code follow the settled habits. It prints one number from 0 to 100.
 3. **Change the skill, record again, compare.** Keep a change only if the score on fresh runs goes up, and read the per-check output to see why.
 

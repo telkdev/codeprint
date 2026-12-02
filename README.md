@@ -71,7 +71,14 @@ In Claude Code:
 /plugin install codeprint@codeprint
 ```
 
-Needs Node.js 18 or later on your PATH. There are no dependencies to install.
+Or from a shell:
+
+```bash
+claude plugin marketplace add telkdev/codeprint
+claude plugin install codeprint@codeprint
+```
+
+Needs Node.js 18 or later on your PATH. There are no dependencies to install. The skill's own scripts and reference files are listed in its `allowed-tools`, so they run without a permission prompt while it is active; writing the feature, and running your tests, ask as they normally would.
 
 ### First run
 
@@ -187,6 +194,28 @@ Over SSH, in a cloud session, or anywhere a browser cannot be opened, the questi
 
 Same questions, same budget, same best guesses, same result.
 
+### Nobody to answer
+
+In `claude -p`, a script or CI there is no one to ask. The skill notices (the question tool is not there), does not stop to wait for a yes on the plan, gives every question its best guess, records them as guesses, and says so in its summary. It does not touch `CLAUDE.md` without a yes. To answer from a file instead, point `CODEPRINT_ANSWERS` at one:
+
+```bash
+CODEPRINT_ANSWERS=answers.json claude -p "/codeprint:codeprint Add an alerts panel" --permission-mode acceptEdits
+```
+
+```json
+{ "vue.props-declaration": "runtime", "vue.handler-naming": { "own": "function onDismiss(id: string) { dismiss(id) }" } }
+```
+
+Keys are habit ids (or question ids); values are an option, `{ "own": "..." }`, `{ "rate": 1-4 }` or `"guess"`. Anything not in the file takes its best guess. The format is in [eval/README.md](eval/README.md#answering-without-a-person).
+
+## Troubleshooting
+
+- **The question page does not open.** The script opens it with `open` (macOS), `start` (Windows) or `xdg-open` (Linux). Over SSH, in a cloud or remote session, or on Linux with no display, it does not try: Claude asks in the terminal instead. If a browser starts but never loads the page within 30 seconds, it does the same. To answer in the browser anyway, run the `scorer.mjs ask` command from the transcript yourself with `--no-open` and open the URL it prints.
+- **Permission prompts.** The skill's `node` commands should not prompt. If they do, check that Claude ran them exactly as written (one command per call, no `cd`, no shell variables). Your own `npm test` and type check will prompt unless you allow them, for example with `/permissions` or `--allowedTools "Bash(npm run:*)" "Bash(npm test:*)"`. Headless runs that cannot run the tests ship untested code, and the summary says so.
+- **`... is inside the repo at ...; run from the repo root`.** The scripts refuse to run from a subfolder, so `.codeprint/` cannot end up in the wrong place. Claude should `cd` back to the root and retry.
+- **A headless run ended right after the plan.** That was a bug before 0.2.0 (it waited for a "yes" nobody could give). Update the plugin.
+- **`node: command not found`.** Node.js 18 or later has to be on the `PATH` Claude Code sees.
+
 ## Privacy
 
 Everything runs on your machine.
@@ -199,20 +228,32 @@ Everything runs on your machine.
 
 ## How we measure it
 
-`npm run eval` scores the skill with three deterministic graders. No model is called.
+`npm run eval` scores the skill with three deterministic graders. No model is called while scoring; the runs it scores were recorded from real `claude -p` sessions by [`eval/e2e.mjs`](eval/e2e.mjs), which copies a fixture repo, installs it, runs `/codeprint:codeprint` on a task with a stand-in developer's answers file, and then runs the fixture's own type check and tests.
 
-| Grader | What it checks | Current result |
-| --- | --- | --- |
-| Scan accuracy | `scan-vue.mjs` against four fixture repos built to known conventions | 100% (80 of 80 habit readings) |
-| Question discipline | A batch against the rules: within budget, only open habits the feature touches, a reason with evidence, a best guess, options that differ in one thing, plain language | 100 on the two good example batches; 0 and 44.4 on the two bad ones |
-| Conformance | Whether new code follows the settled habits | 100 on the good sample; 12.5 on the bad one |
+| Grader | What it checks | Recorded runs | Hand-written calibration |
+| --- | --- | --- | --- |
+| Scan accuracy | `scan-vue.mjs` against four fixture repos built to known conventions | 100% (80 of 80 habit readings) | - |
+| Question discipline | A batch against the rules: within budget, only open habits the feature touches, a reason with evidence, a best guess, options that differ in one thing, plain language | 93.1 average over 8 runs that asked (five at 100, one at 88.9, two at 77.8) | 100 on the good batches; 0 and 44.4 on the bad ones |
+| Conformance | Whether new code follows the settled habits | 100 on all 9 feature runs | 100 on the good sample; 16.7 on the bad one |
 
-Read those numbers for what they are. The fixtures are small and were written by the same people as the scanner; the first run scored 92.5% (74 of 80) and found three real gaps, which were fixed: Options API handler methods, `axios.create()` counted as a fetch, and no reading of Pinia against Vuex. So 100% is a regression floor, not a claim about your repo. The example runs for the second and third graders are hand-written, to show that the graders tell good from bad. No end-to-end run of the skill by a model has been scored yet. [eval/README.md](eval/README.md) explains how to record and score real runs.
+13 runs were recorded on 2026-12-02: two scans, nine features (one with a larger model, one a second feature on a repo codeprint had already learned, five with no answers file at all), a review and a profile. Some were recorded before the fixes below were finished; the table in eval/README.md says which. What they showed:
+
+- **It works without a person.** Every run finished. With no answers file, questions took their best guess, were recorded as guesses, and the summary said so. `CLAUDE.md` was never edited without a yes.
+- **Code and tests.** In 8 of the 9 feature runs the fixture's type check and tests passed afterwards. The failure was a run where `npm` was not allowed: the model could not run the tests, said so, and shipped tests that fail.
+- **Second feature.** Nothing confirmed in the first feature was asked again, and the `conventions.md` diff showed only the rules that changed.
+- **It asks less than the catalog allows.** On `notes-tiny`, where six touched habits are open, it asked one question and followed the two existing components for the rest. The graders do not penalise that.
+- **What the question grader caught:** questions about habits the task list does not name (v-model for a menu, object state in a new composable; arguably touched), and, in both runs of the same task, a last question whose options were only 2 to 6 lines and differed in nearly every one of them.
+
+The first real runs found problems no unit test had: the run stopped to wait for "yes" on the plan, so headless runs built nothing; the model passed `--answers guess` and so ignored the answers file; the styling habit had no option for an unscoped `<style>` block; habits Claude reads for itself were saved without their rules; and `node` commands, the shell redirect and reading the skill's own files all needed permission. Each was fixed and the scenario run again; [eval/README.md](eval/README.md#the-recorded-runs) has the run-by-run table.
+
+Read the numbers for what they are. The fixtures are small and were written by the same people as the scanner, so 100% scan accuracy is a regression floor, not a claim about your repo. The question and conformance graders check rules, not whether a question was worth asking; conformance only sees habits the scanner can count. Each scenario was recorded once or twice, which is not enough to separate a real difference from model variance.
+
+**Tested with** Claude Code 2.1.334, its default model and a larger Claude model, Node 22, Linux, 2026-12-02.
 
 ## Roadmap
 
 - **Node.js** is next. There is a [stub](skills/codeprint/stacks/node.md) listing the habits it would cover; it is not usable yet.
-- Scored end-to-end runs of the skill, and tuning SKILL.md against that score.
+- More recorded runs per task, then tuning SKILL.md against the score.
 - React, after Node.js.
 
 ## Design notes

@@ -6,7 +6,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { startScorer, browserProblem } from '../skills/codeprint/scripts/scorer.mjs';
+import { startScorer, browserProblem, NO_BROWSER_HINT } from '../skills/codeprint/scripts/scorer.mjs';
 
 const CLI = fileURLToPath(new URL('../skills/codeprint/scripts/scorer.mjs', import.meta.url));
 const BATCH = fileURLToPath(new URL('../examples/vue-demo/batch.json', import.meta.url));
@@ -186,7 +186,9 @@ test('cli: a timeout still exits 0 with every question on its best guess', async
 test('cli: without a browser it says so on stdout and exits 2, so the caller can ask in the terminal', async () => {
   const { code, stdout } = await runCli(['ask', '--batch', BATCH], { SSH_CONNECTION: '10.0.0.1 1 10.0.0.2 22' }).ended;
   assert.equal(code, 2);
-  assert.deepEqual(JSON.parse(stdout), { status: 'no-browser', reason: 'this is an SSH session', hint: 'Ask the same questions in the terminal instead.' });
+  assert.deepEqual(JSON.parse(stdout), { status: 'no-browser', reason: 'this is an SSH session', hint: NO_BROWSER_HINT });
+  assert.match(NO_BROWSER_HINT, /--answers <file>/);
+  assert.match(NO_BROWSER_HINT, /--answers guess/);
 });
 
 test('cli: an invalid batch fails with every problem listed', async () => {
@@ -211,4 +213,40 @@ test('cli: clear messages for a missing file, broken JSON and bad arguments', as
   assert.match(await stderrOf('ask', '--batch', CLI, '--no-open'), /batch file is not valid JSON/);
   assert.match(await stderrOf('ask'), /usage: scorer\.mjs ask --batch/);
   assert.match(await stderrOf('ask', '--batch', BATCH, '--timeout', 'soon'), /--timeout must be a number of seconds above 0/);
+});
+
+test('cli: --answers answers from a file without opening anything, same shape as the page', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'codeprint-answers-'));
+  const path = join(dir, 'answers.json');
+  writeFileSync(path, JSON.stringify({ q1: 'B', 'vue.composable-state': { own: 'export const x = 1' }, q3: 'guess', q9: 'A' }));
+  // An SSH session would normally exit 2; with answers in hand no browser is needed.
+  const { code, stdout, stderr } = await runCli(['ask', '--batch', BATCH, '--answers', path], { SSH_CONNECTION: '10.0.0.1 1 10.0.0.2 22' }).ended;
+  assert.equal(code, 0);
+  const result = JSON.parse(stdout);
+  assert.deepEqual(Object.keys(result), ['feature', 'status', 'elapsedSeconds', 'answers', 'guessed']);
+  assert.equal(result.status, 'submitted');
+  assert.deepEqual(result.answers.map((a) => a.source), ['pick', 'own', 'guess', 'guess']);
+  assert.equal(result.answers[0].value, 'runtime');
+  assert.deepEqual(result.guessed, ['q3', 'q4']);
+  assert.match(stderr, /"q9" matches no question/);
+  assert.match(stderr, /2 answered, 2 best guesses/);
+
+  const env = await runCli(['ask', '--batch', BATCH], { CODEPRINT_ANSWERS: path, SSH_CONNECTION: '10.0.0.1 1 10.0.0.2 22' }).ended;
+  assert.equal(env.code, 0);
+  assert.equal(JSON.parse(env.stdout).answers[0].value, 'runtime', 'CODEPRINT_ANSWERS does the same');
+
+  const both = await runCli(['ask', '--batch', BATCH, '--answers', 'guess'], { CODEPRINT_ANSWERS: path }).ended;
+  assert.equal(JSON.parse(both.stdout).status, 'submitted', 'a file named by CODEPRINT_ANSWERS beats --answers guess');
+});
+
+test('cli: --answers guess means nobody can answer: every question takes its best guess', async () => {
+  const out = join(mkdtempSync(join(tmpdir(), 'codeprint-out-')), 'tmp', 'answers.json');
+  const { code, stdout, stderr } = await runCli(['ask', '--batch', BATCH, '--answers', 'guess', '--out', out]).ended;
+  assert.equal(code, 0);
+  const result = JSON.parse(stdout);
+  assert.deepEqual(JSON.parse(readFileSync(out, 'utf8')), result, '--out saves the same result, no shell redirect needed');
+  assert.equal(result.status, 'unanswered');
+  assert.deepEqual(result.guessed, ['q1', 'q2', 'q3', 'q4']);
+  assert.match(stderr, /all 4 questions take their best guess/);
+  assert.match((await runCli(['ask', '--batch', BATCH, '--answers', 'missing.json']).ended).stderr, /cannot read answers file: missing\.json/);
 });

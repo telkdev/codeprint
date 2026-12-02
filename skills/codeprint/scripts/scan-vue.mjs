@@ -8,8 +8,8 @@
 // formatting. Treat the counts as evidence to check against a few real files,
 // not as facts. Habits that need judgment (see stacks/vue.md) are not here.
 
-import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { basename, dirname, extname, join, relative, sep } from 'node:path';
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { basename, dirname, extname, join, relative, resolve, sep } from 'node:path';
 import { parseArgs } from 'node:util';
 import { pathToFileURL } from 'node:url';
 
@@ -145,12 +145,14 @@ const DETECTORS = [
       { id: 'scoped', label: 'Scoped CSS', rule: 'Style components with <style scoped>.' },
       { id: 'modules', label: 'CSS modules', rule: 'Style components with CSS modules (<style module>).' },
       { id: 'utility', label: 'Utility classes', rule: 'Style components with utility classes in the template, not <style> blocks.' },
+      { id: 'global', label: 'Plain, unscoped style blocks', rule: 'Style components with a plain <style> block, not scoped and not a CSS module.' },
     ],
     detect: ({ src, stack }) => {
       const styles = [...src.matchAll(/<style\b([^>]*)>/g)].map((m) => m[1]);
       if (styles.some((a) => /\bscoped\b/.test(a))) return ['scoped'];
       if (styles.some((a) => /\bmodule\b/.test(a))) return ['modules'];
-      return styles.length === 0 && stack.utilityCss && /\bclass="/.test(src) ? ['utility'] : [];
+      if (styles.length > 0) return ['global'];
+      return stack.utilityCss && /\bclass="/.test(src) ? ['utility'] : [];
     },
   },
   {
@@ -277,6 +279,43 @@ const DETECTORS = [
 ];
 
 /** Option ids whose pattern appears in the text. */
+// Habits no regex can count: Claude reads code for them (stacks/vue.md says how).
+// Listed here so that when one is asked about, the profile gets its proper
+// title, option labels and rules instead of whatever the question said.
+const pair = (a, b) => [a, b].map(([id, label, rule]) => ({ id, label, rule }));
+export const READ_HABITS = [
+  { id: 'vue.composable-extraction', title: 'When logic moves into a composable', options: pair(
+    ['inline', 'Inline until a second component needs it', 'Keep logic in the component until a second component needs it; then move it to a composable.'],
+    ['extract', 'Extract into a composable early', 'Move anything beyond wiring (fetching, derived state, handlers) into a useX composable straight away.']) },
+  { id: 'vue.composable-state', title: 'How a composable holds and returns its state', options: pair(
+    ['refs', 'Separate refs, returned as an object', 'In composables, keep state in separate refs and return them as a plain object.'],
+    ['reactive', 'One reactive object', 'In composables, keep state in one reactive() object and return it.']) },
+  { id: 'vue.loading-state', title: 'How loading and failure are tracked', options: pair(
+    ['flags', 'An isLoading flag and an error ref', 'Track requests with an isLoading ref and an error ref.'],
+    ['status', "One status ref ('idle' | 'loading' | ...)", "Track requests with a single status ref ('idle' | 'loading' | 'ready' | 'failed')."]) },
+  { id: 'vue.error-reporting', title: 'What the user sees when an action fails', options: pair(
+    ['toast', 'Catch it and show a toast', 'When a user action fails, catch the error, show a toast, and report it.'],
+    ['error-state', 'Keep it in state and show it inline', 'When a user action fails, keep the error in state and show it next to the control.']) },
+  { id: 'vue.template-conditions', title: 'Where template conditions live', options: pair(
+    ['inline', 'Inline expressions in the template', 'Write template conditions inline in the template.'],
+    ['computed', 'A named computed flag', 'Give template conditions a name with a computed (v-if="canEdit").']) },
+  { id: 'vue.derived-state', title: 'Computed values or watchers', options: pair(
+    ['computed', 'computed()', 'Derive values with computed(), not by syncing them in a watcher.'],
+    ['watch', 'A watcher keeps it in sync', 'Keep derived values in sync with watch().']) },
+  { id: 'vue.early-return', title: 'How conditions are laid out in script', options: pair(
+    ['early-return', 'Return early', 'In script, return early instead of nesting conditions.'],
+    ['nested', 'Nested conditions', 'In script, nest conditions rather than returning early.']) },
+  { id: 'vue.comments', title: 'How much is commented', options: pair(
+    ['doc-comments', 'Doc comments on exports', 'Write doc comments on exported functions, composables and props.'],
+    ['sparse', 'Comments only where the code surprises', 'Comment only where the code would surprise a reader.']) },
+  { id: 'vue.auto-imports', title: 'Whether Vue APIs are imported by hand', options: pair(
+    ['explicit', 'Imported by hand', "Import Vue APIs explicitly (import { ref } from 'vue') in every file."],
+    ['auto', 'Auto-imported', 'Do not import Vue APIs by hand; they are auto-imported.']) },
+];
+
+/** Title and options for every habit in the catalog, counted or read, by id. */
+export const CATALOG = Object.fromEntries([...DETECTORS, ...READ_HABITS].map(({ id, title, options }) => [id, { title, options }]));
+
 function flags(src, patterns) {
   return Object.keys(patterns).filter((id) => patterns[id].test(src));
 }
@@ -413,6 +452,12 @@ function main(argv) {
     // handled below
   }
   if (!isDir) throw new Error(`not a directory: ${root}`);
+  // A scan from a subfolder would quietly describe only part of the repo, and put .codeprint/ in the wrong place.
+  if (!existsSync(join(root, 'package.json'))) {
+    for (let dir = resolve(root, '..'); dir !== dirname(dir); dir = dirname(dir)) {
+      if (existsSync(join(dir, 'package.json'))) throw new Error(`${resolve(root)} is inside the repo at ${dir}; run from the repo root (cd ${dir})`);
+    }
+  }
 
   const text = `${JSON.stringify(scanVue(root, { maxFiles }), null, 2)}\n`;
   if (values.out) {

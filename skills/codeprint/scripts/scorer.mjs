@@ -2,10 +2,19 @@
 // Shows a batch of questions in the browser and waits for the answers.
 //
 //   scorer.mjs ask --batch <batch.json> [--profile <profile.json>]
-//                  [--timeout 600] [--port 0] [--no-open]
+//                  [--timeout 600] [--port 0] [--no-open] [--answers <file> | --answers guess]
+//                  [--out <answers.json>]
+//
+// --answers (or the CODEPRINT_ANSWERS environment variable) answers from a file
+// instead of opening the page: the terminal fallback, scripted runs, and runs
+// where nobody can answer. The format is in answers-file.mjs. The word "guess"
+// instead of a path means nobody can answer: every question takes its best guess,
+// unless CODEPRINT_ANSWERS names a file, which then wins (scripted runs).
+//
+// --out also writes the exit-0 result to a file (nothing is written on exit 1 or 2).
 //
 // stdout: exactly one JSON object.
-//   exit 0  { status: "submitted" | "closed" | "timeout", answers, guessed, elapsedSeconds }
+//   exit 0  { status: "submitted" | "closed" | "timeout" | "unanswered", answers, guessed, elapsedSeconds }
 //           Unanswered questions are filled with the best guess, so the caller can always proceed.
 //   exit 2  { status: "no-browser", reason }   -> ask in the terminal instead
 //   exit 1  bad arguments or an invalid batch (message on stderr)
@@ -16,11 +25,13 @@
 
 import http from 'node:http';
 import { randomBytes, timingSafeEqual } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import { spawn } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { validateBatch, buildResult } from './batch.mjs';
+import { answersFromFile } from './answers-file.mjs';
 import { styleSummary } from './profile-core.mjs';
 
 const UI_DIR = new URL('../ui/', import.meta.url);
@@ -39,6 +50,9 @@ const DEFAULT_GRACE_MS = 4000;
 // How long an opened browser has to actually load the page.
 const CONNECT_TIMEOUT_MS = 30_000;
 const OPENER_WAIT_MS = 3000;
+export const NO_BROWSER_HINT =
+  'Ask the same questions in the terminal (AskUserQuestion), write the replies to a file and run again with --answers <file>. ' +
+  'If nobody can answer here (no AskUserQuestion tool, as in claude -p), run again with --answers guess.';
 
 const HEADERS = {
   'Cache-Control': 'no-store',
@@ -193,6 +207,14 @@ function openBrowser(url) {
   });
 }
 
+/** .codeprint/ paths are relative to the repo root; from a subfolder they would point nowhere. */
+function checkRoot(paths) {
+  if (existsSync('.codeprint') || !paths.some((p) => typeof p === 'string' && /^\.?\/?\.codeprint[\\/]/.test(p))) return;
+  for (let dir = resolve('..'); dir !== dirname(dir); dir = dirname(dir)) {
+    if (existsSync(join(dir, '.codeprint'))) throw new Error(`.codeprint/ is in ${dir}, not here (${process.cwd()}); run from the repo root (cd ${dir})`);
+  }
+}
+
 function readJson(path, what) {
   let text;
   try {
@@ -207,6 +229,18 @@ function readJson(path, what) {
   }
 }
 
+/** The result for answers taken from a file, or for "guess": nobody can answer. */
+function answerFromFile(batch, source) {
+  if (source.trim().toLowerCase() === 'guess') {
+    process.stderr.write(`codeprint: nobody can answer here; all ${batch.questions.length} questions take their best guess\n`);
+    return buildResult(batch, {}, { status: 'unanswered' });
+  }
+  const { raw, warnings, answered } = answersFromFile(batch, readJson(source, 'answers'));
+  warnings.forEach((w) => process.stderr.write(`codeprint: warning: ${w}\n`));
+  process.stderr.write(`codeprint: answered from ${source}: ${answered} answered, ${batch.questions.length - answered} best guesses\n`);
+  return buildResult(batch, raw, { status: 'submitted' });
+}
+
 async function main(argv) {
   const { positionals, values } = parseArgs({
     args: argv,
@@ -217,11 +251,14 @@ async function main(argv) {
       timeout: { type: 'string', default: String(DEFAULT_TIMEOUT_S) },
       port: { type: 'string', default: '0' },
       'no-open': { type: 'boolean', default: false },
+      out: { type: 'string' },
+      answers: { type: 'string' },
     },
   });
   if (positionals[0] !== 'ask' || !values.batch) {
-    throw new Error('usage: scorer.mjs ask --batch <batch.json> [--profile <profile.json>] [--timeout 600] [--port 0] [--no-open]');
+    throw new Error('usage: scorer.mjs ask --batch <batch.json> [--profile <profile.json>] [--timeout 600] [--port 0] [--no-open] [--answers <file> | --answers guess] [--out <answers.json>]');
   }
+  checkRoot([values.batch, values.profile, values.out, values.answers]);
   const timeout = Number(values.timeout);
   const port = Number(values.port);
   if (!(timeout > 0)) throw new Error('--timeout must be a number of seconds above 0');
@@ -237,8 +274,21 @@ async function main(argv) {
   if (!batch.style && values.profile) batch.style = styleSummary(readJson(values.profile, 'profile'));
 
   const print = (object) => process.stdout.write(`${JSON.stringify(object, null, 2)}\n`);
+  // --out saves the answers as well, so the caller needs no shell redirect (which asks for permission).
+  const done = (result) => {
+    if (values.out) {
+      mkdirSync(dirname(values.out), { recursive: true });
+      writeFileSync(values.out, `${JSON.stringify(result, null, 2)}\n`);
+    }
+    print(result);
+  };
+
+  // An answers file named by whoever started the run beats "guess": guess only means nobody is at the keyboard.
+  const env = process.env.CODEPRINT_ANSWERS;
+  const fromFile = values.answers && !(values.answers.trim().toLowerCase() === 'guess' && env) ? values.answers : env;
+  if (fromFile) return done(answerFromFile(batch, fromFile));
   const noBrowser = (reason) => {
-    print({ status: 'no-browser', reason, hint: 'Ask the same questions in the terminal instead.' });
+    print({ status: 'no-browser', reason, hint: NO_BROWSER_HINT });
     process.exitCode = 2;
   };
 
@@ -265,7 +315,7 @@ async function main(argv) {
 
   const result = await scorer.done;
   if (gaveUp) noBrowser(gaveUp);
-  else print(result);
+  else done(result);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

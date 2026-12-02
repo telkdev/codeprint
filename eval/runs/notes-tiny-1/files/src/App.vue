@@ -1,0 +1,37 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import NoteEditor from './components/NoteEditor.vue'
+import NoteList from './components/NoteList.vue'
+import TagFilter from './components/TagFilter.vue'
+import type { Note } from './types'
+import { newId } from './utils/id'
+import { loadNotes, saveNotes } from './utils/storage'
+
+const notes = ref<Note[]>(loadNotes())
+const activeTag = ref<string | null>(null)
+
+const allTags = computed(() => [...new Set(notes.value.flatMap((note) => note.tags))].sort())
+const visibleNotes = computed(() => {
+  const tag = activeTag.value
+  return tag === null ? notes.value : notes.value.filter((note) => note.tags.includes(tag))
+})
+
+function addNote(text: string, tags: string[]) {
+  notes.value.unshift({ id: newId(), text, tags, updatedAt: Date.now() })
+  saveNotes(notes.value)
+}
+
+function removeNote(id: string) {
+  notes.value = notes.value.filter((note) => note.id !== id)
+  if (activeTag.value !== null && !allTags.value.includes(activeTag.value)) activeTag.value = null
+  saveNotes(notes.value)
+}
+</script>
+
+<template>
+  <main>
+    <NoteEditor @add="addNote" />
+    <TagFilter v-model="activeTag" :tags="allTags" />
+    <NoteList :notes="visibleNotes" @remove="removeNote" />
+  </main>
+</template>

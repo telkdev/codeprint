@@ -1,0 +1,30 @@
+{
+  "feature": "Audit-log page for one user's recent actions",
+  "budget": 5,
+  "questions": [
+    {
+      "id": "q1",
+      "habitId": "vue.loading-state",
+      "title": "How should the audit log track loading?",
+      "why": "Your repo has one example: the users store keeps a loading flag.",
+      "affects": "Decides what the audit store holds and what audit-log.vue checks while entries load.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "A loading flag in the store",
+          "value": "flags",
+          "lang": "js",
+          "code": "state: () => ({ entries: [], loading: false }),\n// ...\nfetchEntries({ commit }, userId) {\n  commit('setLoading', true)\n  return api.get(`/audit?user=${userId}`).then((response) => {\n    commit('setEntries', response.data)\n    commit('setLoading', false)\n  })\n},"
+        },
+        {
+          "label": "One status value in the store",
+          "value": "status",
+          "lang": "js",
+          "code": "state: () => ({ entries: [], status: 'idle' }),\n// ...\nfetchEntries({ commit }, userId) {\n  commit('setStatus', 'loading')\n  return api.get(`/audit?user=${userId}`).then((response) => {\n    commit('setEntries', response.data)\n    commit('setStatus', 'ready')\n  })\n},"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "tracking loading"
+    }
+  ]
+}

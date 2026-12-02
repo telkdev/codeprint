@@ -1,0 +1,60 @@
+{
+  "date": "2026-12-02",
+  "feature": "Saved views: named sets of filters and a menu to switch between them",
+  "cap": 5,
+  "edits": [
+    {
+      "op": "replace",
+      "habitId": "vue.composable-state",
+      "before": {
+        "status": "split",
+        "choice": "reactive",
+        "confidence": 0.33
+      },
+      "after": {
+        "status": "confirmed",
+        "choice": "refs",
+        "confidence": 0.95
+      },
+      "reason": "export function useSavedViews() {\n  const views = ref<SavedView[]>([])\n  const activeId = ref<string | null>(null)\n\n  function save(name: string, filters: ViewFilters) {\n    views.value.push({ id: crypto.randomUUID(), name, filters })\n  }\n\n  return { views, activeId, save }\n}",
+      "sourceAnswerId": "q1"
+    },
+    {
+      "op": "replace",
+      "habitId": "vue.object-state",
+      "before": {
+        "status": "split",
+        "choice": "ref",
+        "confidence": 0.25
+      },
+      "after": {
+        "status": "confirmed",
+        "choice": "reactive",
+        "confidence": 0.8
+      },
+      "reason": "chose \"reactive() for objects\"",
+      "sourceAnswerId": "q2"
+    },
+    {
+      "op": "replace",
+      "habitId": "vue.props-declaration",
+      "before": {
+        "status": "split",
+        "choice": "type-based",
+        "confidence": 0.28
+      },
+      "after": {
+        "status": "confirmed",
+        "choice": "runtime",
+        "confidence": 0.8
+      },
+      "reason": "chose \"Props as a runtime object\"",
+      "sourceAnswerId": "q3"
+    }
+  ],
+  "learned": [
+    "Now sure: in composables, keep state in separate refs and return them as a plain object.",
+    "Now sure: hold object state in reactive().",
+    "Now sure: declare props with a runtime object: defineProps({ ... })."
+  ]
+}
