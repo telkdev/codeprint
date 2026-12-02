@@ -16,4 +16,4 @@
 - [x] T011 Grader: dependency order + no settled-habit questions; calibration runs
 - [x] T012 Recorded runs: learn on dashboard-split and one real project; headless no-save run
 - [x] T013 README + eval/README: learn section, numbers, roadmap (glossary/ADR); version 0.5.0
-- [ ] T014 Retro: `specs/001-scan-rules-learn/retro.md`, proposals only
+- [x] T014 Retro: `specs/001-scan-rules-learn/retro.md`, proposals only
