@@ -2,8 +2,20 @@
 
 **Feature branch**: `001-scan-rules-learn`
 **Created**: 2026-12-02
-**Status**: Draft (awaiting grill)
+**Status**: Grilled (1 round, 8 decisions); ready for plan
 **Input**: A user asked: "Can I just run it so it writes all the rules somewhere and the next session takes them into account? Where does it save, and how?" Today rules are only written after a full feature run, and `scan` writes nothing a later session reads.
+
+## Clarifications
+
+### Session 2026-12-02
+- Q: Ship in two releases? → A: Yes. `scan` writing rules ships as 0.4.0; `learn` follows as 0.5.0.
+- Q: How many questions in `learn`? → A: Up to 5 per round, at most 3 rounds (15). Stop any time; answers so far are saved.
+- Q: `learn` with nobody to answer? → A: Save nothing new and say that nobody could answer. No guesses are recorded.
+- Q: What code do `learn` questions show? → A: A real 5–25 line excerpt from the developer's repo, shown two ways.
+- Q: How are mixed habits asked? → A: As a direction for new code ("new code uses async/await; existing code is left alone?"), not as "which is better".
+- Q: Glossary and architecture records (grill-with-docs)? → A: Not in this feature. Style plus where new files go only. Roadmap item.
+- Q: Depend on Matt Pocock's skills plugin? → A: No. Adapt the grilling method into codeprint's own instructions, with MIT credit.
+- Q: Should `scan` start `learn`? → A: No. `scan` ends with a one-line suggestion when habits are open.
 
 ## User scenarios and testing
 
@@ -49,8 +61,10 @@ A developer runs `/codeprint:codeprint learn`. codeprint asks about the habits t
 - **FR-005**: Each `learn` question MUST show code from the developer's own repo, two ways, differing in one thing, with a best guess pre-selected.
 - **FR-006**: `learn` MUST write answers through the existing bounded-edit path (`profile.mjs apply`), and render `conventions.md` at the end.
 - **FR-007**: `learn` MUST NOT modify any file outside `.codeprint/` except the optional `CLAUDE.md` line.
-- **FR-008**: `learn` MUST work with nobody to answer (headless): it saves nothing new and says so. [NEEDS CLARIFICATION: or record best guesses as guesses?]
-- **FR-009**: [NEEDS CLARIFICATION: how many questions per round, and how many rounds at most?]
+- **FR-008**: `learn` MUST work with nobody to answer (headless): it saves nothing new and says so.
+- **FR-009**: `learn` MUST ask at most 5 questions per round and at most 3 rounds, and save answers after each round.
+- **FR-010**: For a mixed habit, `learn` MUST phrase the question as the direction for new code and record that existing code is left as it is.
+- **FR-011**: `scan` MUST end with a one-line suggestion to run `learn` when open habits remain, and MUST NOT ask style questions itself.
 
 ### Key entities
 - **Habit dependency**: a prerequisite habit and option, and the habits it unlocks or rules out.
@@ -64,3 +78,4 @@ A developer runs `/codeprint:codeprint learn`. codeprint asks about the habits t
 ## Assumptions
 - Matt Pocock's grilling method (github.com/mattpocock/skills, MIT) is adapted into codeprint's own instructions with credit, not required as a separate install.
 - `learn` uses the existing question page, with the terminal fallback.
+- Glossary and architecture records are out of scope (roadmap).
