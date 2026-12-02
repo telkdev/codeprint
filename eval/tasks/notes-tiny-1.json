@@ -8,6 +8,8 @@
     "vue.handler-naming",
     "vue.vfor-key",
     "vue.v-model",
-    "vue.object-state"
+    "vue.object-state",
+    "vue.folder-layout",
+    "vue.styling"
   ]
 }

@@ -1,0 +1,102 @@
+{
+  "feature": "Add tags to notes, with a tag filter above the list",
+  "budget": 5,
+  "questions": [
+    {
+      "id": "q1",
+      "habitId": "vue.folder-layout",
+      "title": "Where should the new tag filter and tag helpers go?",
+      "why": "Your repo has only 2 examples: components sit in src/components and helpers in src/utils, grouped by type.",
+      "affects": "Decides the paths of TagFilter.vue and the tag helpers.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "Grouped by type",
+          "value": "by-type",
+          "lang": "text",
+          "code": "src/\n  App.vue\n  types.ts\n  components/\n    NoteEditor.vue\n    NoteList.vue\n    TagFilter.vue\n  utils/\n    storage.ts\n    tags.ts\n    tags.spec.ts"
+        },
+        {
+          "label": "Grouped by feature",
+          "value": "by-feature",
+          "lang": "text",
+          "code": "src/\n  App.vue\n  types.ts\n  components/\n    NoteEditor.vue\n    NoteList.vue\n  features/tags/\n    TagFilter.vue\n  features/tags/\n    tags.ts\n    tags.spec.ts"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "where new files go"
+    },
+    {
+      "id": "q2",
+      "habitId": "vue.props-declaration",
+      "title": "How should TagFilter declare its props?",
+      "why": "Your repo has 1 example: NoteList types its props with a TypeScript type.",
+      "affects": "Decides how TagFilter and the changed NoteList declare props.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "Props typed with a TypeScript type",
+          "value": "type-based",
+          "lang": "vue",
+          "code": "<script setup lang=\"ts\">\ndefineProps<{ tags: string[] }>()\nconst selected = defineModel<string | null>({ required: true })\n\nfunction onSelect(tag: string | null) {\n  selected.value = tag\n}\n</script>"
+        },
+        {
+          "label": "Props as a runtime object",
+          "value": "runtime",
+          "lang": "vue",
+          "code": "<script setup lang=\"ts\">\ndefineProps({ tags: { type: Array as PropType<string[]>, required: true } })\nconst selected = defineModel<string | null>({ required: true })\n\nfunction onSelect(tag: string | null) {\n  selected.value = tag\n}\n</script>"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "declaring props"
+    },
+    {
+      "id": "q3",
+      "habitId": "vue.v-model",
+      "title": "How should TagFilter support v-model for the selected tag?",
+      "why": "Your repo has no example: no component supports v-model yet. You are on Vue 3.5, so defineModel is available.",
+      "affects": "Decides how TagFilter hands the selected tag back to App.vue.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "defineModel",
+          "value": "define-model",
+          "lang": "vue",
+          "code": "<script setup lang=\"ts\">\ndefineProps<{ tags: string[] }>()\nconst selected = defineModel<string | null>({ required: true })\n\nfunction onSelect(tag: string | null) {\n  selected.value = tag\n}\n</script>"
+        },
+        {
+          "label": "A modelValue prop and an update:modelValue event",
+          "value": "prop-emit",
+          "lang": "vue",
+          "code": "<script setup lang=\"ts\">\ndefineProps<{ tags: string[]; modelValue: string | null }>()\nconst emit = defineEmits<{ 'update:modelValue': [tag: string | null] }>()\n\nfunction onSelect(tag: string | null) {\n  emit('update:modelValue', tag)\n}\n</script>"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "supporting v-model"
+    },
+    {
+      "id": "q4",
+      "habitId": "vue.styling",
+      "title": "How should TagFilter and the tag chips be styled?",
+      "why": "Your repo has 2 examples, both scoped CSS with plain class names.",
+      "affects": "Decides the style block of TagFilter and the tag chips in NoteList.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "Scoped CSS",
+          "value": "scoped",
+          "lang": "vue",
+          "code": "<template>\n  <div class=\"tag-filter\">\n    <button type=\"button\" @click=\"onSelect(null)\">All</button>\n  </div>\n</template>\n\n<style scoped>\n.tag-filter {\n  display: flex;\n  gap: 4px;\n}\n</style>"
+        },
+        {
+          "label": "CSS modules",
+          "value": "modules",
+          "lang": "vue",
+          "code": "<template>\n  <div :class=\"$style.tagFilter\">\n    <button type=\"button\" @click=\"onSelect(null)\">All</button>\n  </div>\n</template>\n\n<style module>\n.tagFilter {\n  display: flex;\n  gap: 4px;\n}\n</style>"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "styling components"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "feature": "Loading and error states for popular tags",
+  "status": "submitted",
+  "elapsedSeconds": 0,
+  "answers": [
+    {
+      "id": "q1",
+      "habitId": "vue.fetch-location",
+      "trait": "where data is fetched",
+      "kind": "pick",
+      "source": "pick",
+      "choice": 0,
+      "value": "composable",
+      "label": "The useTags composable owns the request and its state",
+      "guess": {
+        "choice": 0,
+        "value": "composable",
+        "label": "The useTags composable owns the request and its state"
+      }
+    }
+  ],
+  "guessed": []
+}

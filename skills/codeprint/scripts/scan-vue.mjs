@@ -13,7 +13,8 @@ import { basename, dirname, extname, join, relative, resolve, sep } from 'node:p
 import { parseArgs } from 'node:util';
 import { pathToFileURL } from 'node:url';
 
-const SKIP_DIRS = new Set(['node_modules', 'dist', 'build', 'coverage', 'public', '.git', '.nuxt', '.output', '.codeprint', '.vite']);
+// Build output, vendored code, and end-to-end harnesses and build scripts, which follow their own conventions.
+const SKIP_DIRS = new Set(['node_modules', 'dist', 'build', 'coverage', 'public', '.git', '.nuxt', '.output', '.codeprint', '.vite', 'cypress', 'playwright', 'e2e', 'scripts']);
 const EXTENSIONS = new Set(['.vue', '.ts', '.tsx', '.js', '.jsx', '.mjs']);
 const MAX_FILE_BYTES = 200_000;
 const DEFAULT_MAX_FILES = 600;
@@ -24,7 +25,39 @@ const TEST_FILE = /\.(spec|test)\.[jt]sx?$/;
 const FETCH_CALL = /(?:\bfetch|\$fetch|\buseFetch|\baxios(?:\.(?!create\b)\w+)?|\bapi\.\w+)\s*\(/;
 // A handler is a function, a const, or (in the Options API) a method: `handleSave() {`.
 const handlerNamed = (prefix) => new RegExp(`(?:function\\s+|const\\s+)${prefix}[A-Z]\\w*|^\\s*(?:async\\s+)?${prefix}[A-Z]\\w*\\s*\\([^)]*\\)\\s*\\{`, 'm');
+const DEFAULT_ALIAS = /from\s+['"][@~#]{1,2}\//;
 const KEY_ATTR = /(?::|v-bind:)key="([^"]*)"/g;
+// A module that wraps the network (`import { getUserApi } from '@/apis/users'`, `import { request } from '@/http/axios'`),
+// or a client imported by a name that says so (`import { api } from 'src/services'`). A `services/` folder alone
+// says nothing: it often holds playback, caching or formatting code.
+const API_MODULE = /(?:^|[/@~])(?:apis?|http|requests?)(?:\/|$)/;
+const API_NAME = /^(?:api|apiClient|http|httpClient|request|\w+Api)$/;
+const IMPORT_NAMES = /import\s+(?:type\s+)?([\w$]+)?\s*,?\s*(?:\{([^}]*)\})?\s*from\s+['"]([^'"]+)['"]/g;
+
+/** Does the file make a request: a fetch-like call, or a call into an imported API module? */
+function fetches(src) {
+  if (FETCH_CALL.test(src)) return true;
+  for (const m of src.matchAll(IMPORT_NAMES)) {
+    if (/^import\s+type\b/.test(m[0])) continue;
+    const names = [m[1], ...(m[2] ?? '').split(',').map((n) => n.replace(/^\s*type\s+/, '').split(/\s+as\s+/).pop().trim())]
+      .filter((n) => n && /^[\w$]+$/.test(n) && (API_MODULE.test(m[3]) || API_NAME.test(n)));
+    if (names.some((n) => new RegExp(`(?<![\\w$.])${n.replace('$', '\\$')}\\s*(?:\\.\\s*[\\w$]+\\s*)*\\(`).test(src))) return true;
+  }
+  return false;
+}
+
+/** `.then()` used as the style, not just to unwrap a value inside an `await` statement. */
+function thenChains(src) {
+  const lines = src.split('\n');
+  return lines.some((line, i) => {
+    if (!/\.then\s*\(/.test(line)) return false;
+    // Walk back over continuation lines (`  .then(...)`) to the start of the statement.
+    let start = i;
+    while (start > 0 && /^\s*\./.test(lines[start])) start -= 1;
+    const statement = lines.slice(start, i + 1).join('\n');
+    return !/\bawait\b[^;]*\.then\s*\(/.test(statement);
+  });
+}
 
 // Each detector looks at one file and returns the option ids it shows.
 // `on` picks the files: 'vue' (components), 'source' (non-test code), 'test'.
@@ -120,7 +153,12 @@ const DETECTORS = [
       { id: 'pinia', label: 'Pinia', rule: 'Keep shared state in Pinia stores.' },
       { id: 'vuex', label: 'Vuex', rule: 'Keep shared state in the Vuex store.' },
     ],
-    detect: ({ src }) => flags(src, { pinia: /from\s+['"]pinia['"]/, vuex: /from\s+['"]vuex['"]/ }),
+    detect: ({ src, stack }) => {
+      const found = flags(src, { pinia: /from\s+['"]pinia['"]/, vuex: /from\s+['"]vuex['"]/ });
+      // With auto-imports, Pinia is used without ever being imported.
+      if (!found.length && stack.pinia && stack.autoImports && /\b(?:defineStore|storeToRefs)\s*\(/.test(src)) found.push('pinia');
+      return found;
+    },
   },
   {
     id: 'vue.block-order',
@@ -188,8 +226,13 @@ const DETECTORS = [
       { id: 'by-feature', label: 'Grouped by feature', rule: 'Put a component in its feature folder, next to the code it belongs with.' },
       { id: 'by-type', label: 'Grouped by type', rule: 'Put components under components/, composables under composables/, stores under stores/.' },
     ],
+    // A components/ folder inside a page's own folder (pages/login/components/) means the page
+    // owns its parts: by feature. One at the app's top level means by type. Shared and layout
+    // folders (common/components/, layouts/components/) exist in both styles, so they don't count.
     detect: ({ path }) => {
       if (/(^|\/)(features|modules|domains)\//.test(path)) return ['by-feature'];
+      if (/(^|\/)(pages|views)\/[^/]+\/(.+\/)?components\//.test(path)) return ['by-feature'];
+      if (/(^|\/)(common|shared|layouts?|pages|views)\/(.+\/)?components\//.test(path)) return [];
       return /(^|\/)components\//.test(path) ? ['by-type'] : [];
     },
   },
@@ -198,10 +241,10 @@ const DETECTORS = [
     title: 'How files import from other folders',
     on: 'source',
     options: [
-      { id: 'alias', label: 'Alias imports (@/...)', rule: 'Import across folders with the @/ alias, not ../ paths.' },
+      { id: 'alias', label: 'Alias imports (@/...)', rule: 'Import across folders with the repo\'s path alias (such as @/), not ../ paths.' },
       { id: 'relative', label: 'Relative imports (../...)', rule: 'Import across folders with relative ../ paths.' },
     ],
-    detect: ({ src }) => flags(src, { alias: /from\s+['"][@~]\//, relative: /from\s+['"]\.\.\// }),
+    detect: ({ src, stack }) => flags(src, { alias: aliasPattern(stack.aliases), relative: /from\s+['"]\.\.\// }),
   },
   {
     id: 'vue.async-style',
@@ -211,7 +254,7 @@ const DETECTORS = [
       { id: 'async-await', label: 'async / await', rule: 'Write async code with async/await.' },
       { id: 'then', label: '.then() chains', rule: 'Write async code with .then() chains.' },
     ],
-    detect: ({ src }) => flags(src, { 'async-await': /\bawait\s/, then: /\.then\s*\(/ }),
+    detect: ({ src }) => [...(/\bawait\s/.test(src) ? ['async-await'] : []), ...(thenChains(src) ? ['then'] : [])],
   },
   {
     id: 'vue.fetch-location',
@@ -224,10 +267,10 @@ const DETECTORS = [
       { id: 'service', label: 'In an API module', rule: 'Fetch data through a plain API module; components and stores call it.' },
     ],
     detect: ({ src, path, name, ext }) => {
-      if (!FETCH_CALL.test(src)) return [];
+      if (!fetches(src)) return [];
       if (ext === '.vue') return ['component'];
       if (/\bdefineStore\s*\(/.test(src) || /(^|\/)stores?\//.test(path)) return ['store'];
-      if (/^use[A-Z]/.test(name) || /(^|\/)composables\//.test(path)) return ['composable'];
+      if (/^use[A-Z-]/.test(name) || /(^|\/)composables?\//.test(path)) return ['composable'];
       return ['service'];
     },
   },
@@ -320,25 +363,29 @@ function flags(src, patterns) {
   return Object.keys(patterns).filter((id) => patterns[id].test(src));
 }
 
+// Stop walking a huge tree somewhere; past this many candidates the sample is plenty.
+const MAX_CANDIDATES = 50_000;
+
 function listFiles(root, maxFiles) {
-  const found = [];
-  let truncated = false;
+  const all = [];
   const walk = (dir) => {
     // Sorted so that a capped scan looks at the same files every time.
     for (const entry of readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
-      if (truncated) return;
+      if (all.length >= MAX_CANDIDATES) return;
       const full = join(dir, entry.name);
       if (entry.isDirectory()) {
         if (!SKIP_DIRS.has(entry.name)) walk(full);
       } else if (EXTENSIONS.has(extname(entry.name)) && !entry.name.endsWith('.d.ts') && !entry.name.includes('.min.')) {
-        if (statSync(full).size > MAX_FILE_BYTES) continue;
-        if (found.length >= maxFiles) truncated = true;
-        else found.push(full);
+        if (statSync(full).size <= MAX_FILE_BYTES) all.push(full);
       }
     }
   };
   walk(root);
-  return { found, truncated };
+  if (all.length <= maxFiles) return { found: all, truncated: false };
+  // Too many to read: take an even spread across the tree, not the first N in alphabetical
+  // order, which would read components/ and never reach stores/.
+  const found = Array.from({ length: maxFiles }, (_, i) => all[Math.floor((i * all.length) / maxFiles)]);
+  return { found, truncated: true, of: all.length };
 }
 
 /** What package.json says about the stack. */
@@ -351,6 +398,7 @@ export function readStack(root) {
   }
   const deps = { ...pkg.dependencies, ...pkg.devDependencies };
   const has = (...names) => names.some((n) => n in deps);
+  const aliases = readAliases(root);
   return {
     vue: deps.vue ?? null,
     typescript: has('typescript'),
@@ -359,7 +407,36 @@ export function readStack(root) {
     utilityCss: has('tailwindcss', 'unocss', '@unocss/core', 'windicss'),
     autoImports: has('unplugin-auto-import', 'nuxt'),
     vitest: has('vitest'),
+    // Import prefixes the repo declares as aliases (tsconfig/jsconfig paths), besides @/ and ~/.
+    ...(aliases.length ? { aliases } : {}),
   };
+}
+
+const aliasPatterns = new Map();
+/** `from '@/...'`, `from '~/...'`, or a prefix the repo declares in tsconfig paths. */
+function aliasPattern(aliases = []) {
+  const key = aliases.join('|');
+  if (!aliasPatterns.has(key)) aliasPatterns.set(key, aliases.length ? new RegExp(`from\\s+['"](?:${['@', '~', '@@', '#', ...aliases].map(escapeRegExp).join('|')})\\/`) : DEFAULT_ALIAS);
+  return aliasPatterns.get(key);
+}
+
+const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** Path aliases from tsconfig.json or jsconfig.json: "src/*" -> "src". Comments and trailing commas are tolerated. */
+function readAliases(root) {
+  for (const name of ['tsconfig.json', 'jsconfig.json', 'tsconfig.app.json']) {
+    let text;
+    try {
+      text = readFileSync(join(root, name), 'utf8');
+    } catch {
+      continue;
+    }
+    const block = text.match(/"paths"\s*:\s*\{([^}]*)\}/);
+    if (!block) continue;
+    const keys = [...block[1].matchAll(/"([^"]+)\/\*"\s*:/g)].map((m) => m[1]).filter((k) => !['@', '~', '@@'].includes(k) && !k.startsWith('.'));
+    return [...new Set(keys)].sort();
+  }
+  return [];
 }
 
 const count = (src, pattern) => (src.match(pattern) ?? []).length;
@@ -409,7 +486,15 @@ export function scanFiles(files, stack) {
     signals.jsdocBlocks += count(src, /\/\*\*/g);
     signals.commentLines += count(src, /^\s*(?:\/\/|\/\*|\*|<!--)/gm);
     signals.codeLines += count(src, /\S.*$/gm);
-    if (ext !== '.vue' && /^use[A-Z]/.test(name)) signals.composableFiles += 1;
+    if (ext !== '.vue' && /^use[A-Z-]/.test(name)) signals.composableFiles += 1;
+  }
+  // An API module is the layer under the callers. When components, composables or stores
+  // call the network (directly or through it), they are the answer; the module counts only
+  // when nothing else does.
+  const fetch = habits.find((h) => h.id === 'vue.fetch-location');
+  if (fetch.counts.component + fetch.counts.composable + fetch.counts.store > 0) {
+    fetch.counts.service = 0;
+    fetch.examples.service = [];
   }
   return { habits, signals, seen };
 }
@@ -417,7 +502,7 @@ export function scanFiles(files, stack) {
 /** Scan a repo on disk. Returns the JSON described in reference/profile-format.md. */
 export function scanVue(root, { maxFiles = DEFAULT_MAX_FILES } = {}) {
   const stack = readStack(root);
-  const { found, truncated } = listFiles(root, maxFiles);
+  const { found, truncated, of } = listFiles(root, maxFiles);
   const files = found.map((full) => ({ path: relative(root, full).split(sep).join('/'), src: readFileSync(full, 'utf8') }));
   const { habits, signals, seen } = scanFiles(files, stack);
 
@@ -427,7 +512,7 @@ export function scanVue(root, { maxFiles = DEFAULT_MAX_FILES } = {}) {
     note: 'Regex counts, not a parser. Each count is the number of files showing that option; a file can count for more than one. Check a few example files before trusting a close call.',
     stack: 'vue',
     detected: stack,
-    files: { scanned: found.length, ...seen, truncated },
+    files: { scanned: found.length, ...seen, truncated, ...(truncated ? { sampledFrom: of } : {}) },
     habits,
     // Raw numbers for habits that need judgment (see stacks/vue.md); not turned into habits here.
     signals,

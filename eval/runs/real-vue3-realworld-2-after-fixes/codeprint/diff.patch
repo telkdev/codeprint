@@ -1,0 +1,44 @@
+diff --git a/.codeprint/conventions.md b/.codeprint/conventions.md
+index d1bf4a7..4d1c431 100644
+--- a/.codeprint/conventions.md
++++ b/.codeprint/conventions.md
+@@ -26,12 +26,29 @@ How code is written in this repo. Follow these.
+   async function login() {
+   ```
+ 
++- **In composables, keep state in separate refs and return them as a plain object.** (from your code, 5 of 5 files; medium confidence)
++  See `src/composable/use-articles.ts`.
++
+ - **Declare emits with a TypeScript type: defineEmits<{ ... }>().** (from your code, 5 of 5 files; medium confidence)
+   See `src/components/AppPagination.vue`.
+ 
+ - **When a user action fails, keep the error in state and show it next to the control.** (from your code, 3 of 3 files; medium confidence)
+   See `src/pages/Login.vue`.
+ 
++- **Fetch data in a composable; components call the composable.** (confirmed by you; high confidence)
++  From `src/composable/use-profile.ts`:
++
++  ```ts
++  async function fetchProfile(): Promise<void> {
++    updateProfile(null)
++    if (!username.value)
++      return
++
++    const profileData = await api.profiles.getProfileByUsername(username.value).then(res => res.data.profile)
++    updateProfile(profileData)
++  }
++  ```
++
+ - **Name component files in PascalCase (OrderRow.vue).** (from your code, 14 of 14 files; high confidence)
+   See `src/App.vue`.
+ 
+@@ -89,9 +106,6 @@ How code is written in this repo. Follow these.
+ 
+ Best guesses the developer has not confirmed. Follow them, but do not treat them as settled.
+ 
+-- **Fetch data in the component that shows it.** (your code is mixed; low confidence)
+-  See `src/components/ArticleDetail.vue`.
+-
+ - **Give template conditions a name with a computed (v-if="canEdit").** (best guess, not confirmed; low confidence)
+ 
+ ## Avoid

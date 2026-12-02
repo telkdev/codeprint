@@ -7,6 +7,11 @@
 //   profile.mjs show       --profile <file>
 //   profile.mjs read       --profile <file> --habit <id> --counts <option=n,...> [--examples <file,...>] [--title <text>] [--write]
 //   profile.mjs example    --profile <file> --habit <id> --file <path> --lines <from-to> [--write]
+//   profile.mjs open       --profile <file> --files <path,...> [--feature <request>]
+//
+// `open` is stage B made mechanical: given the files the plan adds or changes and the
+// request in the developer's words, it lists the open habits those touch, ranked, with
+// the ones to ask filled up to the budget (touches.mjs has the rules).
 //
 // `example` copies a few lines (at most 8) of the developer's own code into a habit's
 // `example`, shown under its rule in conventions.md.
@@ -31,7 +36,8 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { CATALOG } from './scan-vue.mjs';
-import { applyEdits, editCap, learnedLines, mergeScan, planEdits, profileOverview, renderConventions } from './profile-core.mjs';
+import { applyEdits, editCap, learnedLines, mergeScan, planEdits, profileOverview, readStageLine, rememberStageLine, renderConventions } from './profile-core.mjs';
+import { openHabits, openReport } from './touches.mjs';
 
 const USAGE = `Usage:
   profile.mjs merge-scan --profile <file> --scan <file> [--write]
@@ -39,7 +45,8 @@ const USAGE = `Usage:
   profile.mjs render     --profile <file> [--out <file>]
   profile.mjs show       --profile <file>
   profile.mjs read       --profile <file> --habit <id> --counts <option=n,...> [--examples <file,...>] [--title <text>] [--write]
-  profile.mjs example    --profile <file> --habit <id> --file <path> --lines <from-to> [--write]`;
+  profile.mjs example    --profile <file> --habit <id> --file <path> --lines <from-to> [--write]
+  profile.mjs open       --profile <file> --files <path,...> [--feature <request>]`;
 
 /** .codeprint/ paths are relative to the repo root; from a subfolder they would point nowhere. */
 function checkRoot(paths) {
@@ -113,7 +120,7 @@ function apply(values, existing, date) {
   const path = changesPath(values.profile, date, feature);
   save(path, `${JSON.stringify(changes, null, 2)}\n`);
   const lines = learned.length ? learned.map((l) => `- ${l}`) : ['- Nothing new: the answers matched what was already known.'];
-  process.stdout.write(`What I learned this time\n${lines.join('\n')}\n\n${edits.length} edit(s) saved to ${path}\n`);
+  process.stdout.write(`${rememberStageLine(result)}\n\nWhat I learned this time\n${lines.join('\n')}\n\n${edits.length} edit(s) saved to ${path}\n`);
 }
 
 const MAX_EXAMPLE_LINES = 8;
@@ -188,6 +195,7 @@ function main(argv) {
       file: { type: 'string' },
       lines: { type: 'string' },
       own: { type: 'string' },
+      files: { type: 'string' },
       out: { type: 'string' },
       write: { type: 'boolean', default: false },
     },
@@ -199,6 +207,12 @@ function main(argv) {
 
   if (command === 'show') {
     process.stdout.write(profileOverview(readJson(values.profile, 'profile')));
+    return;
+  }
+  if (command === 'open') {
+    if (!values.files) throw new Error('open needs --files: the files the plan adds or changes, comma-separated');
+    const files = values.files.split(',').map((f) => f.trim()).filter(Boolean);
+    process.stdout.write(openReport(openHabits(readJson(values.profile, 'profile'), { files, feature: values.feature ?? '', catalog: CATALOG })));
     return;
   }
   if (command === 'render') {
@@ -218,12 +232,14 @@ function main(argv) {
   if (command === 'example') return setExample(values, existing, date);
   if (command !== 'merge-scan' && command !== 'read') throw new Error(`unknown command "${command ?? ''}"\n\n${USAGE}`);
   let next;
+  let scan = null;
   if (command === 'read') {
     if (!existing) throw new Error(`no profile at ${values.profile}; run merge-scan first`);
     next = mergeScan(existing, readHabit(values, existing), date, { partial: true });
   } else {
     if (!values.scan) throw new Error('--scan is required for merge-scan');
-    next = mergeScan(existing, readJson(values.scan, 'scan'), date);
+    scan = readJson(values.scan, 'scan');
+    next = mergeScan(existing, scan, date);
   }
 
   const text = `${JSON.stringify(next, null, 2)}\n`;
@@ -235,7 +251,7 @@ function main(argv) {
   // Working files for the feature in progress stay out of git.
   const ignore = join(dirname(values.profile), '.gitignore');
   if (!existsSync(ignore)) save(ignore, 'tmp/\n');
-  process.stdout.write(`Saved ${values.profile}.\n\n${profileOverview(next)}`);
+  process.stdout.write(`${scan ? `${readStageLine(next, scan)}\n\n` : ''}Saved ${values.profile}.\n\n${profileOverview(next)}`);
 }
 
 try {

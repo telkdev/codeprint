@@ -1,0 +1,72 @@
+{
+  "feature": "Add tags to notes, with a tag filter above the list",
+  "status": "submitted",
+  "elapsedSeconds": 0,
+  "answers": [
+    {
+      "id": "q1",
+      "habitId": "vue.folder-layout",
+      "trait": "where new files go",
+      "kind": "pick",
+      "source": "guess",
+      "choice": 0,
+      "value": "by-type",
+      "label": "Grouped by type",
+      "guess": {
+        "choice": 0,
+        "value": "by-type",
+        "label": "Grouped by type"
+      }
+    },
+    {
+      "id": "q2",
+      "habitId": "vue.props-declaration",
+      "trait": "declaring props",
+      "kind": "pick",
+      "source": "pick",
+      "choice": 0,
+      "value": "type-based",
+      "label": "Props typed with a TypeScript type",
+      "guess": {
+        "choice": 0,
+        "value": "type-based",
+        "label": "Props typed with a TypeScript type"
+      }
+    },
+    {
+      "id": "q3",
+      "habitId": "vue.v-model",
+      "trait": "supporting v-model",
+      "kind": "pick",
+      "source": "guess",
+      "choice": 0,
+      "value": "define-model",
+      "label": "defineModel",
+      "guess": {
+        "choice": 0,
+        "value": "define-model",
+        "label": "defineModel"
+      }
+    },
+    {
+      "id": "q4",
+      "habitId": "vue.styling",
+      "trait": "styling components",
+      "kind": "pick",
+      "source": "guess",
+      "choice": 0,
+      "value": "scoped",
+      "label": "Scoped CSS",
+      "guess": {
+        "choice": 0,
+        "value": "scoped",
+        "label": "Scoped CSS"
+      }
+    }
+  ],
+  "guessed": [
+    "q1",
+    "q3",
+    "q4"
+  ]
+}

@@ -1,0 +1,45 @@
+diff --git a/.codeprint/conventions.md b/.codeprint/conventions.md
+index 7d24cb2..134cb3e 100644
+--- a/.codeprint/conventions.md
++++ b/.codeprint/conventions.md
+@@ -18,6 +18,20 @@ How code is written in this repo. Follow these.
+ - **Declare emits with a TypeScript type: defineEmits<{ ... }>().** (from your code, 5 of 5 files; medium confidence)
+   See `src/components/AppPagination.vue`.
+ 
++- **When a user action fails, keep the error in state and show it next to the control.** (from your code, 3 of 3 files; medium confidence)
++  See `src/pages/Login.vue`.
++
++- **Fetch data in a composable; components call the composable.** (confirmed by you; high confidence)
++  From `src/composable/use-articles.ts`:
++
++  ```ts
++  const { active: articlesDownloading, run: runWrappedFetchArticles } = useAsync(fetchArticles)
++
++  watch(metaChanged, async () => {
++    if (page.value === 1)
++      await runWrappedFetchArticles()
++  ```
++
+ - **Name component files in PascalCase (OrderRow.vue).** (from your code, 14 of 14 files; high confidence)
+   See `src/App.vue`.
+ 
+@@ -30,6 +44,9 @@ How code is written in this repo. Follow these.
+ - **Import across folders with the @/ alias, not ../ paths.** (from your code, 31 of 32 files; high confidence)
+   See `src/components/AppLink.vue`.
+ 
++- **Track requests with an isLoading ref and an error ref.** (from your code, 3 of 3 files; medium confidence)
++  See `src/composable/use-articles.ts`.
++
+ - **Hold object state in reactive().** (from your code, 4 of 4 files; medium confidence)
+   See `src/pages/EditArticle.vue`.
+ 
+@@ -72,8 +89,7 @@ How code is written in this repo. Follow these.
+ 
+ Best guesses the developer has not confirmed. Follow them, but do not treat them as settled.
+ 
+-- **Fetch data in the component that shows it.** (your code is mixed; low confidence)
+-  See `src/components/ArticleDetail.vue`.
++None yet.
+ 
+ ## Avoid
+ 

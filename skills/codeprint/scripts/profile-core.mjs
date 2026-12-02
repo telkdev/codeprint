@@ -451,6 +451,31 @@ export function styleSummary(profile) {
   }));
 }
 
+// --- Stage lines: the same A · B · C · D the README and the question page use ----
+
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+/** "A · Read — 74 files, 22 components: 13 habits settled, 2 mixed, 5 with too few examples" */
+export function readStageLine(profile, scan) {
+  const ids = new Set((scan.habits ?? []).map((h) => h.id));
+  const habits = profile.habits.filter((h) => ids.has(h.id));
+  const settled = habits.filter((h) => h.status === 'consistent' || h.status === 'confirmed').length;
+  const mixed = habits.filter((h) => h.status === 'split').length;
+  const none = habits.filter((h) => h.status === 'silent').length;
+  const files = scan.files ? `${plural(scan.files.scanned, 'file')}${scan.files.truncated ? ` (a spread of ${scan.files.sampledFrom ?? 'more'})` : ''}, ${plural(scan.files.vue ?? 0, 'component')}: ` : '';
+  return `A · Read — ${files}${plural(settled, 'habit')} settled, ${mixed} mixed, ${none} with too few examples`;
+}
+
+/** "D · Remember — 2 confirmed, 1 still a guess; see .codeprint/conventions.md" */
+export function rememberStageLine(result) {
+  const answers = result.answers ?? [];
+  const confirmed = answers.filter((a) => ['pick', 'own', 'review'].includes(a.source) || (a.source === 'rate' && a.rating >= 3)).length;
+  const ruledOut = answers.filter((a) => a.source === 'rate' && a.rating <= 2).length;
+  const guessed = answers.filter((a) => a.source === 'guess').length;
+  const parts = [`${confirmed} confirmed`, ...(ruledOut ? [`${ruledOut} ruled out`] : []), `${guessed} still a guess`];
+  return `D · Remember — ${parts.join(', ')}; see .codeprint/conventions.md`;
+}
+
 // --- A plain overview, for Claude and for `/codeprint:codeprint profile` ----
 
 const OVERVIEW_GROUPS = [

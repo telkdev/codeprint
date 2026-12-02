@@ -59,12 +59,36 @@ test('duplicate ids, unknown kinds and unknown languages are errors', () => {
   assert.match(text, /lang: must be one of/);
 });
 
-test('code that is too short or too long is a warning, not an error', () => {
+test('code a little short or long is a warning; a one-line snippet is an error', () => {
   const batch = example();
-  batch.questions[0].options[0].code = 'const a = 1';
-  const { ok, warnings } = validateBatch(batch);
-  assert.equal(ok, true);
-  assert.match(warnings[0], /1 lines; aim for 5-25/);
+  const option = batch.questions[0].options[0];
+  option.code = option.code.split('\n').filter((l) => l.trim()).slice(0, 4).join('\n');
+  const short = validateBatch(batch);
+  assert.equal(short.ok, true, short.errors.join('; '));
+  assert.match(short.warnings[0], /4 lines; aim for 5-25/);
+
+  option.code = 'const a = 1';
+  const snippet = validateBatch(batch);
+  assert.equal(snippet.ok, false);
+  assert.match(snippet.errors.join('\n'), /1 lines is a snippet/);
+});
+
+test('options must be the same code with one thing changed', () => {
+  const batch = example();
+  const q = batch.questions[0];
+  q.options[1].code = q.options[0].code;
+  assert.match(validateBatch(batch).errors.join('\n'), /the options are the same code/);
+
+  q.options[1].code = ['<template>', '  <ul class="tags">', '    <li v-for="t in tags" :key="t">{{ t }}</li>', '  </ul>', '</template>'].join('\n');
+  assert.match(validateBatch(batch).errors.join('\n'), /lines differ; keep everything but the one thing/);
+
+  // A habit that reshapes the whole snippet may differ in most lines, but not in all of them.
+  q.habitId = 'vue.store-style';
+  q.options[0].code = ["export const useTags = defineStore('tags', () => {", '  const tags = ref<string[]>([])', '  function add(t: string) { tags.value.push(t) }', '  return { tags, add }', '})'].join('\n');
+  q.options[1].code = ["export const useTags = defineStore('tags', {", '  state: () => ({ tags: [] as string[] }),', '  actions: {', '    add(t: string) { this.tags.push(t) },', '  },', '})'].join('\n');
+  assert.equal(validateBatch(batch).ok, true, validateBatch(batch).errors.join('; '));
+  q.options[1].code = ['<template>', '  <ul class="tags">', '    <li v-for="t in tags" :key="t">{{ t }}</li>', '  </ul>', '</template>'].join('\n');
+  assert.match(validateBatch(batch).errors.join('\n'), /lines differ/);
 });
 
 test('buildResult keeps real answers and fills the rest with the best guess', () => {

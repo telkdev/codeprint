@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-02",
+  "feature": "Loading and error states for popular tags",
+  "cap": 3,
+  "edits": [
+    {
+      "op": "replace",
+      "habitId": "vue.fetch-location",
+      "before": {
+        "status": "split",
+        "choice": "component",
+        "confidence": 0.31
+      },
+      "after": {
+        "status": "confirmed",
+        "choice": "composable",
+        "confidence": 0.8
+      },
+      "reason": "chose \"In a composable\"",
+      "sourceAnswerId": "q1"
+    }
+  ],
+  "learned": [
+    "Now sure: fetch data in a composable; components call the composable."
+  ]
+}

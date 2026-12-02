@@ -1,0 +1,190 @@
+{
+  "task": "real-vue3-realworld-1",
+  "repo": {
+    "url": "https://github.com/mutoe/vue3-realworld-example-app",
+    "commit": "741c215ef0f674f90fcb03c5493a1b3a3a7f1b03",
+    "licence": "MIT"
+  },
+  "stack": {
+    "vue": "^3.5.32",
+    "typescript": true,
+    "pinia": true,
+    "vuex": false,
+    "utilityCss": false,
+    "autoImports": false,
+    "vitest": true,
+    "aliases": [
+      "src"
+    ]
+  },
+  "handWritten": false,
+  "prompt": "/codeprint:codeprint Add a 'Save for later' bookmark button to each article preview. Keep the saved slugs in the browser with a Pinia store, and show how many are saved next to the user's name in the navigation bar.",
+  "model": "default",
+  "date": "2026-12-02",
+  "claudeVersion": "2.1.334",
+  "answersFile": "eval/answers/real-vue3-realworld-1.json",
+  "allowedTools": "Read,Edit,Write,Glob,Grep,Skill,Bash(node:*),Bash(npm:*),Bash(npx:*),Bash(pnpm:*),Bash(git:*),Bash(ls:*),Bash(mkdir:*),Bash(cat:*),Bash(cp:*)",
+  "permissionMode": "acceptEdits",
+  "profile": "profile-before.json",
+  "confirmed": {
+    "vue.store-style": "options"
+  },
+  "checks": {
+    "exitCode": 0,
+    "timedOut": false,
+    "batchValid": true,
+    "questions": 1,
+    "guessed": 0,
+    "typecheck": {
+      "ok": true,
+      "command": "pnpm run --silent type-check",
+      "tail": ""
+    },
+    "lint": {
+      "ok": true,
+      "command": "npx eslint .",
+      "tail": ""
+    },
+    "test": {
+      "ok": true,
+      "command": "npx vitest run --coverage.enabled=false",
+      "tail": "RUN  v4.1.4 <repo>\n\n\n Test Files  26 passed (26)\n      Tests  69 passed (69)\n   Start at  13:41:28\n   Duration  7.11s (transform 1.35s, setup 1.16s, import 8.25s, tests 2.04s, environment 5.97s)"
+    },
+    "profileWritten": true,
+    "conventionsWritten": true,
+    "changesFiles": [
+      "2026-12-02-save-for-later-bookmarks-on-article-previews.json"
+    ],
+    "claudeMdChanged": false,
+    "claudeMdImport": "unasked"
+  },
+  "stats": {
+    "turns": 28,
+    "costUsd": 0.7980492000000001,
+    "durationSeconds": 106,
+    "usage": {
+      "input": 30,
+      "output": 9073,
+      "cacheRead": 1032106,
+      "cacheWrite": 51256
+    },
+    "resultSubtype": "success",
+    "isError": false
+  },
+  "skillListed": true,
+  "permissionDenials": [],
+  "toolErrors": [
+    "Exit code 1\ncodeprint profile: --lines: keep an example to 8 lines or fewer"
+  ],
+  "toolUses": [
+    {
+      "tool": "Read",
+      "detail": "<plugin>/skills/codeprint/reference/workflow.md"
+    },
+    {
+      "tool": "Bash",
+      "detail": "ls -la .codeprint 2>/dev/null; cat package.json | head -40; git status --short | head"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" show --profile .codeprint/profile.json"
+    },
+    {
+      "tool": "Read",
+      "detail": "<plugin>/skills/codeprint/stacks/vue.md"
+    },
+    {
+      "tool": "Read",
+      "detail": "<plugin>/skills/codeprint/reference/question-design.md"
+    },
+    {
+      "tool": "Bash",
+      "detail": "grep -m1 scannedAt .codeprint/profile.json; grep -m3 -E '\"budget\"|claudeMdImport' .codeprint/profile.json; ls src src/store src/components src/utils; cat src/store/user.ts src/utils/storage.ts; cat src/components/AppNavigation.vue src/components/ArticlesListArticlePreview.vue"
+    },
+    {
+      "tool": "Bash",
+      "detail": "cat src/components/AppNavigation.spec.ts src/components/ArticlesListArticlePreview.spec.ts; sed -n 1,80p src/utils/test/test.utils.ts; cat src/utils/storage.spec.ts | head -30; ls src/components/__snapshots__"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/.codeprint/tmp/batch.json"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/scorer.mjs\" ask --batch .codeprint/tmp/batch.json --answers guess --out .codeprint/tmp/answers.json"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/src/store/saved-articles.ts"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/src/store/saved-articles.spec.ts"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/components/ArticlesListArticlePreview.vue"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/components/ArticlesListArticlePreview.vue"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/components/ArticlesListArticlePreview.vue"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/components/AppNavigation.vue"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/components/AppNavigation.vue"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/components/AppNavigation.vue"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/components/AppNavigation.vue"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/components/AppNavigation.spec.ts"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/components/ArticlesListArticlePreview.spec.ts"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/components/ArticlesListArticlePreview.spec.ts"
+    },
+    {
+      "tool": "Bash",
+      "detail": "npx eslint --fix src/store src/components/AppNavigation.vue src/components/AppNavigation.spec.ts src/components/ArticlesListArticlePreview.vue src/components/ArticlesListArticlePreview.spec.ts 2>&1 | tail -20; pnpm type-check 2>&1 | tail -15; npx vitest run 2>&1 | tail -20"
+    },
+    {
+      "tool": "Bash",
+      "detail": "npx vitest run 2>&1 | grep -E \"Test Files|Tests |FAIL|✗|×\" | head"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" apply --profile .codeprint/profile.json --answers .codeprint/tmp/answers.json --write"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" example --profile .codeprint/profile.json --habit vue.store-style --file src/store/saved-articles.ts --lines 6-14 --write"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" example --profile .codeprint/profile.json --habit vue.store-style --file src/store/saved-articles.ts --lines 6-13 --write"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" render --profile .codeprint/profile.json --out .codeprint/conventions.md"
+    }
+  ],
+  "note": ""
+}

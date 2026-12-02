@@ -1,0 +1,6 @@
+{
+  "id": "real-v3-admin-vite-2",
+  "real": "v3-admin-vite",
+  "prompt": "In the search menu, show the five most recently opened pages above the search results, remembered in localStorage.",
+  "touches": ["vue.vfor-key", "vue.handler-naming", "vue.composable-extraction", "vue.composable-state", "vue.object-state", "vue.template-conditions", "vue.import-style", "vue.styling"]
+}

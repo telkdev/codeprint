@@ -1,0 +1,30 @@
+{
+  "feature": "Loading and error states for popular tags",
+  "budget": 5,
+  "questions": [
+    {
+      "id": "q1",
+      "habitId": "vue.fetch-location",
+      "title": "Where should the popular tags' loading and failure state live?",
+      "why": "Your repo does both: 8 files fetch inside the component, 4 go through a composable (tags already use useTags).",
+      "affects": "Decides whether use-tags.ts gains the loading/error state or PopularTags.vue calls the API itself.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "The useTags composable owns the request and its state",
+          "value": "composable",
+          "lang": "ts",
+          "code": "export function useTags() {\n  const tags = ref<string[]>([])\n  const tagsError = ref(false)\n\n  async function fetchTags(): Promise<void> {\n    tags.value = []\n    tagsError.value = false\n    try {\n      tags.value = await api.tags.getTags().then(({ data }) => data.tags)\n    }\n    catch {\n      tagsError.value = true\n    }\n  }\n\n  const { active: tagsLoading, run } = useAsync(fetchTags)\n\n  return { fetchTags: run, tags, tagsLoading, tagsError }\n}"
+        },
+        {
+          "label": "PopularTags.vue calls the API itself",
+          "value": "component",
+          "lang": "ts",
+          "code": "// PopularTags.vue <script setup>\nconst tags = ref<string[]>([])\nconst tagsError = ref(false)\n\nasync function fetchTags(): Promise<void> {\n  tags.value = []\n  tagsError.value = false\n  try {\n    tags.value = await api.tags.getTags().then(({ data }) => data.tags)\n  }\n  catch {\n    tagsError.value = true\n  }\n}\n\nconst { active: tagsLoading, run: onRetry } = useAsync(fetchTags)\n\nonRetry()"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "where data is fetched"
+    }
+  ]
+}

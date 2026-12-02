@@ -8,8 +8,15 @@ const RATING_LABELS = ['Not me', 'Off', 'Close', "That's me"];
 const LETTERS = ['A', 'B', 'C'];
 const REVEAL_MS = 1300;
 const SECONDS_PER_QUESTION = 30;
+// The four stages of a codeprint run. The page is stage B; the letters match the README and the terminal.
+const STAGES = [
+  ['A', 'Read'],
+  ['B', 'Ask'],
+  ['C', 'Build'],
+  ['D', 'Remember'],
+];
 const GROUPS = [
-  ['known', 'Known from your code'],
+  ['known', 'Settled in your code'],
   ['confirmed', 'Confirmed by you'],
   ['guessing', 'Still guessing'],
 ];
@@ -27,6 +34,24 @@ function h(tag, attrs = {}, ...children) {
 }
 
 const key = (label) => h('kbd', {}, label);
+
+/** A · Read ✓  B · Ask  C · Build  D · Remember, with the current stage marked. */
+function stageStrip(current) {
+  const at = STAGES.findIndex(([letter]) => letter === current);
+  return h(
+    'ol',
+    { class: 'stages', 'aria-label': 'Stages' },
+    STAGES.map(([letter, name], i) =>
+      h(
+        'li',
+        { class: i < at ? 'stage is-past' : i === at ? 'stage is-current' : 'stage', 'aria-current': i === at ? 'step' : null },
+        h('b', {}, letter),
+        ` ${name}`,
+        i < at && h('span', { class: 'stage-tick', 'aria-label': 'done' }, ' ✓'),
+      ),
+    ),
+  );
+}
 
 /** "Props typed with…" reads better mid-sentence as "props typed with…"; names like TypeScript stay as they are. */
 function midSentence(label) {
@@ -174,6 +199,7 @@ export function mount(root, transport) {
         'div',
         { class: 'head-top' },
         h('span', { class: 'brand' }, 'codeprint'),
+        stageStrip(state.phase === 'done' ? 'C' : 'B'),
         transport.demo && h('span', { class: 'demo-tag' }, 'Demo · example data, nothing is sent'),
       ),
       h('p', { class: 'feature' }, h('span', { class: 'feature-label' }, 'Building'), state.batch.feature),
@@ -401,24 +427,39 @@ export function mount(root, transport) {
     );
   }
 
+  /** What happens after this page: stages C and D, in one line each. */
+  function nextSteps() {
+    const guessed = questions().filter((q) => !isAnswered(q) || state.answers[q.id].source === 'guess').length;
+    return h(
+      'ol',
+      { class: 'next' },
+      h('li', {}, h('b', {}, 'C · Build'), ' Claude writes the feature: the habits your code already settles, your answers, and its best guess for the rest.'),
+      h(
+        'li',
+        {},
+        h('b', {}, 'D · Remember'),
+        ` What you confirmed goes into .codeprint/conventions.md as small edits, each tied to your answer.${guessed ? ` The ${guessed === 1 ? 'guess is' : `${guessed} guesses are`} listed at the end, with where ${guessed === 1 ? 'it shows' : 'they show'}, so you can correct ${guessed === 1 ? 'it' : 'them'} later.` : ''} The next feature asks less.`,
+      ),
+    );
+  }
+
   function doneView() {
     if (!transport.demo) {
       return h(
         'main',
         { class: 'done' },
         h('h1', { tabindex: '-1', 'data-focus': 'title' }, 'Done'),
-        h('p', { class: 'lede' }, 'You can close this tab. Claude is building.'),
+        h('p', { class: 'lede' }, 'You can close this tab. What happens next, in the terminal:'),
+        nextSteps(),
       );
     }
     return h(
       'main',
       { class: 'done' },
       h('h1', { tabindex: '-1', 'data-focus': 'title' }, 'Done'),
-      h(
-        'p',
-        { class: 'lede' },
-        'In a real session you would close this tab now and Claude would build the feature. When it finishes, it writes what it learned to a file Claude reads at the start of every later session. With your answers, that file would be:',
-      ),
+      h('p', { class: 'lede' }, 'In a real session you would close this tab now. What happens next:'),
+      nextSteps(),
+      h('p', { class: 'lede' }, 'With your answers, .codeprint/conventions.md would be:'),
       h('p', { class: 'file-name' }, '.codeprint/conventions.md'),
       h('pre', { class: 'code file', tabindex: '0' }, h('code', {}, state.result?.conventions ?? '')),
       h('div', { class: 'actions' }, h('button', { class: 'btn', type: 'button', onclick: restart }, 'Start the demo again')),

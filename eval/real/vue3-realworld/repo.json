@@ -1,0 +1,12 @@
+{
+  "slug": "vue3-realworld",
+  "url": "https://github.com/mutoe/vue3-realworld-example-app",
+  "commit": "741c215ef0f674f90fcb03c5493a1b3a3a7f1b03",
+  "licence": "MIT",
+  "install": ["pnpm", "install", "--frozen-lockfile", "--ignore-scripts"],
+  "checks": {
+    "typecheck": ["pnpm", "run", "--silent", "type-check"],
+    "lint": ["npx", "eslint", "."],
+    "test": ["npx", "vitest", "run", "--coverage.enabled=false"]
+  }
+}

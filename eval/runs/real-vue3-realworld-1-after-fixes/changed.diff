@@ -1,0 +1,108 @@
+diff --git a/src/components/AppNavigation.spec.ts b/src/components/AppNavigation.spec.ts
+index f3d35f1..9fe0953 100644
+--- a/src/components/AppNavigation.spec.ts
++++ b/src/components/AppNavigation.spec.ts
+@@ -26,0 +27,22 @@ describe('# AppNavigation', () => {
++
++  it('should render saved articles count next to the username', () => {
++    const { getByTestId } = render(AppNavigation, renderOptions({
++      initialState: {
++        'user': { user: { username: 'username', email: '', token: '', bio: '', image: '' } },
++        'saved-articles': { slugs: ['foo', 'bar'] },
++      },
++    }))
++
++    expect(getByTestId('saved-count')).toHaveTextContent('2')
++  })
++
++  it('should not render saved articles count when nothing is saved', () => {
++    const { queryByTestId } = render(AppNavigation, renderOptions({
++      initialState: {
++        'user': { user: { username: 'username', email: '', token: '', bio: '', image: '' } },
++        'saved-articles': { slugs: [] },
++      },
++    }))
++
++    expect(queryByTestId('saved-count')).toBeNull()
++  })
+diff --git a/src/components/AppNavigation.vue b/src/components/AppNavigation.vue
+index a16a27f..b9a4132 100644
+--- a/src/components/AppNavigation.vue
++++ b/src/components/AppNavigation.vue
+@@ -28,0 +29,8 @@
++            <span
++              v-if="link.badge"
++              class="saved-count"
++              :title="`${link.badge} saved for later`"
++              data-testid="saved-count"
++            >
++              <i class="ion-bookmark" /> {{ link.badge }}
++            </span>
+@@ -40,0 +49 @@ import type { AppRouteNames } from 'src/router'
++import { useSavedArticlesStore } from 'src/store/saved-articles'
+@@ -47,0 +57 @@ interface NavLink {
++  badge?: number
+@@ -51,0 +62 @@ const { user } = storeToRefs(useUserStore())
++const { count: savedCount } = storeToRefs(useSavedArticlesStore())
+@@ -87,0 +99 @@ const allNavLinks = computed<NavLink[]>(() => [
++    badge: savedCount.value,
+@@ -95,0 +108,8 @@ const navLinks = computed(() => allNavLinks.value.filter(
++
++<style scoped>
++.saved-count {
++  margin-left: 0.25rem;
++  font-size: 0.8rem;
++  opacity: 0.7;
++}
++</style>
+diff --git a/src/components/ArticlesListArticlePreview.spec.ts b/src/components/ArticlesListArticlePreview.spec.ts
+index f226afc..ceaba48 100644
+--- a/src/components/ArticlesListArticlePreview.spec.ts
++++ b/src/components/ArticlesListArticlePreview.spec.ts
+@@ -1 +1 @@
+-import { describe, it } from 'vitest'
++import { describe, expect, it } from 'vitest'
+@@ -21,0 +22,15 @@ describe('# ArticlesListArticlePreview', () => {
++
++  it('should toggle saved state when click save for later button', async () => {
++    const { getByRole } = render(ArticlesListArticlePreview, renderOptions({
++      props: { article: fixtures.article },
++      initialState: { 'saved-articles': { slugs: [] } },
++    }))
++
++    await fireEvent.click(getByRole('button', { name: 'Save for later' }))
++
++    expect(getByRole('button', { name: 'Remove from saved' })).toHaveTextContent('Saved')
++
++    await fireEvent.click(getByRole('button', { name: 'Remove from saved' }))
++
++    expect(getByRole('button', { name: 'Save for later' })).toBeInTheDocument()
++  })
+diff --git a/src/components/ArticlesListArticlePreview.vue b/src/components/ArticlesListArticlePreview.vue
+index 0897816..eb59529 100644
+--- a/src/components/ArticlesListArticlePreview.vue
++++ b/src/components/ArticlesListArticlePreview.vue
+@@ -28,0 +29,9 @@
++      <button
++        class="btn btn-sm pull-xs-right save-button"
++        :class="[isSaved ? 'btn-secondary' : 'btn-outline-secondary']"
++        :aria-label="isSaved ? 'Remove from saved' : 'Save for later'"
++        :aria-pressed="isSaved"
++        @click="toggleSaved"
++      >
++        <i class="ion-bookmark" /> {{ isSaved ? 'Saved' : 'Save for later' }}
++      </button>
+@@ -55,0 +65 @@ import type { Article } from 'src/services/api'
++import { useSavedArticlesStore } from 'src/store/saved-articles'
+@@ -74,0 +85,4 @@ const {
++
++const savedArticlesStore = useSavedArticlesStore()
++const isSaved = computed(() => savedArticlesStore.isSaved(props.article.slug))
++const toggleSaved = () => savedArticlesStore.toggleSaved(props.article.slug)
+@@ -75,0 +90,6 @@ const {
++
++<style scoped>
++.save-button {
++  margin-right: 0.5rem;
++}
++</style>

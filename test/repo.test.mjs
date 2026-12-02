@@ -137,3 +137,36 @@ test('the repo carries no personal names or email addresses', () => {
   const files = ['README.md', 'CONTRIBUTING.md', 'package.json', '.claude-plugin/plugin.json', '.claude-plugin/marketplace.json', 'LICENSE'];
   for (const file of files) assert.doesNotMatch(read(file), /[\w.+-]+@[\w-]+\.[a-z]{2,}/i, file);
 });
+
+test('the four stages read the same in the README, the skill, the question page and the demo', () => {
+  const stages = ['A · Read', 'B · Ask', 'C · Build', 'D · Remember'];
+  const readme = read('README.md');
+  const at = stages.map((s) => readme.indexOf(`**${s}.**`));
+  assert.ok(at.every((i) => i > 0) && at.every((i, n) => n === 0 || i > at[n - 1]), 'README explains A to D in order');
+  for (const s of stages) assert.ok(read('skills/codeprint/SKILL.md').includes(`### ${s}`), `SKILL.md has ${s}`);
+  for (const s of stages) assert.ok(read('skills/codeprint/reference/workflow.md').includes(`## ${s}`), `workflow.md has ${s}`);
+  const ui = read('skills/codeprint/ui/app.js');
+  assert.match(ui, /\['A', 'Read'\],\s*\['B', 'Ask'\],\s*\['C', 'Build'\],\s*\['D', 'Remember'\]/);
+  assert.ok(read('demo/artifact.html').includes("['D', 'Remember']"));
+});
+
+test('the README shows the journey and the anatomy of a question, light and dark, with a numbered key', () => {
+  const readme = read('README.md');
+  for (const image of ['journey-light.svg', 'journey-dark.svg', 'anatomy-light.png', 'anatomy-dark.png']) {
+    assert.ok(readme.includes(`docs/${image}`), image);
+    assert.ok(existsSync(join(ROOT, 'docs', image)), image);
+  }
+  assert.doesNotMatch(readme, /docs\/flow-/);
+  const key = readme.split('## The question page')[1].split('\n## ')[0].match(/^\d\. \*\*/gm);
+  assert.equal(key.length, 7, 'one key entry per callout in scripts/anatomy.mjs');
+  assert.equal([...read('scripts/anatomy.mjs').matchAll(/^  \['[^']+', \[/gm)].length, 7);
+});
+
+test('no model names in the repo: recorded runs say "default"', () => {
+  const runs = join(ROOT, 'eval/runs');
+  for (const name of readdirSync(runs)) {
+    const run = JSON.parse(readFileSync(join(runs, name, 'run.json'), 'utf8'));
+    if (!run.handWritten && run.model !== undefined) assert.match(run.model, /^(default|larger)$/, name);
+  }
+  for (const file of ['README.md', 'CONTRIBUTING.md', 'eval/README.md']) assert.doesNotMatch(read(file), /\b(sonnet|opus|haiku)\b|claude-[a-z]+-\d/i, file);
+});

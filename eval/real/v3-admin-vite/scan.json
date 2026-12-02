@@ -1,0 +1,642 @@
+{
+  "tool": "codeprint scan-vue",
+  "heuristic": true,
+  "note": "Regex counts, not a parser. Each count is the number of files showing that option; a file can count for more than one. Check a few example files before trusting a close call.",
+  "stack": "vue",
+  "detected": {
+    "vue": "3.5.39",
+    "typescript": true,
+    "pinia": true,
+    "vuex": false,
+    "utilityCss": true,
+    "autoImports": true,
+    "vitest": true
+  },
+  "files": {
+    "scanned": 103,
+    "vue": 47,
+    "tests": 3,
+    "truncated": false
+  },
+  "habits": [
+    {
+      "id": "vue.component-api",
+      "title": "How components are written",
+      "options": [
+        {
+          "id": "script-setup",
+          "label": "<script setup>",
+          "rule": "Write components with <script setup>."
+        },
+        {
+          "id": "define-component",
+          "label": "defineComponent()",
+          "rule": "Write components with defineComponent() and a setup() function."
+        },
+        {
+          "id": "options-api",
+          "label": "Options API",
+          "rule": "Write components with the Options API."
+        }
+      ],
+      "counts": {
+        "script-setup": 44,
+        "define-component": 0,
+        "options-api": 0
+      },
+      "examples": {
+        "script-setup": [
+          "src/App.vue",
+          "src/common/components/Notify/index.vue",
+          "src/common/components/Notify/List.vue"
+        ],
+        "define-component": [],
+        "options-api": []
+      }
+    },
+    {
+      "id": "vue.script-lang",
+      "title": "TypeScript or JavaScript in components",
+      "options": [
+        {
+          "id": "ts",
+          "label": "TypeScript",
+          "rule": "Use TypeScript in components (lang=\"ts\")."
+        },
+        {
+          "id": "js",
+          "label": "JavaScript",
+          "rule": "Use plain JavaScript in components."
+        }
+      ],
+      "counts": {
+        "ts": 44,
+        "js": 0
+      },
+      "examples": {
+        "ts": [
+          "src/App.vue",
+          "src/common/components/Notify/index.vue",
+          "src/common/components/Notify/List.vue"
+        ],
+        "js": []
+      }
+    },
+    {
+      "id": "vue.props-declaration",
+      "title": "How props are declared",
+      "options": [
+        {
+          "id": "type-based",
+          "label": "Props typed with a TypeScript type",
+          "rule": "Declare props with a TypeScript type: defineProps<Props>()."
+        },
+        {
+          "id": "runtime",
+          "label": "Props as a runtime object",
+          "rule": "Declare props with a runtime object: defineProps({ ... })."
+        }
+      ],
+      "counts": {
+        "type-based": 10,
+        "runtime": 0
+      },
+      "examples": {
+        "type-based": [
+          "src/common/components/Notify/List.vue",
+          "src/common/components/Screenfull/index.vue",
+          "src/common/components/SearchMenu/Footer.vue"
+        ],
+        "runtime": []
+      }
+    },
+    {
+      "id": "vue.emits-declaration",
+      "title": "How emitted events are declared",
+      "options": [
+        {
+          "id": "typed",
+          "label": "Emits typed with a TypeScript type",
+          "rule": "Declare emits with a TypeScript type: defineEmits<{ ... }>()."
+        },
+        {
+          "id": "runtime",
+          "label": "Emits as a list of names",
+          "rule": "Declare emits as a list of event names: defineEmits([...])."
+        }
+      ],
+      "counts": {
+        "typed": 1,
+        "runtime": 0
+      },
+      "examples": {
+        "typed": [
+          "src/layouts/components/Hamburger/index.vue"
+        ],
+        "runtime": []
+      }
+    },
+    {
+      "id": "vue.v-model",
+      "title": "How a component supports v-model",
+      "options": [
+        {
+          "id": "define-model",
+          "label": "defineModel()",
+          "rule": "Support v-model with defineModel()."
+        },
+        {
+          "id": "prop-emit",
+          "label": "modelValue prop + update event",
+          "rule": "Support v-model with a modelValue prop and an update:modelValue emit."
+        }
+      ],
+      "counts": {
+        "define-model": 2,
+        "prop-emit": 0
+      },
+      "examples": {
+        "define-model": [
+          "src/common/components/SearchMenu/Modal.vue",
+          "src/common/components/SearchMenu/Result.vue"
+        ],
+        "prop-emit": []
+      }
+    },
+    {
+      "id": "vue.object-state",
+      "title": "How object state is held",
+      "options": [
+        {
+          "id": "ref",
+          "label": "ref() for objects too",
+          "rule": "Hold object state in ref(), not reactive()."
+        },
+        {
+          "id": "reactive",
+          "label": "reactive() for objects",
+          "rule": "Hold object state in reactive()."
+        }
+      ],
+      "counts": {
+        "ref": 1,
+        "reactive": 5
+      },
+      "examples": {
+        "ref": [
+          "src/layouts/components/TagsView/index.vue"
+        ],
+        "reactive": [
+          "src/common/composables/usePagination.ts",
+          "src/pages/demo/element-plus/index.vue",
+          "src/pages/demo/vxe-table/index.vue"
+        ]
+      }
+    },
+    {
+      "id": "vue.store-style",
+      "title": "How Pinia stores are written",
+      "options": [
+        {
+          "id": "setup",
+          "label": "Setup stores (a function)",
+          "rule": "Write Pinia stores as setup stores: defineStore(id, () => { ... })."
+        },
+        {
+          "id": "options",
+          "label": "Option stores (state/getters/actions)",
+          "rule": "Write Pinia stores as option stores with state, getters and actions."
+        }
+      ],
+      "counts": {
+        "setup": 5,
+        "options": 0
+      },
+      "examples": {
+        "setup": [
+          "src/pinia/stores/app.ts",
+          "src/pinia/stores/permission.ts",
+          "src/pinia/stores/settings.ts"
+        ],
+        "options": []
+      }
+    },
+    {
+      "id": "vue.state-library",
+      "title": "Which library holds shared state",
+      "options": [
+        {
+          "id": "pinia",
+          "label": "Pinia",
+          "rule": "Keep shared state in Pinia stores."
+        },
+        {
+          "id": "vuex",
+          "label": "Vuex",
+          "rule": "Keep shared state in the Vuex store."
+        }
+      ],
+      "counts": {
+        "pinia": 11,
+        "vuex": 0
+      },
+      "examples": {
+        "pinia": [
+          "src/layouts/components/NavigationBar/index.vue",
+          "src/layouts/components/Settings/index.vue",
+          "src/layouts/index.vue"
+        ],
+        "vuex": []
+      }
+    },
+    {
+      "id": "vue.block-order",
+      "title": "Order of blocks in a component file",
+      "options": [
+        {
+          "id": "script-first",
+          "label": "Script, then template",
+          "rule": "Order component blocks: <script>, <template>, <style>."
+        },
+        {
+          "id": "template-first",
+          "label": "Template, then script",
+          "rule": "Order component blocks: <template>, <script>, <style>."
+        }
+      ],
+      "counts": {
+        "script-first": 44,
+        "template-first": 0
+      },
+      "examples": {
+        "script-first": [
+          "src/App.vue",
+          "src/common/components/Notify/index.vue",
+          "src/common/components/Notify/List.vue"
+        ],
+        "template-first": []
+      }
+    },
+    {
+      "id": "vue.styling",
+      "title": "How components are styled",
+      "options": [
+        {
+          "id": "scoped",
+          "label": "Scoped CSS",
+          "rule": "Style components with <style scoped>."
+        },
+        {
+          "id": "modules",
+          "label": "CSS modules",
+          "rule": "Style components with CSS modules (<style module>)."
+        },
+        {
+          "id": "utility",
+          "label": "Utility classes",
+          "rule": "Style components with utility classes in the template, not <style> blocks."
+        },
+        {
+          "id": "global",
+          "label": "Plain, unscoped style blocks",
+          "rule": "Style components with a plain <style> block, not scoped and not a CSS module."
+        }
+      ],
+      "counts": {
+        "scoped": 36,
+        "modules": 0,
+        "utility": 1,
+        "global": 1
+      },
+      "examples": {
+        "scoped": [
+          "src/common/components/Notify/index.vue",
+          "src/common/components/Notify/List.vue",
+          "src/common/components/Screenfull/index.vue"
+        ],
+        "modules": [],
+        "utility": [
+          "src/pages/demo/level2/level3/index.vue"
+        ],
+        "global": [
+          "src/common/components/SearchMenu/Modal.vue"
+        ]
+      }
+    },
+    {
+      "id": "vue.handler-naming",
+      "title": "How event handlers are named",
+      "options": [
+        {
+          "id": "on",
+          "label": "onSomething",
+          "rule": "Name event handlers onX (onSubmit, onSelect)."
+        },
+        {
+          "id": "handle",
+          "label": "handleSomething",
+          "rule": "Name event handlers handleX (handleSubmit, handleSelect)."
+        }
+      ],
+      "counts": {
+        "on": 0,
+        "handle": 9
+      },
+      "examples": {
+        "on": [],
+        "handle": [
+          "src/common/components/Notify/index.vue",
+          "src/common/components/Screenfull/index.vue",
+          "src/common/components/SearchMenu/index.vue"
+        ]
+      }
+    },
+    {
+      "id": "vue.file-naming",
+      "title": "How component files are named",
+      "options": [
+        {
+          "id": "pascal",
+          "label": "PascalCase.vue",
+          "rule": "Name component files in PascalCase (OrderRow.vue)."
+        },
+        {
+          "id": "kebab",
+          "label": "kebab-case.vue",
+          "rule": "Name component files in kebab-case (order-row.vue)."
+        }
+      ],
+      "counts": {
+        "pascal": 12,
+        "kebab": 0
+      },
+      "examples": {
+        "pascal": [
+          "src/App.vue",
+          "src/common/components/Notify/List.vue",
+          "src/common/components/SearchMenu/Footer.vue"
+        ],
+        "kebab": []
+      }
+    },
+    {
+      "id": "vue.folder-layout",
+      "title": "Where components live",
+      "options": [
+        {
+          "id": "by-feature",
+          "label": "Grouped by feature",
+          "rule": "Put a component in its feature folder, next to the code it belongs with."
+        },
+        {
+          "id": "by-type",
+          "label": "Grouped by type",
+          "rule": "Put components under components/, composables under composables/, stores under stores/."
+        }
+      ],
+      "counts": {
+        "by-feature": 5,
+        "by-type": 0
+      },
+      "examples": {
+        "by-feature": [
+          "src/pages/dashboard/components/Admin.vue",
+          "src/pages/dashboard/components/Editor.vue",
+          "src/pages/demo/permission/components/SwitchUser.vue"
+        ],
+        "by-type": []
+      }
+    },
+    {
+      "id": "vue.import-style",
+      "title": "How files import from other folders",
+      "options": [
+        {
+          "id": "alias",
+          "label": "Alias imports (@/...)",
+          "rule": "Import across folders with the repo's path alias (such as @/), not ../ paths."
+        },
+        {
+          "id": "relative",
+          "label": "Relative imports (../...)",
+          "rule": "Import across folders with relative ../ paths."
+        }
+      ],
+      "counts": {
+        "alias": 49,
+        "relative": 8
+      },
+      "examples": {
+        "alias": [
+          "src/App.vue",
+          "src/common/apis/tables/index.ts",
+          "src/common/apis/users/index.ts"
+        ],
+        "relative": [
+          "src/layouts/components/AppMain/index.vue",
+          "src/layouts/components/NavigationBar/index.vue",
+          "src/layouts/components/Sidebar/index.vue"
+        ]
+      }
+    },
+    {
+      "id": "vue.async-style",
+      "title": "How async code is written",
+      "options": [
+        {
+          "id": "async-await",
+          "label": "async / await",
+          "rule": "Write async code with async/await."
+        },
+        {
+          "id": "then",
+          "label": ".then() chains",
+          "rule": "Write async code with .then() chains."
+        }
+      ],
+      "counts": {
+        "async-await": 4,
+        "then": 5
+      },
+      "examples": {
+        "async-await": [
+          "src/common/composables/useFullscreenLoading.ts",
+          "src/pages/demo/composable-demo/use-fullscreen-loading.vue",
+          "src/pinia/stores/user.ts"
+        ],
+        "then": [
+          "src/common/composables/useFetchSelect.ts",
+          "src/main.ts",
+          "src/pages/demo/element-plus/index.vue"
+        ]
+      }
+    },
+    {
+      "id": "vue.fetch-location",
+      "title": "Where data is fetched",
+      "options": [
+        {
+          "id": "component",
+          "label": "In the component",
+          "rule": "Fetch data in the component that shows it."
+        },
+        {
+          "id": "composable",
+          "label": "In a composable",
+          "rule": "Fetch data in a composable; components call the composable."
+        },
+        {
+          "id": "store",
+          "label": "In a store",
+          "rule": "Fetch data in a store action; components read the store."
+        },
+        {
+          "id": "service",
+          "label": "In an API module",
+          "rule": "Fetch data through a plain API module; components and stores call it."
+        }
+      ],
+      "counts": {
+        "component": 3,
+        "composable": 0,
+        "store": 1,
+        "service": 0
+      },
+      "examples": {
+        "component": [
+          "src/pages/demo/element-plus/index.vue",
+          "src/pages/demo/vxe-table/index.vue",
+          "src/pages/login/index.vue"
+        ],
+        "composable": [],
+        "store": [
+          "src/pinia/stores/user.ts"
+        ],
+        "service": []
+      }
+    },
+    {
+      "id": "vue.vfor-key",
+      "title": "What v-for uses as a key",
+      "options": [
+        {
+          "id": "id",
+          "label": "The item's own id",
+          "rule": "Key v-for lists by a stable id from the item, never the index."
+        },
+        {
+          "id": "index",
+          "label": "The loop index",
+          "rule": "Key v-for lists by index."
+        }
+      ],
+      "counts": {
+        "id": 4,
+        "index": 7
+      },
+      "examples": {
+        "id": [
+          "src/layouts/components/Breadcrumb/index.vue",
+          "src/layouts/components/Sidebar/index.vue",
+          "src/layouts/components/Sidebar/Item.vue"
+        ],
+        "index": [
+          "src/common/components/Notify/index.vue",
+          "src/common/components/Notify/List.vue",
+          "src/common/components/SearchMenu/Result.vue"
+        ]
+      }
+    },
+    {
+      "id": "vue.test-library",
+      "title": "Which library component tests use",
+      "options": [
+        {
+          "id": "test-utils",
+          "label": "Vue Test Utils",
+          "rule": "Test components with Vitest and Vue Test Utils."
+        },
+        {
+          "id": "testing-library",
+          "label": "Testing Library",
+          "rule": "Test components with Vitest and Testing Library."
+        }
+      ],
+      "counts": {
+        "test-utils": 1,
+        "testing-library": 0
+      },
+      "examples": {
+        "test-utils": [
+          "tests/components/Notify.test.ts"
+        ],
+        "testing-library": []
+      }
+    },
+    {
+      "id": "vue.test-mount",
+      "title": "How tests mount a component",
+      "options": [
+        {
+          "id": "mount",
+          "label": "mount()",
+          "rule": "Mount components fully in tests with mount()."
+        },
+        {
+          "id": "shallow",
+          "label": "shallowMount()",
+          "rule": "Mount components with shallowMount() and stub children."
+        }
+      ],
+      "counts": {
+        "mount": 0,
+        "shallow": 1
+      },
+      "examples": {
+        "mount": [],
+        "shallow": [
+          "tests/components/Notify.test.ts"
+        ]
+      }
+    },
+    {
+      "id": "vue.test-naming",
+      "title": "How test cases are declared",
+      "options": [
+        {
+          "id": "it",
+          "label": "it('does something')",
+          "rule": "Declare test cases with it('...')."
+        },
+        {
+          "id": "test",
+          "label": "test('does something')",
+          "rule": "Declare test cases with test('...')."
+        }
+      ],
+      "counts": {
+        "it": 3,
+        "test": 0
+      },
+      "examples": {
+        "it": [
+          "tests/components/Notify.test.ts",
+          "tests/demo.test.ts",
+          "tests/utils/validate.test.ts"
+        ],
+        "test": []
+      }
+    }
+  ],
+  "signals": {
+    "watch": 6,
+    "watchEffect": 7,
+    "computed": 28,
+    "tryCatch": 6,
+    "jsdocBlocks": 221,
+    "commentLines": 665,
+    "codeLines": 5787,
+    "composableFiles": 15
+  },
+  "commit": "c2c895d71d571e9c18c2453fa85469a479c79fc6"
+}

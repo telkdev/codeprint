@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-02",
+  "feature": "Add a Notes page",
+  "cap": 4,
+  "edits": [
+    {
+      "op": "replace",
+      "habitId": "vue.async-style",
+      "before": {
+        "status": "split",
+        "choice": "then",
+        "confidence": 0.28
+      },
+      "after": {
+        "status": "confirmed",
+        "choice": "async-await",
+        "confidence": 0.8
+      },
+      "reason": "chose \"async / await\"",
+      "sourceAnswerId": "q1"
+    },
+    {
+      "op": "replace",
+      "habitId": "vue.object-state",
+      "before": {
+        "status": "split",
+        "choice": "reactive",
+        "confidence": 0.42
+      },
+      "after": {
+        "status": "confirmed",
+        "choice": "reactive",
+        "confidence": 0.8
+      },
+      "reason": "chose \"reactive() for objects\"",
+      "sourceAnswerId": "q2"
+    }
+  ],
+  "learned": [
+    "Now sure: write async code with async/await.",
+    "Now sure: hold object state in reactive()."
+  ]
+}

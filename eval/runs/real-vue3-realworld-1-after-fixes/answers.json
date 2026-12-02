@@ -1,0 +1,55 @@
+{
+  "feature": "Save-for-later bookmarks on article previews",
+  "status": "submitted",
+  "elapsedSeconds": 0,
+  "answers": [
+    {
+      "id": "q1",
+      "habitId": "vue.store-style",
+      "trait": "writing Pinia stores",
+      "kind": "pick",
+      "source": "pick",
+      "choice": 1,
+      "value": "options",
+      "label": "Options store (state, getters, actions)",
+      "guess": {
+        "choice": 0,
+        "value": "setup",
+        "label": "Setup store (a function)"
+      }
+    },
+    {
+      "id": "q2",
+      "habitId": "vue.composable-extraction",
+      "trait": "when logic moves into a composable",
+      "kind": "pick",
+      "source": "pick",
+      "choice": 1,
+      "value": "inline",
+      "label": "The component uses the store directly",
+      "guess": {
+        "choice": 0,
+        "value": "extract",
+        "label": "A small composable, like useFavoriteArticle"
+      }
+    },
+    {
+      "id": "q3",
+      "habitId": "vue.template-conditions",
+      "trait": "where template conditions live",
+      "kind": "pick",
+      "source": "guess",
+      "choice": 0,
+      "value": "computed",
+      "label": "A named computed value",
+      "guess": {
+        "choice": 0,
+        "value": "computed",
+        "label": "A named computed value"
+      }
+    }
+  ],
+  "guessed": [
+    "q3"
+  ]
+}

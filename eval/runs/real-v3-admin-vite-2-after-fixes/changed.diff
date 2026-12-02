@@ -1,0 +1,64 @@
+diff --git a/src/common/components/SearchMenu/Modal.vue b/src/common/components/SearchMenu/Modal.vue
+index 3fbd0d0..b7491c6 100644
+--- a/src/common/components/SearchMenu/Modal.vue
++++ b/src/common/components/SearchMenu/Modal.vue
+@@ -3,0 +4 @@ import { useDevice } from "@@/composables/useDevice"
++import { useSearchMenuHistory } from "@@/composables/useSearchMenuHistory"
+@@ -37,0 +39,2 @@ const menus = computed(() => cloneDeep(usePermissionStore().routes))
++const { historyMenus, addHistory } = useSearchMenuHistory(() => flatTree(menus.value))
++
+@@ -137,0 +141,8 @@ function handleEnter() {
++  typeof name === "string" && addHistory(name)
++  handleClose()
++}
++
++/** 点击最近访问的菜单 */
++function handleHistoryClick(name: string) {
++  router.push({ name })
++  addHistory(name)
+@@ -166,0 +178,14 @@ function handleReleaseUpOrDown() {
++    <template v-if="historyMenus.length > 0">
++      <p>最近访问</p>
++      <div class="search-history">
++        <el-tag
++          v-for="(menu, index) in historyMenus"
++          :key="index"
++          class="search-history-item"
++          effect="plain"
++          @click="handleHistoryClick(menu.name as string)"
++        >
++          {{ menu.meta?.title }}
++        </el-tag>
++      </div>
++    </template>
+@@ -193,0 +219,8 @@ function handleReleaseUpOrDown() {
++  .search-history {
++    display: flex;
++    flex-wrap: wrap;
++    gap: 8px;
++  }
++  .search-history-item {
++    cursor: pointer;
++  }
+diff --git a/src/common/constants/cache-key.ts b/src/common/constants/cache-key.ts
+index 8b6fc64..532dab2 100644
+--- a/src/common/constants/cache-key.ts
++++ b/src/common/constants/cache-key.ts
+@@ -10,0 +11 @@ export class CacheKey {
++  static readonly SEARCH_MENU_HISTORY = `${SYSTEM_NAME}-search-menu-history-key`
+diff --git a/src/common/utils/local-storage.ts b/src/common/utils/local-storage.ts
+index 3e7b543..7f46878 100644
+--- a/src/common/utils/local-storage.ts
++++ b/src/common/utils/local-storage.ts
+@@ -81,0 +82,11 @@ export function setCachedViews(views: string[]) {
++
++// #region 搜索菜单最近访问
++export function getSearchMenuHistory() {
++  const json = localStorage.getItem(CacheKey.SEARCH_MENU_HISTORY)
++  return JSON.parse(json ?? "[]") as string[]
++}
++
++export function setSearchMenuHistory(names: string[]) {
++  localStorage.setItem(CacheKey.SEARCH_MENU_HISTORY, JSON.stringify(names))
++}
++// #endregion

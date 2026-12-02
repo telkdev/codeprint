@@ -1,0 +1,78 @@
+{
+  "feature": "Add a Notes page with a table, an add-note dialog and a menu entry",
+  "budget": 5,
+  "questions": [
+    {
+      "id": "q1",
+      "habitId": "vue.fetch-location",
+      "title": "Where should the Notes page load its notes from?",
+      "why": "Your code does both: 3 files call the API from the component, 1 goes through a Pinia store. Your CRUD skill calls the API module from the page.",
+      "affects": "Decides whether a notes store exists and what the Notes page talks to.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "The page calls the notes API module",
+          "value": "component",
+          "lang": "ts",
+          "code": "// src/pages/notes/index.vue\nimport type { NoteData } from \"./apis/type\"\nimport { getNoteDataApi } from \"./apis\"\n\nconst tableData = ref<NoteData[]>([])\n\nfunction getTableData() {\n  loading.value = true\n  getNoteDataApi({\n    currentPage: paginationData.currentPage,\n    size: paginationData.pageSize\n  }).then(({ data }) => {\n    paginationData.total = data.total\n    tableData.value = data.list\n  }).catch(() => {\n    tableData.value = []\n  }).finally(() => {\n    loading.value = false\n  })\n}"
+        },
+        {
+          "label": "A Pinia store owns the notes; the page reads it",
+          "value": "store",
+          "lang": "ts",
+          "code": "// src/pinia/stores/notes.ts\nimport type { NoteData } from \"@/pages/notes/apis/type\"\nimport { getNoteDataApi } from \"@/pages/notes/apis\"\n\nexport const useNotesStore = defineStore(\"notes\", () => {\n  const tableData = ref<NoteData[]>([])\n  const total = ref<number>(0)\n\n  function getTableData(currentPage: number, size: number) {\n    return getNoteDataApi({ currentPage, size }).then(({ data }) => {\n      total.value = data.total\n      tableData.value = data.list\n    })\n  }\n\n  return { tableData, total, getTableData }\n})"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "where data is loaded"
+    },
+    {
+      "id": "q2",
+      "habitId": "vue.composable-extraction",
+      "title": "Should the notes list and delete logic stay in the page or move into a useNotes composable?",
+      "why": "Your pages mostly keep their logic inline (3 files); login pulls one piece out into useFocus (1 file).",
+      "affects": "Decides whether src/pages/notes/composables/useNotes.ts exists.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "Keep it in the page",
+          "value": "inline",
+          "lang": "ts",
+          "code": "// src/pages/notes/index.vue\nimport { deleteNoteDataApi, getNoteDataApi } from \"./apis\"\n\nconst loading = ref<boolean>(false)\nconst tableData = ref<NoteData[]>([])\n\nfunction getTableData() { /* getNoteDataApi(...).then(...) */ }\n\nfunction handleDelete(row: NoteData) {\n  ElMessageBox.confirm(`正在删除笔记：${row.title}，确认删除？`, \"提示\", { type: \"warning\" }).then(() => {\n    loading.value = true\n    deleteNoteDataApi(row.id).then(() => {\n      ElMessage.success(\"删除成功\")\n    }).finally(() => {\n      loading.value = false\n      getTableData()\n    })\n  })\n}"
+        },
+        {
+          "label": "Move it into useNotes()",
+          "value": "extract",
+          "lang": "ts",
+          "code": "// src/pages/notes/composables/useNotes.ts\nimport { deleteNoteDataApi, getNoteDataApi } from \"../apis\"\n\nexport function useNotes() {\n  const loading = ref<boolean>(false)\n  const tableData = ref<NoteData[]>([])\n\n  function getTableData() { /* getNoteDataApi(...).then(...) */ }\n\n  function handleDelete(row: NoteData) {\n    ElMessageBox.confirm(`正在删除笔记：${row.title}，确认删除？`, \"提示\", { type: \"warning\" }).then(() => {\n      loading.value = true\n      deleteNoteDataApi(row.id).then(() => {\n        ElMessage.success(\"删除成功\")\n      }).finally(() => {\n        loading.value = false\n        getTableData()\n      })\n    })\n  }\n\n  return { loading, tableData, getTableData, handleDelete }\n}"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "when logic moves into a composable"
+    },
+    {
+      "id": "q3",
+      "habitId": "vue.object-state",
+      "title": "How should the add-note dialog hold its form data?",
+      "why": "Your code does both: 5 files use reactive() for objects, 1 uses ref(). But your rules (.cursor/rules/vue.mdc) say prefer ref, and your CRUD page holds its form in a ref.",
+      "affects": "Decides how the add-note form is declared, reset and passed to createNoteDataApi.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "ref() for the form object",
+          "value": "ref",
+          "lang": "ts",
+          "code": "const DEFAULT_FORM_DATA: CreateNoteRequestData = {\n  title: \"\",\n  content: \"\"\n}\n\nconst formData = ref<CreateNoteRequestData>(cloneDeep(DEFAULT_FORM_DATA))\n\nfunction handleCreate() {\n  createNoteDataApi(formData.value).then(() => {\n    ElMessage.success(\"操作成功\")\n  })\n}\n\nfunction resetForm() {\n  formRef.value?.clearValidate()\n  formData.value = cloneDeep(DEFAULT_FORM_DATA)\n}"
+        },
+        {
+          "label": "reactive() for the form object",
+          "value": "reactive",
+          "lang": "ts",
+          "code": "const DEFAULT_FORM_DATA: CreateNoteRequestData = {\n  title: \"\",\n  content: \"\"\n}\n\nconst formData = reactive<CreateNoteRequestData>(cloneDeep(DEFAULT_FORM_DATA))\n\nfunction handleCreate() {\n  createNoteDataApi(formData).then(() => {\n    ElMessage.success(\"操作成功\")\n  })\n}\n\nfunction resetForm() {\n  formRef.value?.clearValidate()\n  Object.assign(formData, cloneDeep(DEFAULT_FORM_DATA))\n}"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "holding object state"
+    }
+  ]
+}

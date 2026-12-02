@@ -1,0 +1,5 @@
+{
+  "vue.loading-state": "status",
+  "vue.error-reporting": "error-state",
+  "vue.fetch-location": "composable"
+}

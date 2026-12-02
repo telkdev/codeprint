@@ -16,10 +16,9 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { validateBatch, DEFAULT_BUDGET } from '../skills/codeprint/scripts/batch.mjs';
+import { validateBatch, DEFAULT_BUDGET, MAX_DIFFERING_SHARE, WHOLE_SHAPE, optionDifference } from '../skills/codeprint/scripts/batch.mjs';
 import { mergeScan } from '../skills/codeprint/scripts/profile-core.mjs';
 import { readStack, scanFiles, scanVue } from '../skills/codeprint/scripts/scan-vue.mjs';
-import { differingLines } from '../skills/codeprint/ui/highlight.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const WEIGHTS = { scan: 40, questions: 30, conformance: 30 };
@@ -29,8 +28,6 @@ const HIGH = 80; // a run meant to score high must reach this
 
 // Words that belong to codeprint's insides and must not reach the developer.
 export const JARGON = ['hypothesis', 'hypotheses', 'dimension', 'heuristic', 'confidence score', 'profile', 'eligible', 'schema', 'batch', 'enum', 'trait', 'habitid'];
-// Above this share of differing lines, two options are not "the same code with one thing changed".
-const MAX_DIFFERING_SHARE = 0.75;
 // A reason cites evidence when it gives a count (in digits or words) or says there is none.
 const EVIDENCE = /\d|\b(?:no|nothing|never|none|both)\b|\b(?:one|two|three|four|five|six|seven|eight|nine|ten)\s+(?:of\b|[a-z]+s\b|example|file|component|composable|store|place)/i;
 const ASKABLE = new Set(['split', 'silent', 'guessed', 'rejected']);
@@ -47,10 +44,14 @@ export function fixtureProfile(dir) {
 
 // --- 1. scan accuracy ----------------------------------------------------------
 
-/** Compare what the scan concludes about a fixture with what the fixture was built to show. */
-export function gradeScan(dir) {
+/** The profile codeprint would hold for a real project right after its first scan, from the stored scan. */
+export function realProfile(dir) {
+  return mergeScan(null, readJson(join(dir, 'scan.json')), '2026-01-01');
+}
+
+/** Compare what the scan concludes about a repo with what it was built (fixture) or read (real project) to show. */
+export function gradeScan(dir, profile = fixtureProfile(dir)) {
   const expected = readJson(join(dir, 'expected.json')).habits;
-  const profile = fixtureProfile(dir);
   const habits = Object.entries(expected).map(([id, want]) => {
     const habit = profile.habits.find((h) => h.id === id);
     const got = habit ? { status: habit.status, ...(habit.status === 'consistent' ? { choice: habit.choice } : {}) } : { status: 'missing' };
@@ -83,14 +84,15 @@ export function scanSummary(fixtures) {
 
 // --- 2. question discipline -----------------------------------------------------
 
+// A whole word, not part of a file or identifier name: "use-follow-profile" and "batchSize" are code, not jargon.
+const jargonIn = (text, word) => new RegExp(`(?<![\\w./-])${word}(?![\\w./-])`, 'i').test(text);
 const shownText = (q) => [q.title, q.why, q.affects, q.traitRevealed, ...(q.options ?? []).flatMap((o) => [o.label, o.note])].filter((t) => typeof t === 'string');
 
+// The same rule the batch validation applies, so a batch the question page accepts passes here too.
 function oneThingDiffers(q) {
   if (q.kind !== 'pick') return true;
-  const codes = q.options.map((o) => o.code.trimEnd());
-  const differing = differingLines(codes).reduce((sum, set) => sum + set.size, 0);
-  const lines = codes.reduce((sum, code) => sum + code.split('\n').filter((l) => l.trim()).length, 0);
-  return differing > 0 && differing / lines <= MAX_DIFFERING_SHARE;
+  const { differing, lines, share } = optionDifference(q.options.map((o) => o.code));
+  return differing > 0 && (WHOLE_SHAPE.has(q.habitId) ? differing < lines : share <= MAX_DIFFERING_SHARE);
 }
 
 /**
@@ -121,7 +123,7 @@ export function gradeBatch(batch, { profile, touches }) {
     check('says-why', failing((q) => typeof q.why === 'string' && EVIDENCE.test(q.why) && typeof q.affects === 'string' && q.affects.trim() !== ''), 'no reason with evidence, or no effect'),
     check('has-best-guess', failing((q) => Number.isInteger(q.guess ?? (q.kind === 'rate' ? 0 : undefined))), 'no pre-selected best guess'),
     check('one-thing-differs', failing((q) => Array.isArray(q.options) && q.options.every((o) => typeof o?.code === 'string') && oneThingDiffers(q)), 'options differ in more than one thing (or not at all)'),
-    check('plain-language', failing((q) => !JARGON.some((word) => shownText(q).join(' ').toLowerCase().includes(word))), 'uses internal jargon'),
+    check('plain-language', failing((q) => !JARGON.some((word) => jargonIn(shownText(q).join(' '), word))), 'uses internal jargon'),
   ];
   return { score: percent(checks.filter((c) => c.pass).length, checks.length), checks };
 }
@@ -171,12 +173,15 @@ export function gradeRun(dir, tasks) {
   if (run.task && !task) throw new Error(`${dir}: unknown task "${run.task}"`);
   const fixture = task?.fixture ?? run.fixture ?? null;
   const fixtureDir = fixture ? join(HERE, 'fixtures', fixture) : null;
+  // A real project's source is not in this repo: its stored scan stands in for it, and run.json carries its stack.
+  const real = task?.real ?? run.real ?? null;
+  const realDir = real ? join(HERE, 'real', real) : null;
 
   // A run on a repo codeprint had already learned from (a second feature) brings the profile it started with.
-  let profile = run.profile ? readJson(resolve(dir, run.profile)) : fixtureDir ? fixtureProfile(fixtureDir) : null;
+  let profile = run.profile ? readJson(resolve(dir, run.profile)) : fixtureDir ? fixtureProfile(fixtureDir) : realDir ? realProfile(realDir) : null;
   const touches = task?.touches ?? run.touches ?? [];
   const batchPath = run.batch ? resolve(dir, run.batch) : join(dir, 'batch.json');
-  const result = { name: dir.split(sep).pop(), task: run.task ?? null, handWritten: Boolean(run.handWritten), expect: run.expect ?? {}, note: run.note ?? '' };
+  const result = { name: dir.split(sep).pop(), task: run.task ?? null, real, handWritten: Boolean(run.handWritten), expect: run.expect ?? {}, note: run.note ?? '' };
 
   if (!profile && (existsSync(batchPath) || existsSync(join(dir, 'files')))) throw new Error(`${dir}: run.json needs a task, a fixture or a profile`);
   if (existsSync(batchPath)) result.questions = gradeBatch(readJson(batchPath), { profile, touches });
@@ -187,7 +192,7 @@ export function gradeRun(dir, tasks) {
   }
   if (!run.handWritten) result.model = run.model ?? null;
   // What eval/e2e.mjs saw when it ran the repo's own type check and tests after the run.
-  if (run.checks) result.repoChecks = ['typecheck', 'test'].filter((k) => run.checks[k]).map((k) => `${k} ${run.checks[k].ok ? 'ok' : 'FAILED'}`).join(', ') || null;
+  if (run.checks) result.repoChecks = ['typecheck', 'lint', 'test'].filter((k) => run.checks[k]).map((k) => `${k} ${run.checks[k].ok ? 'ok' : 'FAILED'}`).join(', ') || null;
   if (existsSync(join(dir, 'files'))) {
     // What the developer answered in this run counts as settled for the code that followed.
     profile = structuredClone(profile);
@@ -195,7 +200,7 @@ export function gradeRun(dir, tasks) {
       const habit = profile.habits.find((h) => h.id === habitId);
       if (habit) Object.assign(habit, { status: 'confirmed', choice });
     }
-    result.conformance = gradeConformance(readTree(join(dir, 'files')), profile, fixtureDir ? readStack(fixtureDir) : {});
+    result.conformance = gradeConformance(readTree(join(dir, 'files')), profile, fixtureDir ? readStack(fixtureDir) : run.stack ?? {});
   }
 
   result.calibration = Object.values(result.expect).includes('low');
@@ -213,13 +218,25 @@ export function evaluate(root = HERE) {
   const fixtureNames = folders(join(root, 'fixtures'));
   const fixtures = fixtureNames.map((name) => ({ name, ...gradeScan(join(root, 'fixtures', name)) }));
   const scan = scanSummary(fixtures);
+  // Real projects nobody tuned the scanner for: the number that says how it does on a repo like yours.
+  const realNames = folders(join(root, 'real')).filter((name) => existsSync(join(root, 'real', name, 'scan.json')));
+  const realProjects = realNames.map((name) => {
+    const dir = join(root, 'real', name);
+    return { name, url: readJson(join(dir, 'repo.json')).url, commit: readJson(join(dir, 'repo.json')).commit, ...gradeScan(dir, realProfile(dir)) };
+  });
+  const realScan = realProjects.length ? scanSummary(realProjects) : null;
 
   const tasks = readdirSync(join(root, 'tasks')).filter((f) => f.endsWith('.json')).sort().map((f) => readJson(join(root, 'tasks', f)));
-  const profiles = Object.fromEntries(fixtureNames.map((name) => [name, fixtureProfile(join(root, 'fixtures', name))]));
+  const profiles = Object.fromEntries([
+    ...fixtureNames.map((name) => [name, fixtureProfile(join(root, 'fixtures', name))]),
+    ...realNames.map((name) => [`real:${name}`, realProfile(join(root, 'real', name))]),
+  ]);
   for (const task of tasks) {
-    if (!profiles[task.fixture]) throw new Error(`task ${task.id}: unknown fixture "${task.fixture}"`);
+    const key = task.real ? `real:${task.real}` : task.fixture;
+    if (!profiles[key]) throw new Error(`task ${task.id}: unknown ${task.real ? 'real project' : 'fixture'} "${task.real ?? task.fixture}"`);
+    task.repo = task.real ?? task.fixture;
     // Which of the touched habits are still open: the most this task may be asked about.
-    task.open = task.touches.filter((id) => ASKABLE.has(profiles[task.fixture].habits.find((h) => h.id === id)?.status ?? 'silent'));
+    task.open = task.touches.filter((id) => ASKABLE.has(profiles[key].habits.find((h) => h.id === id)?.status ?? 'silent'));
   }
 
   const runs = folders(join(root, 'runs')).map((name) => gradeRun(join(root, 'runs', name), tasks));
@@ -238,7 +255,7 @@ export function evaluate(root = HERE) {
   if (scan.accuracy < MIN_SCAN) failures.push(`scan accuracy ${scan.accuracy} is below ${MIN_SCAN}`);
   for (const run of runs.filter((r) => !r.asExpected)) failures.push(`run "${run.name}" did not score as its run.json expects`);
 
-  return { score, weights: WEIGHTS, parts, scan, fixtures, tasks, runs, modelRuns: runs.filter((r) => !r.handWritten).length, failures };
+  return { score, weights: WEIGHTS, parts, scan, fixtures, realScan, realProjects, tasks, runs, modelRuns: runs.filter((r) => !r.handWritten).length, failures };
 }
 
 // --- output ----------------------------------------------------------------------------
@@ -263,9 +280,18 @@ export function report(result) {
   ]));
   out.push('', `accuracy: ${result.scan.accuracy}% (${result.scan.correct} of ${result.scan.total} habit readings)`, '');
 
+  if (result.realScan) {
+    out.push('1b. Scan accuracy on real projects (expected.json written by hand from reading the code; not weighted)', '');
+    out.push(table([
+      ['project', 'commit', 'correct', 'missed'],
+      ...result.realProjects.map((f) => [f.name, f.commit.slice(0, 7), `${f.correct}/${f.total}`, f.habits.filter((h) => !h.ok).map((h) => `${h.id} (want ${h.expected.status}${h.expected.choice ? ` ${h.expected.choice}` : ''}, got ${h.got.status}${h.got.choice ? ` ${h.got.choice}` : ''})`).join('; ') || '-']),
+    ]));
+    out.push('', `accuracy: ${result.realScan.accuracy}% (${result.realScan.correct} of ${result.realScan.total} habit readings, from the stored scans in eval/real/*/scan.json)`, '');
+  }
+
   out.push('Tasks', '', table([
-    ['task', 'fixture', 'touches', 'still open (may be asked)'],
-    ...result.tasks.map((t) => [t.id, t.fixture, t.touches.length, t.open.join(', ') || 'nothing']),
+    ['task', 'repo', 'touches', 'still open (may be asked)'],
+    ...result.tasks.map((t) => [t.id, t.repo, t.touches.length, t.open.join(', ') || 'nothing']),
   ]), '');
 
   out.push('2. Question discipline and 3. conformance (recorded runs in eval/runs)', '');
@@ -286,7 +312,7 @@ export function report(result) {
   ]));
   out.push('');
   if (result.modelRuns === 0) out.push('Note: no run here was produced by a model. The hand-written runs only show that the graders tell good from bad.', '');
-  else out.push(`${result.modelRuns} runs were recorded from real sessions (eval/e2e.mjs); the hand-written ones show that the graders tell good from bad. "asked" is the number of questions, with how many habits the task touches were still open; "repo checks" is the fixture's own type check and tests after the run.`, '');
+  else out.push(`${result.modelRuns} runs were recorded from real sessions (eval/e2e.mjs); the hand-written ones show that the graders tell good from bad. "asked" is the number of questions, with how many habits the task touches were still open; "repo checks" is the repo's own type check, lint (real projects only) and tests after the run.`, '');
 
   out.push(table([
     ['part', 'score', 'weight'],

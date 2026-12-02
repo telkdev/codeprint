@@ -1,0 +1,12 @@
+{
+  "slug": "v3-admin-vite",
+  "url": "https://github.com/un-pany/v3-admin-vite",
+  "commit": "c2c895d71d571e9c18c2453fa85469a479c79fc6",
+  "licence": "MIT",
+  "install": ["pnpm", "install", "--frozen-lockfile", "--ignore-scripts", "--registry=https://registry.npmjs.org"],
+  "checks": {
+    "typecheck": ["npx", "vue-tsc", "--noEmit"],
+    "lint": ["npx", "eslint", "."],
+    "test": ["npx", "vitest", "run"]
+  }
+}

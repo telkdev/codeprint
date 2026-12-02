@@ -1,0 +1,21 @@
+diff --git a/src/router/index.ts b/src/router/index.ts
+index e737c0a..b46466b 100644
+--- a/src/router/index.ts
++++ b/src/router/index.ts
+@@ -199,0 +200,16 @@ export const dynamicRoutes: RouteRecordRaw[] = [
++  {
++    path: "/notes",
++    component: Layouts,
++    redirect: "/notes/list",
++    children: [
++      {
++        path: "list",
++        component: () => import("@/pages/notes/index.vue"),
++        name: "Notes",
++        meta: {
++          title: "笔记",
++          elIcon: "Notebook"
++        }
++      }
++    ]
++  },

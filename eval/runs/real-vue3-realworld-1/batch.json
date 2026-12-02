@@ -1,0 +1,30 @@
+{
+  "feature": "Save-for-later bookmarks on article previews",
+  "budget": 5,
+  "questions": [
+    {
+      "id": "q1",
+      "habitId": "vue.store-style",
+      "title": "How should the new saved-articles store be written?",
+      "why": "Your repo has only one store to go on: src/store/user.ts is a setup store.",
+      "affects": "Decides the shape of src/store/saved-articles.ts and how the preview and navigation read from it.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "Setup store (a function)",
+          "value": "setup",
+          "lang": "ts",
+          "code": "export const savedArticlesStorage = new Storage<string[]>('saved-articles')\n\nexport const useSavedArticlesStore = defineStore('savedArticles', () => {\n  const slugs = ref<string[]>(savedArticlesStorage.get() ?? [])\n  const count = computed(() => slugs.value.length)\n\n  function isSaved(slug: string): boolean {\n    return slugs.value.includes(slug)\n  }\n\n  function toggleSaved(slug: string) {\n    slugs.value = isSaved(slug)\n      ? slugs.value.filter(s => s !== slug)\n      : [...slugs.value, slug]\n    savedArticlesStorage.set(slugs.value)\n  }\n\n  return { slugs, count, isSaved, toggleSaved }\n})"
+        },
+        {
+          "label": "Options store (state, getters, actions)",
+          "value": "options",
+          "lang": "ts",
+          "code": "export const savedArticlesStorage = new Storage<string[]>('saved-articles')\n\nexport const useSavedArticlesStore = defineStore('savedArticles', {\n  state: () => ({ slugs: savedArticlesStorage.get() ?? [] }),\n  getters: {\n    count: state => state.slugs.length,\n    isSaved: state => (slug: string) => state.slugs.includes(slug),\n  },\n  actions: {\n    toggleSaved(slug: string) {\n      this.slugs = this.isSaved(slug)\n        ? this.slugs.filter(s => s !== slug)\n        : [...this.slugs, slug]\n      savedArticlesStorage.set(this.slugs)\n    },\n  },\n})"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "writing Pinia stores"
+    }
+  ]
+}

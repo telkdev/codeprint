@@ -1,6 +1,21 @@
 # Workflow
 
-The seven steps from SKILL.md in detail, then the terminal fallback, review, and the CLAUDE.md offer.
+The four stages from SKILL.md in detail (A · Read, B · Ask, C · Build, D · Remember), the line to print at each, then the terminal fallback, review, and the CLAUDE.md offer.
+
+## Stage lines
+
+Print one short line as each stage starts or ends, so the developer can follow the run at a glance. The same four letters are used in the README and on the question page. Plain words only: "settled", "mixed", "too few examples", never the profile's status names.
+
+| Stage | Printed by | Template | Example |
+| --- | --- | --- | --- |
+| A | `merge-scan` | `A · Read — <n> files, <c> components: <s> habits settled, <m> mixed, <z> with too few examples` | `A · Read — 74 files, 22 components: 13 habits settled, 2 mixed, 5 with too few examples` |
+| A (no scan needed) | you | `A · Read — using what I learned on <date>: <s> settled, <m> mixed, <z> with too few examples` | `A · Read — using what I learned on 2026-12-02: 14 settled, 1 mixed, 4 with too few examples` |
+| B | `open` | `B · Ask — <n> questions, about <t> minutes` or `B · Ask — nothing to ask: ...` | `B · Ask — 3 questions, about 2 minutes` |
+| B (after) | `scorer.mjs` | `B · Ask — <a> answered, <g> left to the best guess` | `B · Ask — 2 answered, 1 left to the best guess` |
+| C | you | `C · Build — <files>; <checks>` | `C · Build — 3 files added, 1 changed; lint, type check and 72 tests pass` |
+| D | `apply` | `D · Remember — <c> confirmed, <g> still a guess; see .codeprint/conventions.md` | `D · Remember — 2 confirmed, 1 still a guess; see .codeprint/conventions.md` |
+
+Show each line in your own message, as the first line of what you say next; a line that only appears in a tool's output is easy to miss. If you drop a question from the B list, the line counts the questions actually asked. Keep the lines to one line each; the summary at the end carries the detail.
 
 Paths: `SKILL.md` gives the absolute path of the skill folder in its commands. Wherever this file writes `<skill>`, use that path.
 
@@ -15,11 +30,13 @@ Everything codeprint writes goes in `.codeprint/` at the root of the developer's
 
 `merge-scan --write` creates `.codeprint/.gitignore` (the single line `tmp/`) on the first run.
 
-## 1. Detect the stack
+## A · Read
+
+### 1. Detect the stack
 
 Read `package.json`. `vue` at version 3 in dependencies means the Vue catalog, [stacks/vue.md](../stacks/vue.md). Vue 2, Nuxt-only quirks, or no Vue at all: say so in one line ("codeprint only knows Vue 3 habits so far; I'll cover the general ones") and use the general habits at the end of this file. Never stop the feature because the stack is unsupported.
 
-## 2. Scan
+### 2. Scan
 
 Scan when there is no profile, when `scannedAt` is more than 14 days old, or when the developer runs `/codeprint:codeprint scan`.
 
@@ -47,9 +64,13 @@ Two things the script cannot do, which are your job:
 
    It applies the same thresholds as a scan, takes the title, options and rules from the catalog, and prints the updated overview. Do not do this for habits the feature does not touch; they can wait for a feature that does.
 
+3. **Read the repo's own notes on style**: `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`, `.cursor/rules/`, `.github/copilot-instructions.md`. They say what the maintainers want, which can differ from what the code does (a rule "prefer `ref` over `reactive`" in a repo full of `reactive`). Do not change the profile for them; when one disagrees with the counts on a habit you ask about, say so in the question's `why`, and follow the notes for habits you do not ask about.
+
 Keep this quick. The developer is waiting to build something.
 
-## 3. Plan the feature
+## B · Ask
+
+### 3. Plan the feature
 
 Say in a few lines what you will add and change: files, components, composables, stores, tests. Ask for a yes or a correction with AskUserQuestion (one question, options "Go ahead" and "Change the plan"; the tool's own "Other" takes a correction). This is ordinary planning, not a codeprint question, and it does not count against the budget.
 
@@ -57,19 +78,34 @@ If AskUserQuestion is not available, nobody can reply during this run (`claude -
 
 The plan is what makes the questions concrete: you now know which files you are about to write, so each question can show the real code.
 
-## 4. Ask once
+### 4. List what is open
 
-1. List the habits the plan touches. A habit is touched only if the code you are about to write has to pick one of its options.
-2. Keep those whose status is `split`, `silent`, `guessed` or `rejected`. Drop any that was already asked or guessed during this same feature.
-3. Rank them by how much the answer changes the code you are about to write, and keep at most `budget` (5 unless the profile says otherwise). See [question-design.md](question-design.md).
-4. If none are left, say "Nothing to ask: your code already answers everything this feature touches." and go to step 5.
-5. Write `.codeprint/tmp/batch.json` and run the scorer:
+Do not pick the questions by feel; earlier runs asked one question where five were open. Let the script list them:
+
+```bash
+node "<skill>/scripts/profile.mjs" open --profile .codeprint/profile.json --files src/components/SavedFilters.vue,src/composables/useSavedFilters.ts,src/components/SavedFilters.spec.ts --feature "Add a saved-filters dropdown to the orders table"
+```
+
+`--files` is every file the plan adds or changes; `--feature` is the request in the developer's words. It maps each file to the habits that kind of file has to choose (a component: props, emits, styling, handler names...; a composable: how it holds state, when to extract; a store: store style; a spec: test library and mounting), adds the habits the request's words bring in ("load", "save" and "delete" bring fetching, loading and failure; "form" and "filter" bring v-model and object state; "list" and "table" bring v-for keys), keeps the open ones (`split`, `silent`, `guessed`, `rejected`), ranks them by how much a wrong guess would cost (stacks/vue.md, "Worth asking") and fills the budget. It prints:
+
+- the B line;
+- **Read these first**: habits only reading can settle, which nobody has read yet. Read them (stage A, step 2.2), record them with `profile.mjs read`, and run `open` again: some will turn out settled.
+- **Ask**: the habits to write questions for, in order.
+- **Do not ask**: habits outside the budget, or never worth a question (v-for keys, import style). Use the best guess and list them in the summary.
+
+Write one question for every habit on the Ask list. Drop one only if this feature does not do that thing at all (a request that says "save" but only saves to the browser does not fetch), or if both options would give the same code. Say which you dropped and why in one line. Do not drop one because it seems minor: the ranking already put minor ones last.
+
+If the list is empty, print its B line ("nothing to ask") and go to C.
+
+### 5. Ask once
+
+Write `.codeprint/tmp/batch.json` and run the scorer:
 
 ```bash
 node "<skill>/scripts/scorer.mjs" ask --batch .codeprint/tmp/batch.json --profile .codeprint/profile.json --timeout 540 --out .codeprint/tmp/answers.json
 ```
 
-Tell the developer in one line that a page with N questions has opened and that it should take about a minute or two. Then wait: the command blocks until they finish. Give the tool call a 600000 ms timeout so the script's own 540 second timeout fires first and exits cleanly.
+Print the B line (`open` gave it) and say in one line that the page has opened. Then wait: the command blocks until they finish. Give the tool call a 600000 ms timeout so the script's own 540 second timeout fires first and exits cleanly.
 
 What comes back:
 
@@ -77,13 +113,13 @@ What comes back:
 | --- | --- | --- |
 | 0 | `{ status: "submitted" \| "closed" \| "timeout" \| "unanswered", answers, guessed, elapsedSeconds }` | Proceed. Every question has an entry; the ones in `guessed` hold the best guess. |
 | 2 | `{ status: "no-browser", reason, hint }` | No browser here (SSH, cloud session, no display, or it never loaded). Use the terminal fallback below. |
-| 1 | nothing; the problem is on stderr | The batch is invalid or an argument is wrong. Fix it and run again. |
+| 1 | nothing; the problem is on stderr | The batch is refused or an argument is wrong. Fix what it lists and run again. It refuses options that are snippets (under 4 lines), identical, or different in more than three lines out of four: rewrite them as the same code with only the asked-about lines changed. |
 
 A `timeout`, `closed` or `unanswered` result is not a failure. Do not ask again. Carry on with the guesses.
 
 If the environment variable `CODEPRINT_ANSWERS` names a file, the scorer answers from it without opening anything (scripted runs use this). You run the same command either way.
 
-If an answer has `source: "own"`, the developer wrote their own version. Read `text` and work out which option it amounts to (an existing option id, or a new short id). Do not edit `answers.json`: pass it to `apply` in step 6 as `--own q2=on` (several: `--own q2=on,q4=status`). If it matches nothing, leave it out: the text itself is kept as the example.
+If an answer has `source: "own"`, the developer wrote their own version. Read `text` and work out which option it amounts to (an existing option id, or a new short id). Do not edit `answers.json`: pass it to `apply` in step 7 as `--own q2=on` (several: `--own q2=on,q4=status`). If it matches nothing, leave it out: the text itself is kept as the example.
 
 ### Terminal fallback
 
@@ -119,7 +155,9 @@ node "<skill>/scripts/scorer.mjs" ask --batch .codeprint/tmp/batch.json --answer
 
 Every question takes its best guess (`status: "unanswered"`), `apply` records them as guesses, and the summary says that nobody was there to answer and that `/codeprint:codeprint review` can correct them.
 
-## 5. Build
+## C · Build
+
+### 6. Build
 
 Write the feature. Order of authority when two things disagree:
 
@@ -130,16 +168,18 @@ Write the feature. Order of authority when two things disagree:
 
 Never use an option the developer rejected (status `rejected`).
 
-Keep a note of each place a guess shaped the code (`file:line`); the summary needs it. Run the repo's own lint, type check and tests, and fix what you broke.
+Keep a note of each place a guess shaped the code (`file:line`); the summary needs it. Run the repo's own lint, type check and tests, and fix what you broke. Then print the C line.
 
-## 6. Record what you learned
+## D · Remember
+
+### 7. Record what you learned
 
 ```bash
 node "<skill>/scripts/profile.mjs" apply --profile .codeprint/profile.json --answers .codeprint/tmp/answers.json --write
 node "<skill>/scripts/profile.mjs" render --profile .codeprint/profile.json --out .codeprint/conventions.md
 ```
 
-Add `--own <id>=<option>` to `apply` for each own-version answer you matched to an option. `apply` does not rewrite the profile. It turns the answers into a short list of edits (`add`, `replace`, `delete`, `demote`), each naming the answer that caused it, checks the list, applies it, and saves it as `.codeprint/changes/<date>-<feature>.json`. It prints a "What I learned this time" block; keep it for the summary.
+Add `--own <id>=<option>` to `apply` for each own-version answer you matched to an option. `apply` does not rewrite the profile. It turns the answers into a short list of edits (`add`, `replace`, `delete`, `demote`), each naming the answer that caused it, checks the list, applies it, and saves it as `.codeprint/changes/<date>-<feature>.json`. It prints the D line and a "What I learned this time" block; keep both for the summary.
 
 If the developer's own-version answer taught you something about a second habit, you may add an edit for it by hand: run `apply` without `--write` to get the planned edits, add yours (it must cite the same answer in `sourceAnswerId` and give a `reason`), and pass the list back with `--edits`. The cap is the number of answers plus two. An edit without a cause is refused.
 
@@ -161,9 +201,9 @@ Set `claudeMdImport` to `"added"` or `"declined"` and never ask again. This one 
 
 With nobody to answer, do not touch `CLAUDE.md` and leave `claudeMdImport` at `"unasked"`, so the offer is made the first time someone is there. End the summary with one line saying how to add it by hand.
 
-## 7. Summarise
+### 8. Summarise
 
-Short, in this order:
+Short, in this order, starting with the D line from `apply`:
 
 1. **What shipped**: files added and changed, and whether lint and tests pass.
 2. **What I learned this time**: the lines `apply` printed.
@@ -197,7 +237,7 @@ If there were no guesses, leave the third part out.
    ```
 
    `value` is the option they want, which may be the one already guessed (that confirms it).
-4. Run `apply` and `render` as in step 6. A review answer is the strongest signal there is: it sets the habit straight away.
+4. Run `apply` and `render` as in step 7. A review answer is the strongest signal there is: it sets the habit straight away.
 5. Offer to bring the code written under the old guess in line with the correction. Do it only if they say yes.
 
 ## General habits

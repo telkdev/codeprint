@@ -165,7 +165,7 @@ test('cli end to end: prints the URL on stderr and one JSON result on stdout, ex
   await postJson(`${url}api/submit`, { answers: { q1: { source: 'pick', choice: 0 }, q2: { source: 'own', text: 'export function useSavedFilters() {}' } } });
   const { code, stdout, stderr } = await cli.ended;
   assert.equal(code, 0);
-  assert.match(stderr, /^codeprint: questions are open at http:\/\/127\.0\.0\.1:/);
+  assert.match(stderr, /^B · Ask — \d+ questions?, [a-z0-9 ]+; the page is open at http:\/\/127\.0\.0\.1:/);
 
   const result = JSON.parse(stdout);
   assert.equal(result.status, 'submitted');

@@ -1,0 +1,94 @@
+{
+  "description": "Admin template: Element Plus, auto-imported Vue and Pinia APIs, UnoCSS beside scoped SCSS, feature folders under pages/, API modules called through request().",
+  "writtenBy": "hand, from reading the source before scan-vue.mjs was run on it",
+  "habits": {
+    "vue.component-api": {
+      "status": "consistent",
+      "choice": "script-setup"
+    },
+    "vue.script-lang": {
+      "status": "consistent",
+      "choice": "ts"
+    },
+    "vue.props-declaration": {
+      "status": "consistent",
+      "choice": "type-based"
+    },
+    "vue.emits-declaration": {
+      "status": "silent"
+    },
+    "vue.v-model": {
+      "status": "silent"
+    },
+    "vue.object-state": {
+      "status": "consistent",
+      "choice": "reactive"
+    },
+    "vue.store-style": {
+      "status": "consistent",
+      "choice": "setup"
+    },
+    "vue.state-library": {
+      "status": "consistent",
+      "choice": "pinia"
+    },
+    "vue.block-order": {
+      "status": "consistent",
+      "choice": "script-first"
+    },
+    "vue.styling": {
+      "status": "consistent",
+      "choice": "scoped"
+    },
+    "vue.handler-naming": {
+      "status": "consistent",
+      "choice": "handle"
+    },
+    "vue.file-naming": {
+      "status": "consistent",
+      "choice": "pascal"
+    },
+    "vue.folder-layout": {
+      "status": "consistent",
+      "choice": "by-feature"
+    },
+    "vue.import-style": {
+      "status": "consistent",
+      "choice": "alias"
+    },
+    "vue.async-style": {
+      "status": "split"
+    },
+    "vue.fetch-location": {
+      "status": "consistent",
+      "choice": "service"
+    },
+    "vue.vfor-key": {
+      "status": "split"
+    },
+    "vue.test-library": {
+      "status": "silent"
+    },
+    "vue.test-mount": {
+      "status": "silent"
+    },
+    "vue.test-naming": {
+      "status": "consistent",
+      "choice": "it"
+    }
+  },
+  "read": {
+    "vue.composable-state": {
+      "choice": "refs"
+    },
+    "vue.loading-state": {
+      "choice": "flags"
+    },
+    "vue.error-reporting": {
+      "choice": "toast"
+    },
+    "vue.auto-imports": {
+      "choice": "auto"
+    }
+  }
+}

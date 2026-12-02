@@ -2,6 +2,8 @@
 
 Thanks for looking. codeprint is small on purpose: one skill, three scripts, one page, no dependencies. Changes that keep it that way are the easiest to merge.
 
+Everything a developer sees is organised as four stages, A · Read, B · Ask, C · Build, D · Remember. Use the same letters and names in the README, the skill's output, the question page and the demo; `reference/workflow.md` has the exact line for each.
+
 ## Getting set up
 
 You need Node.js 18 or later. There is nothing to install.
@@ -10,7 +12,7 @@ You need Node.js 18 or later. There is nothing to install.
 npm test        # node:test: validation, profile rules, scanner, the question server end to end
 npm run eval    # deterministic graders: scan accuracy on fixtures, question discipline, conformance
 npm run demo    # rebuild demo/artifact.html and demo/index.html
-npm run try     # open the question page with the example batch
+npm run try     # open the question page with the example questions
 ```
 
 To try the plugin in Claude Code from your working copy:
@@ -24,7 +26,9 @@ Two scripts need Playwright with Chromium. It is not a dependency of this repo; 
 
 ```bash
 node scripts/ui-check.mjs      # drives the real page and the demo: every answer type, both themes, 400px and 1280px
-node scripts/screenshots.mjs   # regenerates docs/*.png
+node scripts/screenshots.mjs   # regenerates docs/scorer-*.png and docs/summary.png
+node scripts/anatomy.mjs       # regenerates docs/anatomy-*.png, and answers a recorded real-project question set through the page
+node scripts/journey.mjs       # regenerates docs/journey-*.svg (no Playwright needed)
 ```
 
 Run `ui-check` after any change under `skills/codeprint/ui/`, and `npm run demo` after any change to the UI, `batch.mjs` or `profile-core.mjs` (a test fails if `demo/` is stale).
@@ -39,8 +43,9 @@ Run `ui-check` after any change under `skills/codeprint/ui/`, and `npm run demo`
 | `skills/codeprint/scripts/batch.mjs` | Batch validation and the result shape. Pure, also runs in the browser demo |
 | `skills/codeprint/scripts/profile-core.mjs` | How scans and answers change the profile; rendering conventions.md. Pure |
 | `skills/codeprint/scripts/scan-vue.mjs`, `scorer.mjs`, `profile.mjs` | The three commands |
+| `skills/codeprint/scripts/touches.mjs` | Stage B made mechanical: which open habits the planned files touch, ranked, filling the budget (`profile.mjs open`) |
 | `skills/codeprint/ui/` | The question page: vanilla JS and CSS, no build step |
-| `eval/` | Fixture repos, tasks, example runs, and the graders |
+| `eval/` | Fixture repos, real projects (`eval/real/`, outputs only), tasks, recorded runs, and the graders |
 | `examples/vue-demo/` | One feature followed all the way through |
 
 ## Ground rules
@@ -48,7 +53,7 @@ Run `ui-check` after any change under `skills/codeprint/ui/`, and `npm run demo`
 - **No dependencies**, runtime or development. Node built-ins only.
 - **The page makes no outside requests.** No CDN, no web fonts, no analytics.
 - **Code from a batch reaches the DOM as text only.** Never `innerHTML`.
-- **Plain language in anything a developer reads.** Not "hypothesis", "dimension", "profile", "batch". The eval has a word list; add to it if you catch a new one.
+- **Plain language in anything a developer reads.** Not "hypothesis", "dimension", "profile", "batch"; say "settled", "mixed" and "no examples", not the internal status names. The eval has a word list; add to it if you catch a new one.
 - **The developer's time comes first.** A change that adds a question, a prompt or a blocking step needs a strong reason. Read "It won't slow you down" in the README before proposing one.
 - **Docs and code agree.** `reference/profile-format.md` describes exactly what `profile-core.mjs` does. Change them together, and add a test.
 - No personal names or emails in the repo. The author is "codeprint contributors".
@@ -58,7 +63,8 @@ Run `ui-check` after any change under `skills/codeprint/ui/`, and `npm run demo`
 1. Edit the catalog (`stacks/vue.md`): id, the plain question, options with ids, how to find it, when it is worth asking.
 2. If files can be counted for it, add a detector to `DETECTORS` in `scan-vue.mjs`. Each option needs a `rule`: the imperative sentence that ends up in conventions.md.
 3. Update `test/scan-vue.test.mjs` and each `eval/fixtures/*/expected.json`. Write the expectation from how the fixture was built, not from what the scanner prints.
-4. `npm test && npm run eval`.
+4. Give it a weight and the kinds of file that touch it in `touches.mjs`.
+5. `npm test && npm run eval`. If you changed what the scanner reads, refresh the real projects (`eval/real/refresh.mjs`) and report what moved, in both directions.
 
 ## Contributing a stack
 
@@ -76,7 +82,7 @@ Node.js is the next one planned; `stacks/node.md` has the draft habit list.
 
 `SKILL.md` and the files under `reference/` are prompts. Whether a change to them is an improvement is an empirical question, and `eval/` exists to answer it. The short version (the long one is in [eval/README.md](eval/README.md)):
 
-1. **Record runs.** `node eval/e2e.mjs --task <id> --answers eval/answers/<id>.json --name <name>` copies the task's fixture to a scratch folder, installs it, runs the skill there with `claude -p`, and saves the run into `eval/runs/<name>/` (the `batch.json` the skill wrote, the files it changed, the profile and conventions it left, and a `run.json` with model, date and checks). It needs the `claude` CLI logged in, and it costs a model run, so it is not part of `npm test`.
+1. **Record runs.** `node eval/e2e.mjs --task <id> --answers eval/answers/<id>.json --name <name>` (add `--external <clone>` for a task on a real project) copies the task's repo to a scratch folder, installs it, runs the skill there with `claude -p`, and saves the run into `eval/runs/<name>/` (the `batch.json` the skill wrote, the files it changed, the profile and conventions it left, and a `run.json` with model, date and checks). It needs the `claude` CLI logged in, and it costs a model run, so it is not part of `npm test`.
 2. **Score them.** `npm run eval` grades every run: did the questions keep to the rules, and does the code follow the settled habits. It prints one number from 0 to 100.
 3. **Change the skill, record again, compare.** Keep a change only if the score on fresh runs goes up, and read the per-check output to see why.
 

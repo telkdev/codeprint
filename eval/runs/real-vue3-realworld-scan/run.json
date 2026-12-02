@@ -1,0 +1,87 @@
+{
+  "real": "vue3-realworld",
+  "repo": {
+    "url": "https://github.com/mutoe/vue3-realworld-example-app",
+    "commit": "741c215ef0f674f90fcb03c5493a1b3a3a7f1b03",
+    "licence": "MIT"
+  },
+  "stack": {
+    "vue": "^3.5.32",
+    "typescript": true,
+    "pinia": true,
+    "vuex": false,
+    "utilityCss": false,
+    "autoImports": false,
+    "vitest": true,
+    "aliases": [
+      "src"
+    ]
+  },
+  "handWritten": false,
+  "prompt": "/codeprint:codeprint scan",
+  "model": "default",
+  "date": "2026-12-02",
+  "claudeVersion": "2.1.334",
+  "answersFile": null,
+  "allowedTools": "Read,Edit,Write,Glob,Grep,Skill,Bash(node:*),Bash(npm:*),Bash(npx:*),Bash(pnpm:*),Bash(git:*),Bash(ls:*),Bash(mkdir:*),Bash(cat:*),Bash(cp:*)",
+  "permissionMode": "acceptEdits",
+  "confirmed": {},
+  "checks": {
+    "exitCode": 0,
+    "timedOut": false,
+    "batchValid": null,
+    "questions": 0,
+    "guessed": null,
+    "typecheck": null,
+    "lint": null,
+    "test": null,
+    "profileWritten": true,
+    "conventionsWritten": false,
+    "changesFiles": [],
+    "claudeMdChanged": false,
+    "claudeMdImport": "unasked"
+  },
+  "stats": {
+    "turns": 7,
+    "costUsd": 0.30566180000000004,
+    "durationSeconds": 20,
+    "usage": {
+      "input": 12,
+      "output": 1726,
+      "cacheRead": 289949,
+      "cacheWrite": 26638
+    },
+    "resultSubtype": "success",
+    "isError": false
+  },
+  "skillListed": true,
+  "permissionDenials": [],
+  "toolErrors": [],
+  "toolUses": [
+    {
+      "tool": "Read",
+      "detail": "<plugin>/skills/codeprint/reference/workflow.md"
+    },
+    {
+      "tool": "Bash",
+      "detail": "ls -la .codeprint 2>/dev/null; grep -E '\"(vue|pinia|vue-router)\"' package.json"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/scan-vue.mjs\" . --out .codeprint/tmp/scan.json"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" merge-scan --profile .codeprint/profile.json --scan .codeprint/tmp/scan.json --write"
+    },
+    {
+      "tool": "Bash",
+      "detail": "grep -rhoE \"from '(@/|src/)\" src --include=*.vue --include=*.ts | sort | uniq -c; echo ---; grep -rlE \"<style\" src --include=*.vue; echo ---; head -3 src/pages/Home.vue src/components/AppLink.vue"
+    },
+    {
+      "tool": "Bash",
+      "detail": "grep -rn \"<style\" src --include=*.vue; grep -rn \"stylesheet\\|\\.css\" index.html | head"
+    }
+  ],
+  "note": ""
+}

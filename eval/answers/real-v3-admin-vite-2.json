@@ -1,0 +1,4 @@
+{
+  "vue.composable-extraction": "extract",
+  "vue.composable-state": "refs"
+}

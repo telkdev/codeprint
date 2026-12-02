@@ -1,0 +1,6 @@
+{
+  "id": "real-vue3-realworld-1",
+  "real": "vue3-realworld",
+  "prompt": "Add a 'Save for later' bookmark button to each article preview. Keep the saved slugs in the browser with a Pinia store, and show how many are saved next to the user's name in the navigation bar.",
+  "touches": ["vue.props-declaration", "vue.emits-declaration", "vue.handler-naming", "vue.store-style", "vue.object-state", "vue.test-library", "vue.test-mount", "vue.test-naming", "vue.composable-extraction", "vue.template-conditions", "vue.file-naming", "vue.import-style"]
+}

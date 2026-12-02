@@ -1,0 +1,78 @@
+{
+  "feature": "Save-for-later bookmarks on article previews",
+  "budget": 5,
+  "questions": [
+    {
+      "id": "q1",
+      "habitId": "vue.store-style",
+      "title": "How should the saved-articles store be written?",
+      "why": "Your repo has only one store (src/store/user.ts), written as a setup function, so there are too few examples to be sure.",
+      "affects": "Decides the shape of the new src/store/saved-articles.ts and how its getters and actions are written.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "Setup store (a function)",
+          "value": "setup",
+          "lang": "ts",
+          "code": "export const useSavedArticlesStore = defineStore('saved-articles', () => {\n  const slugs = ref<string[]>(savedArticlesStorage.get() ?? [])\n  const count = computed(() => slugs.value.length)\n\n  function isSaved(slug: string): boolean {\n    return slugs.value.includes(slug)\n  }\n\n  function toggleSaved(slug: string) {\n    slugs.value = isSaved(slug)\n      ? slugs.value.filter(s => s !== slug)\n      : [...slugs.value, slug]\n    savedArticlesStorage.set(slugs.value)\n  }\n\n  return { slugs, count, isSaved, toggleSaved }\n})"
+        },
+        {
+          "label": "Options store (state, getters, actions)",
+          "value": "options",
+          "lang": "ts",
+          "code": "export const useSavedArticlesStore = defineStore('saved-articles', {\n  state: () => ({\n    slugs: savedArticlesStorage.get() ?? [] as string[],\n  }),\n  getters: {\n    count: state => state.slugs.length,\n    isSaved: state => (slug: string): boolean => state.slugs.includes(slug),\n  },\n  actions: {\n    toggleSaved(slug: string) {\n      this.slugs = this.isSaved(slug)\n        ? this.slugs.filter(s => s !== slug)\n        : [...this.slugs, slug]\n      savedArticlesStorage.set(this.slugs)\n    },\n  },\n})"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "writing Pinia stores"
+    },
+    {
+      "id": "q2",
+      "habitId": "vue.composable-extraction",
+      "title": "Should the bookmark button talk to the store directly, or through a small composable?",
+      "why": "Your repo does both: 4 places wrap a button's logic in a composable (use-favorite-article, use-follow-profile), 3 keep it in the component.",
+      "affects": "Decides whether a src/composable/use-save-article.ts file exists, and what ArticlesListArticlePreview.vue imports.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "A small composable, like useFavoriteArticle",
+          "value": "extract",
+          "lang": "ts",
+          "code": "// src/composable/use-save-article.ts\nexport function useSaveArticle(articleSlug: ComputedRef<string>) {\n  const savedArticlesStore = useSavedArticlesStore()\n  const isSaved = computed(() => savedArticlesStore.isSaved(articleSlug.value))\n  const toggleSaved = () => savedArticlesStore.toggleSaved(articleSlug.value)\n  return { isSaved, toggleSaved }\n}\n\n// ArticlesListArticlePreview.vue\nconst { isSaved, toggleSaved } = useSaveArticle(computed(() => props.article.slug))"
+        },
+        {
+          "label": "The component uses the store directly",
+          "value": "inline",
+          "lang": "ts",
+          "code": "// ArticlesListArticlePreview.vue\nconst savedArticlesStore = useSavedArticlesStore()\nconst isSaved = computed(() => savedArticlesStore.isSaved(props.article.slug))\nconst toggleSaved = () => savedArticlesStore.toggleSaved(props.article.slug)"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "when logic moves into a composable"
+    },
+    {
+      "id": "q3",
+      "habitId": "vue.template-conditions",
+      "title": "Should the bookmark button check 'is it saved' inline, or through a named value?",
+      "why": "Your repo does both: 4 files name the condition (displayEditButton, showFollow), 4 write it in the template.",
+      "affects": "Decides how the new button in ArticlesListArticlePreview.vue picks its class, label and icon.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "A named computed value",
+          "value": "computed",
+          "lang": "vue",
+          "code": "<button\n  class=\"btn btn-sm pull-xs-right save-button\"\n  :class=\"[isSaved ? 'btn-secondary' : 'btn-outline-secondary']\"\n  :aria-label=\"isSaved ? 'Remove from saved' : 'Save for later'\"\n  @click=\"toggleSaved\"\n>\n  <i class=\"ion-bookmark\" /> {{ isSaved ? 'Saved' : 'Save for later' }}\n</button>\n\nconst isSaved = computed(() => savedArticlesStore.isSaved(props.article.slug))"
+        },
+        {
+          "label": "Inline in the template",
+          "value": "inline",
+          "lang": "vue",
+          "code": "<button\n  class=\"btn btn-sm pull-xs-right save-button\"\n  :class=\"[savedArticlesStore.isSaved(article.slug) ? 'btn-secondary' : 'btn-outline-secondary']\"\n  :aria-label=\"savedArticlesStore.isSaved(article.slug) ? 'Remove from saved' : 'Save for later'\"\n  @click=\"toggleSaved\"\n>\n  <i class=\"ion-bookmark\" /> {{ savedArticlesStore.isSaved(article.slug) ? 'Saved' : 'Save for later' }}\n</button>"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "where template conditions live"
+    }
+  ]
+}

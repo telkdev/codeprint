@@ -1,0 +1,38 @@
+{
+  "feature": "Add a Notes page",
+  "status": "submitted",
+  "elapsedSeconds": 0,
+  "answers": [
+    {
+      "id": "q1",
+      "habitId": "vue.async-style",
+      "trait": "writing async code",
+      "kind": "pick",
+      "source": "pick",
+      "choice": 1,
+      "value": "async-await",
+      "label": "async/await",
+      "guess": {
+        "choice": 0,
+        "value": "then",
+        "label": ".then() chains"
+      }
+    },
+    {
+      "id": "q2",
+      "habitId": "vue.object-state",
+      "trait": "holding form state",
+      "kind": "pick",
+      "source": "pick",
+      "choice": 1,
+      "value": "reactive",
+      "label": "A reactive() form object",
+      "guess": {
+        "choice": 0,
+        "value": "ref",
+        "label": "A ref() holding the form object"
+      }
+    }
+  ],
+  "guessed": []
+}

@@ -6,10 +6,15 @@
 //   node eval/e2e.mjs --task dashboard-split-1 --answers eval/answers/dashboard-split-1.json --name dashboard-split-1
 //   node eval/e2e.mjs --fixture shop-consistent --prompt scan --name shop-consistent-scan
 //   node eval/e2e.mjs --task dashboard-split-2 --repo <work dir of an earlier run> --name dashboard-split-2-after-1
+//   node eval/e2e.mjs --task real-vue3-realworld-1 --external /path/to/clone --answers eval/answers/real-vue3-realworld-1.json
 //
 // Options:
 //   --task <id>        a task in eval/tasks; its prompt is the feature and its fixture the repo
 //   --fixture <name>   the repo, when there is no task (e.g. --prompt scan)
+//   --real <slug>      a real project described in eval/real/<slug>/repo.json, when there is no task
+//   --external <dir>   a clean clone of that project at the commit in repo.json; it is copied, never changed.
+//                      For a real project, only our outputs are recorded: the new files the skill wrote,
+//                      a diff of the files it changed, and .codeprint/. Never the project's own source.
 //   --prompt <text>    what follows /codeprint:codeprint (default: the task's prompt)
 //   --answers <file>   answers file for the questions (format in skills/codeprint/scripts/answers-file.mjs);
 //                      passed as CODEPRINT_ANSWERS. Leave it out to test a run where nobody answers.
@@ -43,13 +48,16 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { validateBatch } from '../skills/codeprint/scripts/batch.mjs';
+import { readStack } from '../skills/codeprint/scripts/scan-vue.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '..');
 // Commands the skill and an ordinary feature need. Everything else is denied in -p mode and shows up in permissionDenials.
-const ALLOWED_TOOLS = ['Read', 'Edit', 'Write', 'Glob', 'Grep', 'Skill', 'Bash(node:*)', 'Bash(npm:*)', 'Bash(npx:*)', 'Bash(git:*)', 'Bash(ls:*)', 'Bash(mkdir:*)', 'Bash(cat:*)', 'Bash(cp:*)'];
+const ALLOWED_TOOLS = ['Read', 'Edit', 'Write', 'Glob', 'Grep', 'Skill', 'Bash(node:*)', 'Bash(npm:*)', 'Bash(npx:*)', 'Bash(pnpm:*)', 'Bash(git:*)', 'Bash(ls:*)', 'Bash(mkdir:*)', 'Bash(cat:*)', 'Bash(cp:*)'];
 
 const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'));
+/** What the scanner reads from package.json and tsconfig, for grading without the project's source. */
+const stackOf = (dir) => readStack(dir);
 const sh = (cmd, args, cwd, extra = {}) => spawnSync(cmd, args, { cwd, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, ...extra });
 
 function setUpRepo(fixture, work) {
@@ -60,6 +68,21 @@ function setUpRepo(fixture, work) {
   if (install.status !== 0) throw new Error(`npm install failed in ${dir}:\n${install.stderr}`);
   sh('git', ['init', '-q'], dir);
   commitAll(dir, 'fixture');
+  return dir;
+}
+
+/** Copy a clean clone of a real project (without node_modules and .git), install it, and commit it. */
+function setUpExternal(real, source, work) {
+  const sha = sh('git', ['rev-parse', 'HEAD'], source).stdout.trim();
+  if (sha !== real.commit) throw new Error(`${source} is at ${sha || 'no commit'}; repo.json pins ${real.commit}`);
+  const dir = mkdtempSync(join(work, `${real.slug}-`));
+  cpSync(source, dir, { recursive: true, filter: (src) => !/[\\/](node_modules|\.git)$/.test(src) });
+  const [cmd, ...args] = real.install;
+  const install = sh(cmd, args, dir, { env: { ...process.env, CI: 'true' }, timeout: 600_000 });
+  if (install.status !== 0) throw new Error(`${real.install.join(' ')} failed in ${dir}:\n${install.stderr}${install.stdout}`);
+  if (!existsSync(join(dir, '.gitignore'))) writeFileSync(join(dir, '.gitignore'), 'node_modules/\ndist/\n');
+  sh('git', ['init', '-q'], dir);
+  commitAll(dir, `${real.slug} at ${real.commit}`);
   return dir;
 }
 
@@ -144,6 +167,13 @@ function changedFiles(dir, base) {
   return [...new Set([...tracked, ...untracked])].filter((p) => p && !p.startsWith('.codeprint/') && existsSync(join(dir, p))).sort();
 }
 
+/** A real project's own check, as repo.json gives it. */
+const projectCheck = (dir, argv) => {
+  if (!argv) return null;
+  const run = sh(argv[0], argv.slice(1), dir, { timeout: 600_000, env: { ...process.env, CI: 'true' } });
+  return { ok: run.status === 0, command: argv.join(' '), tail: `${run.stdout}${run.stderr}`.trim().split('\n').slice(-15).join('\n') };
+};
+
 const npmScript = (dir, name) => {
   if (!readJson(join(dir, 'package.json')).scripts?.[name]) return null;
   const run = sh('npm', ['run', '--silent', name], dir, { timeout: 300_000 });
@@ -171,7 +201,7 @@ async function main(argv) {
   const { values } = parseArgs({
     args: argv,
     options: {
-      task: { type: 'string' }, fixture: { type: 'string' }, prompt: { type: 'string' }, answers: { type: 'string' },
+      task: { type: 'string' }, fixture: { type: 'string' }, real: { type: 'string' }, external: { type: 'string' }, prompt: { type: 'string' }, answers: { type: 'string' },
       repo: { type: 'string' }, name: { type: 'string' }, model: { type: 'string' },
       'max-turns': { type: 'string', default: '80' }, timeout: { type: 'string', default: '40' },
       claude: { type: 'string', default: 'claude' }, work: { type: 'string', default: join(tmpdir(), 'codeprint-e2e') },
@@ -179,16 +209,19 @@ async function main(argv) {
     },
   });
   const task = values.task ? readJson(join(HERE, 'tasks', `${values.task}.json`)) : null;
-  const fixture = task?.fixture ?? values.fixture;
+  const realSlug = task?.real ?? values.real ?? null;
+  const real = realSlug ? readJson(join(HERE, 'real', realSlug, 'repo.json')) : null;
+  const fixture = task?.fixture ?? values.fixture ?? null;
   const prompt = values.prompt ?? task?.prompt;
-  if (!fixture || !prompt) throw new Error('give --task, or --fixture with --prompt');
+  if ((!fixture && !real) || !prompt) throw new Error('give --task, or --fixture or --real with --prompt');
+  if (real && !values.external && !values.repo) throw new Error(`${real.slug} is a real project: give --external <clean clone at ${real.commit}> (or --repo)`);
   const date = new Date().toISOString().slice(0, 10);
-  const name = values.name ?? `${values.task ?? `${fixture}-${prompt.split(' ')[0]}`}-${date}`;
+  const name = values.name ?? `${values.task ?? `${fixture ?? `real-${real.slug}`}-${prompt.split(' ')[0]}`}-${date}`;
   const answers = values.answers ? resolve(values.answers) : null;
   if (answers && !existsSync(answers)) throw new Error(`no answers file at ${answers}`);
 
   mkdirSync(values.work, { recursive: true });
-  const dir = values.repo ? resolve(values.repo) : setUpRepo(fixture, values.work);
+  const dir = values.repo ? resolve(values.repo) : real ? setUpExternal(real, resolve(values.external), values.work) : setUpRepo(fixture, values.work);
   const profilePath = join(dir, '.codeprint', 'profile.json');
   const profileBefore = existsSync(profilePath) ? readFileSync(profilePath, 'utf8') : null;
   const claudeMdBefore = existsSync(join(dir, 'CLAUDE.md')) ? readFileSync(join(dir, 'CLAUDE.md'), 'utf8') : null;
@@ -212,8 +245,9 @@ async function main(argv) {
     batchValid: batch ? validateBatch(batch).ok : null,
     questions: batch?.questions?.length ?? 0,
     guessed: answersOut?.guessed?.length ?? null,
-    typecheck: files.length ? npmScript(dir, 'typecheck') : null,
-    test: files.length ? npmScript(dir, 'test') : null,
+    typecheck: files.length ? (real ? projectCheck(dir, real.checks.typecheck) : npmScript(dir, 'typecheck')) : null,
+    ...(real ? { lint: files.length ? projectCheck(dir, real.checks.lint) : null } : {}),
+    test: files.length ? (real ? projectCheck(dir, real.checks.test) : npmScript(dir, 'test')) : null,
     profileWritten: existsSync(profilePath),
     conventionsWritten: existsSync(join(dir, '.codeprint', 'conventions.md')),
     changesFiles: existsSync(join(dir, '.codeprint', 'changes')) ? readdirSync(join(dir, '.codeprint', 'changes')).sort() : [],
@@ -222,7 +256,8 @@ async function main(argv) {
   };
 
   const record = {
-    ...(task ? { task: task.id } : { fixture }),
+    ...(task ? { task: task.id } : real ? { real: real.slug } : { fixture }),
+    ...(real ? { repo: { url: real.url, commit: real.commit, licence: real.licence }, stack: stackOf(dir) } : {}),
     handWritten: false,
     prompt: `/codeprint:codeprint ${prompt}`,
     model: values.model || 'default',
@@ -245,7 +280,7 @@ async function main(argv) {
   const clean = (text) => text.split(dir).join('<repo>').split(ROOT).join('<plugin>');
   for (const list of [record.toolUses, record.permissionDenials]) for (const item of list) for (const k of Object.keys(item)) item[k] = clean(item[k]);
   record.toolErrors = record.toolErrors.map(clean);
-  for (const k of ['typecheck', 'test']) if (checks[k]) checks[k].tail = clean(checks[k].tail);
+  for (const k of ['typecheck', 'lint', 'test']) if (checks[k]) checks[k].tail = clean(checks[k].tail);
 
   if (!values['no-record']) {
     const out = join(HERE, 'runs', name);
@@ -254,7 +289,12 @@ async function main(argv) {
     if (batch) writeFileSync(join(out, 'batch.json'), `${JSON.stringify(batch, null, 2)}\n`);
     if (answersOut) writeFileSync(join(out, 'answers.json'), `${JSON.stringify(answersOut, null, 2)}\n`);
     if (profileBefore) writeFileSync(join(out, 'profile-before.json'), profileBefore);
-    for (const f of files) copyIfExists(join(dir, f), join(out, 'files', f));
+    // A real project's own source stays out of this repo: keep the files the skill created, and only
+    // a diff for the ones it changed.
+    const added = new Set(real ? sh('git', ['ls-files', '--others', '--exclude-standard'], dir).stdout.split('\n').filter(Boolean) : files);
+    for (const f of files.filter((f) => added.has(f))) copyIfExists(join(dir, f), join(out, 'files', f));
+    const changed = files.filter((f) => !added.has(f));
+    if (changed.length) writeFileSync(join(out, 'changed.diff'), clean(sh('git', ['diff', '--unified=0', base, '--', ...changed], dir).stdout));
     for (const f of ['profile.json', 'conventions.md', 'changes']) copyIfExists(join(dir, '.codeprint', f), join(out, 'codeprint', f));
     const conventionsDiff = sh('git', ['diff', base, '--', '.codeprint/conventions.md', 'CLAUDE.md'], dir).stdout;
     if (conventionsDiff) writeFileSync(join(out, 'codeprint', 'diff.patch'), conventionsDiff);

@@ -1,0 +1,118 @@
+diff --git a/src/components/PopularTags.spec.ts b/src/components/PopularTags.spec.ts
+index f968504..e52200e 100644
+--- a/src/components/PopularTags.spec.ts
++++ b/src/components/PopularTags.spec.ts
+@@ -2 +2 @@ import { describe, expect, it } from 'vitest'
+-import { render } from '@testing-library/vue'
++import { fireEvent, render } from '@testing-library/vue'
+@@ -4 +4 @@ import PopularTags from 'src/components/PopularTags.vue'
+-import { asyncWrapper, renderOptions, setupMockServer } from 'src/utils/test/test.utils'
++import { renderOptions, setupMockServer } from 'src/utils/test/test.utils'
+@@ -12 +12 @@ describe('# PopularTags', () => {
+-    const { getAllByRole } = render(asyncWrapper(PopularTags), renderOptions())
++    const { getAllByRole } = render(PopularTags, renderOptions())
+@@ -19,0 +20,31 @@ describe('# PopularTags', () => {
++
++  it('should display loading text while tags are loading', async () => {
++    const { getByText } = render(PopularTags, renderOptions())
++
++    expect(getByText('Loading tags...')).toBeInTheDocument()
++
++    await server.waitForRequest('GET', '/api/tags')
++  })
++
++  it('should display error message with retry button when tags fail to load', async () => {
++    server.use(['GET', '/api/tags', 500, {}])
++    const { getByText, getByRole } = render(PopularTags, renderOptions())
++
++    await server.waitForRequest('GET', '/api/tags')
++
++    expect(getByText('Could not load tags')).toBeInTheDocument()
++    expect(getByRole('button', { name: 'Retry' })).toBeInTheDocument()
++  })
++
++  it('should load tags again when retry button is clicked', async () => {
++    server.use(['GET', '/api/tags', 500, {}])
++    const { getByRole, getAllByRole, queryByText } = render(PopularTags, renderOptions())
++    await server.waitForRequest('GET', '/api/tags')
++
++    server.use(['GET', '/api/tags', { tags: ['tag1'] }])
++    await fireEvent.click(getByRole('button', { name: 'Retry' }))
++    await server.waitForRequest('GET', '/api/tags')
++
++    expect(queryByText('Could not load tags')).not.toBeInTheDocument()
++    expect(getAllByRole('link')).toHaveLength(1)
++  })
+diff --git a/src/components/PopularTags.vue b/src/components/PopularTags.vue
+index 6c6bda5..b004e34 100644
+--- a/src/components/PopularTags.vue
++++ b/src/components/PopularTags.vue
+@@ -4 +4,19 @@
+-  <div class="tag-list">
++  <div v-if="tagsLoading">
++    Loading tags...
++  </div>
++
++  <div v-else-if="tagsError">
++    Could not load tags
++    <button
++      type="button"
++      class="btn btn-sm btn-outline-primary"
++      @click="onRetry"
++    >
++      Retry
++    </button>
++  </div>
++
++  <div
++    v-else
++    class="tag-list"
++  >
+@@ -21 +39,5 @@ import { useTags } from 'src/composable/use-tags'
+-const { tags, fetchTags } = useTags()
++const { tags, tagsLoading, tagsError, fetchTags } = useTags()
++
++async function onRetry(): Promise<void> {
++  await fetchTags()
++}
+@@ -23 +45 @@ const { tags, fetchTags } = useTags()
+-await fetchTags()
++void fetchTags()
+diff --git a/src/composable/use-tags.ts b/src/composable/use-tags.ts
+index 6b0945c..f01b891 100644
+--- a/src/composable/use-tags.ts
++++ b/src/composable/use-tags.ts
+@@ -2,0 +3 @@ import { api } from 'src/services'
++import useAsync from 'src/utils/use-async'
+@@ -5,0 +7 @@ export function useTags() {
++  const tagsError = ref(false)
+@@ -9 +11,7 @@ export function useTags() {
+-    tags.value = await api.tags.getTags().then(({ data }) => data.tags)
++    tagsError.value = false
++    try {
++      tags.value = await api.tags.getTags().then(({ data }) => data.tags)
++    }
++    catch {
++      tagsError.value = true
++    }
+@@ -11,0 +20,2 @@ export function useTags() {
++  const { active: tagsLoading, run: runWrappedFetchTags } = useAsync(fetchTags)
++
+@@ -13 +23 @@ export function useTags() {
+-    fetchTags,
++    fetchTags: runWrappedFetchTags,
+@@ -14,0 +25,2 @@ export function useTags() {
++    tagsLoading,
++    tagsError,
+diff --git a/src/pages/Home.vue b/src/pages/Home.vue
+index f55f92d..5fca5fc 100644
+--- a/src/pages/Home.vue
++++ b/src/pages/Home.vue
+@@ -29,6 +29 @@
+-            <Suspense>
+-              <PopularTags />
+-              <template #fallback>
+-                Popular tags are downloading...
+-              </template>
+-            </Suspense>
++            <PopularTags />

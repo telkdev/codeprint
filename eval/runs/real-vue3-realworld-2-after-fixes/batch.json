@@ -1,0 +1,32 @@
+{
+  "feature": "Loading and failure states for popular tags",
+  "budget": 5,
+  "questions": [
+    {
+      "id": "q1",
+      "habitId": "vue.fetch-location",
+      "title": "Where should loading the popular tags, with its loading and failure flags, live?",
+      "why": "Your code does both: 8 components call the API themselves, 3 composables own the request. Tags already load through use-tags.ts.",
+      "affects": "Decides whether use-tags.ts gains the flags and try/catch, or PopularTags.vue does it all and use-tags.ts stays as it is.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "In the composable (use-tags.ts)",
+          "value": "composable",
+          "lang": "ts",
+          "code": "// src/composable/use-tags.ts\nexport function useTags() {\n  const tags = ref<string[]>([])\n  const tagsLoading = ref(false)\n  const tagsError = ref(false)\n\n  async function fetchTags(): Promise<void> {\n    tagsLoading.value = true\n    tagsError.value = false\n    try {\n      tags.value = await api.tags.getTags().then(({ data }) => data.tags)\n    }\n    catch {\n      tagsError.value = true\n    }\n    finally {\n      tagsLoading.value = false\n    }\n  }\n\n  return { fetchTags, tags, tagsLoading, tagsError }\n}\n\n// src/components/PopularTags.vue\nconst { tags, tagsLoading, tagsError, fetchTags } = useTags()\nvoid fetchTags()",
+          "note": "PopularTags.vue only wires the composable to the template."
+        },
+        {
+          "label": "In the component (PopularTags.vue)",
+          "value": "component",
+          "lang": "ts",
+          "code": "// src/components/PopularTags.vue\nconst tags = ref<string[]>([])\nconst tagsLoading = ref(false)\nconst tagsError = ref(false)\n\nasync function fetchTags(): Promise<void> {\n  tagsLoading.value = true\n  tagsError.value = false\n  try {\n    tags.value = await api.tags.getTags().then(({ data }) => data.tags)\n  }\n  catch {\n    tagsError.value = true\n  }\n  finally {\n    tagsLoading.value = false\n  }\n}\n\nvoid fetchTags()",
+          "note": "use-tags.ts would no longer be used and could be deleted."
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "where data is fetched"
+    }
+  ]
+}

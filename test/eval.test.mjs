@@ -78,8 +78,9 @@ test('question grader: each rule fails on its own', () => {
   assert.deepEqual(failed((b) => (b.questions[0].why = 'Your repo has one example: the users store.')), [], 'a count in words is evidence');
   assert.deepEqual(failed((b) => (b.questions[0].why = 'Your composables go both ways.')), []);
   assert.deepEqual(failed((b) => delete b.questions[0].guess), ['valid', 'has-best-guess']);
-  assert.deepEqual(failed((b) => (b.questions[0].options[1].code = b.questions[0].options[0].code)), ['one-thing-differs']);
-  assert.deepEqual(failed((b) => (b.questions[0].options[1].code = 'export default {\n  data() {\n    return { open: false }\n  },\n  methods: {},\n}')), ['one-thing-differs']);
+  // The page refuses these batches too, so they also fail `valid`.
+  assert.deepEqual(failed((b) => (b.questions[0].options[1].code = b.questions[0].options[0].code)), ['valid', 'one-thing-differs']);
+  assert.deepEqual(failed((b) => (b.questions[0].options[1].code = 'export default {\n  data() {\n    return { open: false }\n  },\n  methods: {},\n}')), ['valid', 'one-thing-differs']);
   for (const word of JARGON) {
     assert.deepEqual(failed((b) => (b.questions[1].title = `About this ${word}`)), ['plain-language'], word);
   }

@@ -1,0 +1,166 @@
+{
+  "task": "notes-tiny-1",
+  "handWritten": false,
+  "prompt": "/codeprint:codeprint Add tags to notes, with a tag filter above the list.",
+  "model": "default",
+  "date": "2026-12-02",
+  "claudeVersion": "2.1.334",
+  "answersFile": "eval/answers/notes-tiny-1.json",
+  "allowedTools": "Read,Edit,Write,Glob,Grep,Skill,Bash(node:*),Bash(npm:*),Bash(npx:*),Bash(pnpm:*),Bash(git:*),Bash(ls:*),Bash(mkdir:*),Bash(cat:*),Bash(cp:*)",
+  "permissionMode": "acceptEdits",
+  "confirmed": {
+    "vue.props-declaration": "type-based"
+  },
+  "checks": {
+    "exitCode": 0,
+    "timedOut": false,
+    "batchValid": true,
+    "questions": 4,
+    "guessed": 3,
+    "typecheck": {
+      "ok": true,
+      "tail": ""
+    },
+    "test": {
+      "ok": true,
+      "tail": "RUN  v2.1.8 <repo>\n\n ✓ src/utils/tags.spec.ts (3 tests) 3ms\n\n Test Files  1 passed (1)\n      Tests  3 passed (3)\n   Start at  13:51:06\n   Duration  506ms (transform 33ms, setup 0ms, collect 27ms, tests 3ms, environment 289ms, prepare 42ms)"
+    },
+    "profileWritten": true,
+    "conventionsWritten": true,
+    "changesFiles": [
+      "2026-12-02-add-tags-to-notes-with-a-tag-filter-above-the-list.json"
+    ],
+    "claudeMdChanged": false,
+    "claudeMdImport": "unasked"
+  },
+  "stats": {
+    "turns": 27,
+    "costUsd": 0.7909269999999998,
+    "durationSeconds": 86,
+    "usage": {
+      "input": 28,
+      "output": 10426,
+      "cacheRead": 888755,
+      "cacheWrite": 50568
+    },
+    "resultSubtype": "success",
+    "isError": false
+  },
+  "skillListed": true,
+  "permissionDenials": [
+    {
+      "tool": "Bash",
+      "input": "{\"command\":\"for f in src/*.vue src/*.ts src/components/* src/utils/*; do echo \\\"=== $f\\\"; cat $f; done; ls node_modules | head -3; ls CLAUDE.md AGENTS.md .cursor 2>&1\",\"description\":\"Show all source files\"}"
+    }
+  ],
+  "toolErrors": [
+    "A variable in this command can't be checked before it runs"
+  ],
+  "toolUses": [
+    {
+      "tool": "Bash",
+      "detail": "cat <plugin>/skills/codeprint/reference/workflow.md; cat package.json; ls -la .codeprint 2>/dev/null; git ls-files"
+    },
+    {
+      "tool": "Bash",
+      "detail": "for f in src/*.vue src/*.ts src/components/* src/utils/*; do echo \"=== $f\"; cat $f; done; ls node_modules | head -3; ls CLAUDE.md AGENTS.md .cursor 2>&1"
+    },
+    {
+      "tool": "Bash",
+      "detail": "tail -n +1 src/App.vue src/main.ts src/types.ts src/components/NoteEditor.vue src/components/NoteList.vue src/utils/format.ts src/utils/id.ts src/utils/storage.ts"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/scan-vue.mjs\" . --out .codeprint/tmp/scan.json"
+    },
+    {
+      "tool": "Read",
+      "detail": "<plugin>/skills/codeprint/reference/question-design.md"
+    },
+    {
+      "tool": "Read",
+      "detail": "<plugin>/skills/codeprint/stacks/vue.md"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" merge-scan --profile .codeprint/profile.json --scan .codeprint/tmp/scan.json --write"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" open --profile .codeprint/profile.json --files src/types.ts,src/utils/storage.ts,src/utils/tags.ts,src/utils/tags.spec.ts,src/components/NoteEditor.vue,src/components/TagFilter.vue,src/components/NoteList.vue,src/App.vue --feature \"Add"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" read --profile .codeprint/profile.json --habit vue.composable-extraction --counts inline=3,extract=0 --examples src/App.vue,src/components/NoteEditor.vue,src/components/NoteList.vue --write"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" read --profile .codeprint/profile.json --habit vue.template-conditions --counts inline=0,computed=0 --examples src/components/NoteList.vue --write"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" open --profile .codeprint/profile.json --files src/types.ts,src/utils/storage.ts,src/utils/tags.ts,src/utils/tags.spec.ts,src/components/NoteEditor.vue,src/components/TagFilter.vue,src/components/NoteList.vue,src/App.vue --feature \"Add"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/.codeprint/tmp/batch.json"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/scorer.mjs\" ask --batch .codeprint/tmp/batch.json --answers guess --out .codeprint/tmp/answers.json"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/src/types.ts"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/src/utils/tags.ts"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/src/utils/tags.spec.ts"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/src/utils/storage.ts"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/src/components/TagFilter.vue"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/src/components/NoteEditor.vue"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/src/components/NoteList.vue"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/src/App.vue"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/App.vue"
+    },
+    {
+      "tool": "Bash",
+      "detail": "npm run typecheck 2>&1 | tail -15 && npm test 2>&1 | tail -12"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" apply --profile .codeprint/profile.json --answers .codeprint/tmp/answers.json --write"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" example --profile .codeprint/profile.json --habit vue.props-declaration --file src/components/NoteList.vue --lines 5-5 --write"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" render --profile .codeprint/profile.json --out .codeprint/conventions.md"
+    }
+  ],
+  "note": ""
+}

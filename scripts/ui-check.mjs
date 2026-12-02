@@ -64,6 +64,9 @@ async function openPage(browser, url, { width, scheme, reducedMotion = 'no-prefe
   });
   await page.goto(url);
   await page.waitForSelector('h1');
+  // Every page starts at stage B, with A done.
+  const stages = await page.locator('.stages li').allInnerTexts();
+  assert.deepEqual(stages.map((s) => s.replace(/\s+/g, ' ').trim()), ['A Read ✓', 'B Ask', 'C Build', 'D Remember']);
   return { page, problems, close: () => context.close() };
 }
 
@@ -171,6 +174,11 @@ async function fullRun(page, { width }) {
   await page.getByRole('button', { name: 'Send to Claude' }).click();
   await waitForTitle(page, 'Done');
   await noSidewaysScroll(page, `${where} done`);
+  // The stage strip moves on to C, and the end screen says what C and D will do.
+  assert.match(await page.locator('.stages .is-current').innerText(), /C\s+Build/);
+  const next = await page.locator('.next').innerText();
+  assert.match(next, /C · Build/);
+  assert.match(next, /D · Remember[\s\S]*\.codeprint\/conventions\.md/);
   return page.locator('main').innerText();
 }
 
@@ -213,7 +221,7 @@ async function main() {
         let server = startServer();
         let session = await openPage(browser, await server.url, { width, scheme });
         assert.equal(await background(session.page), scheme === 'dark' ? DARK : LIGHT);
-        assert.match(await fullRun(session.page, { width }), /You can close this tab\. Claude is building\./);
+        assert.match(await fullRun(session.page, { width }), /You can close this tab\. What happens next/);
         const result = await server.result;
         assert.equal(result.status, 'submitted');
         assert.deepEqual(result.answers.map((a) => [a.source, a.value, a.rating ?? null]), [

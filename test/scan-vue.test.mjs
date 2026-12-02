@@ -98,3 +98,48 @@ test('cli: prints JSON, writes --out, and fails clearly on a bad path', () => {
   assert.throws(() => execFileSync('node', [CLI, join(FIXTURE, 'nope')], { stdio: 'pipe' }), /not a directory/);
   assert.throws(() => execFileSync('node', [CLI], { stdio: 'pipe' }), /usage: scan-vue\.mjs <repoDir>/);
 });
+
+test('real-project readings: tsconfig aliases, .then() inside await, auto-imported Pinia, calls into an API module', async () => {
+  const { scanFiles } = await import('../skills/codeprint/scripts/scan-vue.mjs');
+  const counts = (files, stack = {}) => Object.fromEntries(scanFiles(files, stack).habits.map((h) => [h.id, h.counts]));
+  const c = counts([
+    { path: 'src/components/A.vue', src: "<template><p/></template>\n<script setup lang=\"ts\">\nimport { api } from 'src/services'\nasync function load() {\n  const user = await api.users\n    .getUser(1)\n    .then(res => res.data)\n}\n</script>" },
+    { path: 'src/stores/user.ts', src: "export const useUser = defineStore('user', () => {\n  return {}\n})" },
+    { path: 'src/pages/x/apis/index.ts', src: "import { request } from '@/http/axios'\nexport function getXApi() {\n  return request({ url: 'x' }).then(r => r.data)\n}" },
+  ], { aliases: ['src'], pinia: true, autoImports: true });
+  assert.deepEqual(c['vue.import-style'], { alias: 2, relative: 0 });
+  assert.deepEqual(c['vue.async-style'], { 'async-await': 1, then: 1 });
+  assert.deepEqual(c['vue.state-library'], { pinia: 1, vuex: 0 });
+  // The API module only counts when nothing else calls the network.
+  assert.deepEqual(c['vue.fetch-location'], { component: 1, composable: 0, store: 0, service: 0 });
+});
+
+test('a capped scan reads an even spread of the tree, not the first files in alphabetical order', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'codeprint-cap-'));
+  writeFileSync(join(dir, 'package.json'), '{}');
+  for (const folder of ['a', 'm', 'z']) {
+    mkdirSync(join(dir, folder));
+    for (let i = 0; i < 10; i += 1) writeFileSync(join(dir, folder, `f${i}.ts`), 'export const x = 1\n');
+  }
+  const scan = scanVue(dir, { maxFiles: 6 });
+  assert.deepEqual([scan.files.scanned, scan.files.truncated, scan.files.sampledFrom], [6, true, 30]);
+});
+
+test('components inside a page folder count as by feature; shared component folders do not count', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'codeprint-layout-'));
+  const sfc = '<script setup lang="ts">\n</script>\n<template><div /></template>\n';
+  const files = [
+    'src/pages/login/components/Owl.vue',
+    'src/pages/dashboard/components/Chart.vue',
+    'src/pages/dashboard/components/Card.vue',
+    'src/common/components/Notify.vue',
+    'src/layouts/components/Sidebar.vue',
+  ];
+  for (const f of files) {
+    mkdirSync(join(dir, f, '..'), { recursive: true });
+    writeFileSync(join(dir, f), sfc);
+  }
+  writeFileSync(join(dir, 'package.json'), JSON.stringify({ dependencies: { vue: '^3.4.0' } }));
+  const habit = scanVue(dir).habits.find((h) => h.id === 'vue.folder-layout');
+  assert.deepEqual(habit.counts, { 'by-feature': 3, 'by-type': 0 });
+});

@@ -21,7 +21,7 @@ Keep the ones where a wrong guess would cost the most to undo:
 2. More files before fewer. A habit that shapes three new components beats one that shapes a single line.
 3. Split before silent, when otherwise equal: the repo shows the developer has a view, just not which.
 
-The budget is 5 unless `budget` in the profile says otherwise. Fewer is better. Zero is fine.
+`profile.mjs open` applies these rules and prints the list (workflow, step 4). The budget is 5 unless `budget` in the profile says otherwise. Use it: a habit on the Ask list that you leave unasked becomes a guess the developer has to find later. Zero is fine only when nothing open is touched.
 
 ## Writing a question
 
@@ -30,14 +30,14 @@ The budget is 5 unless `budget` in the profile says otherwise. Fewer is better. 
 - **What it changes** (`affects`): one sentence naming the part of this feature it decides. "Decides how the 3 new components declare props."
 - **Options**: the real code you are about to write for this feature, the actual component or composable, in each style.
   - 5 to 25 lines each. Cut the code down to the part that shows the difference plus enough around it to be recognisable.
-  - The options differ in exactly one thing. Same names, same order, same everything else. If two things differ, the answer tells you nothing about either.
+  - The options differ in exactly one thing. Same names, same order, same everything else. If two things differ, the answer tells you nothing about either. The scorer checks this and refuses a batch where more than three lines in four differ, or where options are identical or under 4 lines. Habits that reshape the whole snippet (store style, component style, how a composable holds state, where fetching lives, whether to extract a composable, folder layout) may differ in most lines but must still share something: the same names, the same first line.
   - `label` names the option in plain words ("Props typed with a TypeScript type"). It is shown back to the developer as "You prefer: ...".
   - `value` is the option's id in the profile (`type-based`). Use the ids from the stack catalog.
   - `note` is optional: one line on what the choice means for callers.
 - **Best guess** (`guess`): the index of the option you would pick if nobody answered. For a split habit, the majority. For a silent one, the option that fits the rest of the repo best.
 - **What the answer tells you** (`traitRevealed`): a short noun phrase, lower case, that completes "your habit for ...": "declaring props", "state inside composables".
 
-Words to keep out of anything the developer reads: hypothesis, dimension, heuristic, profile, batch, schema, confidence score, trait. Say habit, question, your style, your code.
+Words to keep out of anything the developer reads: hypothesis, dimension, heuristic, profile, batch, schema, confidence score, trait, split, silent. Say habit, question, your style, your code, settled, mixed, no examples.
 
 ## Kinds of question
 
@@ -83,7 +83,7 @@ Every question can also be skipped, and "Use best guesses for the rest" ends the
 | `questions[].title`, `why`, `affects`, `traitRevealed` | yes | Plain text, as described above. |
 | `questions[].kind` | yes | `pick` or `rate`. |
 | `questions[].options` | yes | 2 or 3 for `pick`, exactly 1 for `rate`. |
-| `options[].label`, `code` | yes | Text. Code outside 5-25 lines gets a warning. |
+| `options[].label`, `code` | yes | Text. Code outside 5-25 lines gets a warning; under 4 lines is refused. |
 | `options[].lang` | yes | `vue`, `ts`, `js`, `html`, `css` or `text`. Used for colouring only. |
 | `options[].value` | no | The option's id in the profile. Falls back to `label`. |
 | `options[].note` | no | One line shown under the code. |

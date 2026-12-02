@@ -303,7 +303,7 @@ test('cli: apply --write saves the profile and a cited change file, and prints w
 
   const run = () => execFileSync('node', [CLI, 'apply', '--profile', profilePath, '--answers', example('answers.json'), '--date', DATE, '--write'], { encoding: 'utf8' });
   const out = run();
-  assert.match(out, /^What I learned this time\n- Now sure: declare props with a TypeScript type/);
+  assert.match(out, /^D · Remember — 3 confirmed, 1 still a guess; see \.codeprint\/conventions\.md\n\nWhat I learned this time\n- Now sure: declare props with a TypeScript type/);
   assert.match(out, /4 edit\(s\) saved to .*changes[\\/]2026-11-18-add-a-saved-filters-dropdown-to-the-orders-table\.json/);
   assert.deepEqual(JSON.parse(readFileSync(profilePath, 'utf8')), readExample('profile-after.json'));
 
@@ -363,7 +363,8 @@ test('cli: show lists every habit by what is known, with the ids a question need
   const printed = execFileSync('node', [CLI, 'merge-scan', '--profile', profile, '--scan', scan, '--write'], { encoding: 'utf8' });
   assert.match(printed, /Your code does both\. Ask only if the feature touches it\.\n- How it is done: Way A \(files: a 3, b 3\) \[x\.habit: a \| b\]/);
   assert.equal(readFileSync(join(dir, '.codeprint', '.gitignore'), 'utf8'), 'tmp/\n');
-  assert.equal(execFileSync('node', [CLI, 'show', '--profile', profile], { encoding: 'utf8' }), printed.split('\n\n').slice(1).join('\n\n'));
+  assert.match(printed, /^A · Read — 0 habits settled, 1 mixed, 0 with too few examples\n\nSaved /);
+  assert.equal(execFileSync('node', [CLI, 'show', '--profile', profile], { encoding: 'utf8' }), printed.split('\n\n').slice(2).join('\n\n'));
 });
 
 test('cli: read records a habit Claude counted by reading, with the catalog\'s rules and the scan\'s thresholds', () => {
@@ -424,4 +425,17 @@ test('cli: run from a subfolder of the repo, the scripts say so instead of writi
   };
   assert.match(fail([CLI, 'show', '--profile', '.codeprint/profile.json']), /\.codeprint\/ is in .*, not here .*run from the repo root/);
   assert.match(fail([fileURLToPath(new URL('../skills/codeprint/scripts/scan-vue.mjs', import.meta.url)), '.']), /is inside the repo at .*; run from the repo root/);
+});
+
+test('cli: open lists the open habits the planned files touch, ranked, filled up to the budget', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'codeprint-open-'));
+  const profilePath = join(dir, 'profile.json');
+  copyFileSync(example('profile.json'), profilePath);
+  const out = execFileSync('node', [CLI, 'open', '--profile', profilePath, '--files', 'src/components/SavedFilters.vue,src/composables/useSavedFilters.ts,src/components/SavedFilters.spec.ts', '--feature', 'Add a saved-filters dropdown that loads filters from the server'], { encoding: 'utf8' });
+  assert.match(out, /^B · Ask — \d questions?, (about \d minutes?|under a minute)\n/);
+  const asked = [...out.matchAll(/^\d\. (vue\.[a-z-]+):/gm)].map((m) => m[1]);
+  assert.ok(asked.length >= 1 && asked.length <= 5, out);
+  assert.ok(!asked.includes('vue.vfor-key') && !asked.includes('vue.import-style'), 'never asks what is never worth a question');
+  // Ranked: shape before surface.
+  if (asked.includes('vue.handler-naming')) assert.equal(asked.at(-1), 'vue.handler-naming');
 });

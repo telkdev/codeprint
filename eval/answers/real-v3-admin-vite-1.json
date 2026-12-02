@@ -1,0 +1,7 @@
+{
+  "vue.vfor-key": "id",
+  "vue.async-style": "async-await",
+  "vue.fetch-location": "service",
+  "vue.object-state": "reactive",
+  "vue.folder-layout": "by-feature"
+}

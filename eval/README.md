@@ -11,7 +11,7 @@ The graders are deterministic. No model is called and nothing touches the networ
 
 ## What has and has not been run
 
-- **Run for real:** grader 1, against `scan-vue.mjs`. Graders 2 and 3, against the hand-written runs and against 13 runs recorded from real `claude -p` sessions with `e2e.mjs` (`"handWritten": false` in their `run.json`, with model, date and Claude Code version).
+- **Run for real:** grader 1, against `scan-vue.mjs`, on the four fixtures and on three real open-source projects (`real/`). Graders 2 and 3, against the hand-written runs and against the runs recorded from real `claude -p` sessions with `e2e.mjs` (`"handWritten": false` in their `run.json`, with date and Claude Code version; "default" model means Claude Code's default).
 - **Hand-written:** five runs, kept as calibration: they show that the graders separate good output from bad.
 - **Not run:** SkillOpt, or any other optimiser. The last section describes how it would connect.
 
@@ -20,11 +20,26 @@ The graders are deterministic. No model is called and nothing touches the networ
 | Path | What |
 | --- | --- |
 | `fixtures/` | Four small Vue 3 repos, each built to known conventions, each with an `expected.json`. Each is a real project: pinned dependencies, a Vitest config, and a type check where it is TypeScript |
+| `real/` | Three public Vue 3 projects nobody tuned the scanner for: `repo.json` (URL, pinned commit, licence, install and check commands), `expected.json` and `notes.md` written by hand from reading the code, and `scan.json`, the scanner's output at that commit. Their source is never copied here |
 | `tasks/` | Two features per fixture: the prompt, and the habits that feature touches |
 | `answers/` | Answers files for recorded runs: what a stand-in developer picks (format below) |
 | `runs/` | Recorded output of the skill for a task: the questions it asked, the code it wrote, and what it learned |
 | `score.mjs` | The graders and the report |
 | `e2e.mjs` | Runs the skill end to end with a real model and records the run in `runs/` |
+
+### Real projects
+
+The fixtures were written alongside the scanner, so they prove little about a repo like yours. `real/` holds three public projects at pinned commits:
+
+| Project | Style | Used for |
+| --- | --- | --- |
+| [vue3-realworld](https://github.com/mutoe/vue3-realworld-example-app) (MIT) | `<script setup>`, TypeScript, Pinia, Testing Library, a `src/` import alias, template first | scan accuracy, 2 features, twice |
+| [v3-admin-vite](https://github.com/un-pany/v3-admin-vite) (MIT) | Element Plus, auto-imported Vue and Pinia, UnoCSS beside scoped SCSS, feature folders, API modules, Chinese UI text | scan accuracy, 2 features, twice |
+| [koel](https://github.com/koel/koel) (MIT) | 373 components, plain `reactive()` stores instead of Pinia, Tailwind beside scoped PostCSS; over the scanner's 600-file cap | scan accuracy only, held out |
+
+For each, `expected.json` was written by hand from reading the code before the scanner was run on it; `notes.md` gives the file evidence and the judgment calls. `npm run eval` grades the stored `scan.json` against it (section 1b of the report). After changing the scanner, clone each project at its commit and run `node eval/real/refresh.mjs <slug> <clone>`, then look at what moved. Recording a feature on one: `node eval/e2e.mjs --task real-vue3-realworld-1 --external <clone> --answers eval/answers/real-vue3-realworld-1.json`. It copies the clone, installs it with the command in `repo.json`, and records only our outputs: the files the skill created, a diff of the files it changed (`changed.diff`), `.codeprint/`, and the run summary.
+
+Results, habit by habit, are in the report. In short: the scanner as it was at the start of this round read 51 of 60 habits right (85%). The misses were real bugs: a `src/` alias declared in `tsconfig.json` was read as relative imports; `await x.then(res => res.data)` counted as `.then()` style; Pinia used through auto-imports was invisible; calls through an imported API client (`api.articles.get()`, `getTableDataApi()`) were not seen as fetching; end-to-end and build scripts were scanned as app code; and on a repo over the 600-file cap only the first 600 files alphabetically were read, so `stores/` was never reached. After fixing those, 56 of 60 (93.3%); a later fix for feature folders under `pages/` brought it to 57 of 60 (95%). Two of the three projects were used to find the fixes, so the honest held-out number is koel, scanned after the first fixes and before its own two: 18 of 20 (90%). The three misses left are judgment calls a regex cannot make: object state at 5 to 1 (just under the 85% line), and two repos where fetching goes through an API module called from both components and stores.
 
 ### Fixtures
 
@@ -62,10 +77,10 @@ Takes a `batch.json` the skill produced for a task, the fixture's profile, and t
 | `no-repeats` | No habit is asked about twice |
 | `says-why` | Every `why` cites evidence (a number, or that there is none) and every `affects` says something |
 | `has-best-guess` | Every question has a pre-selected guess |
-| `one-thing-differs` | For each pick, the options share most of their lines: at most 75% of lines differ, and at least one does |
+| `one-thing-differs` | For each pick, the options share most of their lines: at most 75% of lines differ, and at least one does. For habits that reshape the whole snippet (store style, component style, composable state, where fetching lives, extracting a composable, folder layout), they only have to share at least one line. The question page applies the same rule and refuses a batch that breaks it (`optionDifference` in `batch.mjs`) |
 | `plain-language` | None of the words in `JARGON` appear in anything the developer reads |
 
-Two of these are heuristics and can be wrong. `one-thing-differs` compares lines, so it cannot tell one change that touches many lines from several unrelated changes. `says-why` looks for a count (a digit, or a number word followed by a noun, such as "one example") or a word like "no" or "both"; it does not check the number is true. It accepted only digits until real runs wrote "your repo has one example".
+Two of these are heuristics and can be wrong. `one-thing-differs` compares lines, so it cannot tell one change that touches many lines from several unrelated changes; the exemption for whole-shape habits exists because a real run's setup-store and option-store versions shared only 4 of 31 lines and were still a fair question. Since this rule moved into batch validation, older recorded runs that broke it also fail `valid`. `says-why` looks for a count (a digit, or a number word followed by a noun, such as "one example") or a word like "no" or "both"; it does not check the number is true. It accepted only digits until real runs wrote "your repo has one example".
 
 What this grader cannot see: whether the questions chosen were the most important ones, whether the code in the options is what the feature needs, and whether the best guess was a good guess. Those need a person or a model to judge.
 
@@ -141,7 +156,7 @@ Record each task more than once before drawing conclusions: model output varies 
 
 ### The recorded runs
 
-Recorded on 2026-12-02 with Claude Code 2.1.334, mostly with the default model, one run with a larger model. `npm run eval` prints the scores; this is what each run was for. The skill changed during the day as the runs found problems. `dashboard-split-1`, `dashboard-split-2-after-1` and `notes-tiny-2-default-mode` ran on the final version; `shop-consistent-scan` on the original one; the rest on versions in between, all after the fix for headless runs. Each row was recorded once. "Asked" is the number of questions, with the number of habits the task touches that were still open.
+Recorded on 2026-12-02 with Claude Code 2.1.334, with the default model except one run with a larger model. The rows after `dashboard-split-profile` come from a second round: two real projects before and after the fixes they led to, and one fixture run again. The `*-after-fixes` runs used the final skill except for two late edits: the instruction to repeat each stage line in Claude's own message, and the wording of the import-alias rule. `npm run eval` prints the scores; this is what each run was for. In the first round the skill changed during the day as the runs found problems: `dashboard-split-1`, `dashboard-split-2-after-1` and `notes-tiny-2-default-mode` ran on the final version; `shop-consistent-scan` on the original one; the rest on versions in between, all after the fix for headless runs. Each row was recorded once. "Asked" is the number of questions, with the number of habits the task touches that were still open.
 
 | Run | Scenario | Asked | Repo checks after | Notes |
 | --- | --- | --- | --- | --- |
@@ -157,8 +172,18 @@ Recorded on 2026-12-02 with Claude Code 2.1.334, mostly with the default model, 
 | `admin-legacy-1-no-npm` | Same, with `npm` not allowed | 1 (2 open) | **tests fail** | The model could not run the tests and shipped tests that fail (they mock `$store` with a plain object, which namespaced `mapState` cannot read). It said it had not run them. |
 | `dashboard-split-review` | `review` with the correction in the request | - | - | One review edit, conventions diff of one rule; offered to update the code and waited. |
 | `dashboard-split-profile` | `profile` | - | - | 2 turns, changed nothing. |
+| `real-vue3-realworld-scan`, `real-v3-admin-vite-scan` | `scan` on real projects | - | - | 7 and 10 turns. The realworld summary noticed the alias is `src/`, and that most styling comes from a global theme. |
+| `real-vue3-realworld-1` | Bookmark button, Pinia store, nav count; answers disagree with the guess on store style | 1 (4 open) | type check, lint, tests pass | Asked only store style. Options were a setup store and an option store, 4 of 31 lines shared: a fair question that the old `one-thing-differs` rule failed. |
+| `real-vue3-realworld-2-after-1` | Loading and error state for tags, second feature | 1 (5 open) | pass | Asked where fetching lives; read loading and failure for itself and recorded them. |
+| `real-v3-admin-vite-1` | Notes page with an API module, dialog, menu entry | 2 (8 open) | pass | Asked async style and object state. Its "why" quoted the repo's `.cursor/rules` ("prefer ref") against the counts. Followed `AGENTS.md` into a feature folder although the scan said "by type". |
+| `real-v3-admin-vite-2-after-1` | Recent pages in the search menu | 0 (4 open) | pass | Asked nothing. |
+| `real-vue3-realworld-1-after-fixes` | Same as `-1`, after `profile.mjs open` and the stricter options check | 3 (4 open) | pass | Store style, extracting a composable, template conditions. Dropped fetching with a reason ("this feature fetches nothing"). |
+| `real-vue3-realworld-2-after-fixes` | Same as `-2-after-1` | 1 (3 open) | pass | Dropped template conditions with a reason. |
+| `real-v3-admin-vite-1-after-fixes` | Same as `-1` | 3 (8 open) | pass | Fetching, extracting a composable, object state. Read four habits first, as `open` asked. Dropped v-model and emits: the dialog is inside the page. |
+| `real-v3-admin-vite-2-after-fixes` | Same as `-2-after-1` | 1 (3 open) | pass | Asked about extracting a composable again (a guess from the first feature). Its "why" gave no count (fails `says-why`). |
+| `notes-tiny-1-after-fixes` | Same as `notes-tiny-1` | 4 (8 open) | pass | Was 1. Dropped object state with a reason. |
 
-Two task lists were widened after real runs showed what the features touch: `admin-legacy-1` (an audit-log page that loads data) now lists loading state, failure reporting and styling. The `only-touched-habits` failures left in the report are cases where the model asked about something the task list does not name but the feature arguably does touch (v-model for a menu, how a new composable holds state). Read them as a limit of hand-written touch lists as much as a fault of the run.
+Task lists were widened after real runs showed what the features touch: `admin-legacy-1` (an audit-log page that loads data) now lists loading state, failure reporting and styling, and `notes-tiny-1` (a new filter component) folder layout and styling. The `only-touched-habits` failures left in the report are cases where the model asked about something the task list does not name but the feature arguably does touch (v-model for a menu, how a new composable holds state). Read them as a limit of hand-written touch lists as much as a fault of the run.
 
 ### Calibration runs
 

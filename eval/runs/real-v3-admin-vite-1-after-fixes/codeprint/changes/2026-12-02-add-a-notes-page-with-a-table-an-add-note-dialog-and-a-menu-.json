@@ -1,0 +1,60 @@
+{
+  "date": "2026-12-02",
+  "feature": "Add a Notes page with a table, an add-note dialog and a menu entry",
+  "cap": 5,
+  "edits": [
+    {
+      "op": "replace",
+      "habitId": "vue.fetch-location",
+      "before": {
+        "status": "split",
+        "choice": "component",
+        "confidence": 0.38
+      },
+      "after": {
+        "status": "guessed",
+        "choice": "component",
+        "confidence": 0.38
+      },
+      "reason": "not answered; went with best guess \"In the component\"",
+      "sourceAnswerId": "q1"
+    },
+    {
+      "op": "replace",
+      "habitId": "vue.composable-extraction",
+      "before": {
+        "status": "split",
+        "choice": "inline",
+        "confidence": 0.38
+      },
+      "after": {
+        "status": "guessed",
+        "choice": "inline",
+        "confidence": 0.38
+      },
+      "reason": "not answered; went with best guess \"Inline until a second component needs it\"",
+      "sourceAnswerId": "q2"
+    },
+    {
+      "op": "replace",
+      "habitId": "vue.object-state",
+      "before": {
+        "status": "split",
+        "choice": "reactive",
+        "confidence": 0.42
+      },
+      "after": {
+        "status": "confirmed",
+        "choice": "reactive",
+        "confidence": 0.8
+      },
+      "reason": "chose \"reactive() for objects\"",
+      "sourceAnswerId": "q3"
+    }
+  ],
+  "learned": [
+    "Best guess for now: fetch data in the component that shows it. Not confirmed.",
+    "Best guess for now: keep logic in the component until a second component needs it; then move it to a composable. Not confirmed.",
+    "Now sure: hold object state in reactive()."
+  ]
+}

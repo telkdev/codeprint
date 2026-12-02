@@ -1,0 +1,113 @@
+diff --git a/src/components/PopularTags.spec.ts b/src/components/PopularTags.spec.ts
+index f968504..6921a35 100644
+--- a/src/components/PopularTags.spec.ts
++++ b/src/components/PopularTags.spec.ts
+@@ -2 +2 @@ import { describe, expect, it } from 'vitest'
+-import { render } from '@testing-library/vue'
++import { fireEvent, render } from '@testing-library/vue'
+@@ -4 +4 @@ import PopularTags from 'src/components/PopularTags.vue'
+-import { asyncWrapper, renderOptions, setupMockServer } from 'src/utils/test/test.utils'
++import { renderOptions, setupMockServer } from 'src/utils/test/test.utils'
+@@ -12 +12 @@ describe('# PopularTags', () => {
+-    const { getAllByRole } = render(asyncWrapper(PopularTags), renderOptions())
++    const { getAllByRole } = render(PopularTags, renderOptions())
+@@ -19,0 +20,33 @@ describe('# PopularTags', () => {
++
++  it('should show loading text while tags are loading', async () => {
++    const { container } = render(PopularTags, renderOptions())
++
++    expect(container).toHaveTextContent('Loading tags...')
++
++    await server.waitForRequest('GET', '/api/tags')
++
++    expect(container).not.toHaveTextContent('Loading tags...')
++  })
++
++  it('should show an error with a retry button when tags fail to load', async () => {
++    server.use(['GET', '/api/tags', 500, {}])
++    const { container, getByRole } = render(PopularTags, renderOptions())
++
++    await server.waitForRequest('GET', '/api/tags')
++
++    expect(container).toHaveTextContent('Could not load tags')
++    expect(getByRole('button', { name: 'Retry' })).toBeInTheDocument()
++  })
++
++  it('should load tags again when retry is clicked', async () => {
++    server.use(['GET', '/api/tags', 500, {}])
++    const { container, getByRole, getAllByRole } = render(PopularTags, renderOptions())
++    await server.waitForRequest('GET', '/api/tags')
++
++    server.use(['GET', '/api/tags', { tags: ['tag1'] }])
++    await fireEvent.click(getByRole('button', { name: 'Retry' }))
++    await server.waitForRequest('GET', '/api/tags')
++
++    expect(container).not.toHaveTextContent('Could not load tags')
++    expect(getAllByRole('link')).toHaveLength(1)
++  })
+diff --git a/src/components/PopularTags.vue b/src/components/PopularTags.vue
+index 6c6bda5..393e228 100644
+--- a/src/components/PopularTags.vue
++++ b/src/components/PopularTags.vue
+@@ -4 +4,19 @@
+-  <div class="tag-list">
++  <div v-if="tagsLoading">
++    Loading tags...
++  </div>
++
++  <div v-else-if="tagsError">
++    <p>Could not load tags</p>
++    <button
++      type="button"
++      class="btn btn-sm btn-outline-secondary"
++      @click="fetchTags"
++    >
++      Retry
++    </button>
++  </div>
++
++  <div
++    v-else
++    class="tag-list"
++  >
+@@ -21 +39 @@ import { useTags } from 'src/composable/use-tags'
+-const { tags, fetchTags } = useTags()
++const { tags, tagsLoading, tagsError, fetchTags } = useTags()
+@@ -23 +41 @@ const { tags, fetchTags } = useTags()
+-await fetchTags()
++void fetchTags()
+diff --git a/src/composable/use-tags.ts b/src/composable/use-tags.ts
+index 6b0945c..d4285d4 100644
+--- a/src/composable/use-tags.ts
++++ b/src/composable/use-tags.ts
+@@ -5,0 +6,2 @@ export function useTags() {
++  const tagsLoading = ref(false)
++  const tagsError = ref(false)
+@@ -9 +11,11 @@ export function useTags() {
+-    tags.value = await api.tags.getTags().then(({ data }) => data.tags)
++    tagsLoading.value = true
++    tagsError.value = false
++    try {
++      tags.value = await api.tags.getTags().then(({ data }) => data.tags)
++    }
++    catch {
++      tagsError.value = true
++    }
++    finally {
++      tagsLoading.value = false
++    }
+@@ -14,0 +27,2 @@ export function useTags() {
++    tagsLoading,
++    tagsError,
+diff --git a/src/pages/Home.vue b/src/pages/Home.vue
+index f55f92d..5fca5fc 100644
+--- a/src/pages/Home.vue
++++ b/src/pages/Home.vue
+@@ -29,6 +29 @@
+-            <Suspense>
+-              <PopularTags />
+-              <template #fallback>
+-                Popular tags are downloading...
+-              </template>
+-            </Suspense>
++            <PopularTags />

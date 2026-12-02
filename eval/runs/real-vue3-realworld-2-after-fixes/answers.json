@@ -1,0 +1,23 @@
+{
+  "feature": "Loading and failure states for popular tags",
+  "status": "submitted",
+  "elapsedSeconds": 0,
+  "answers": [
+    {
+      "id": "q1",
+      "habitId": "vue.fetch-location",
+      "trait": "where data is fetched",
+      "kind": "pick",
+      "source": "pick",
+      "choice": 0,
+      "value": "composable",
+      "label": "In the composable (use-tags.ts)",
+      "guess": {
+        "choice": 0,
+        "value": "composable",
+        "label": "In the composable (use-tags.ts)"
+      }
+    }
+  ],
+  "guessed": []
+}

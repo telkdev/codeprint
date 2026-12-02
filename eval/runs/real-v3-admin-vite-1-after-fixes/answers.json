@@ -1,0 +1,56 @@
+{
+  "feature": "Add a Notes page with a table, an add-note dialog and a menu entry",
+  "status": "submitted",
+  "elapsedSeconds": 0,
+  "answers": [
+    {
+      "id": "q1",
+      "habitId": "vue.fetch-location",
+      "trait": "where data is loaded",
+      "kind": "pick",
+      "source": "guess",
+      "choice": 0,
+      "value": "component",
+      "label": "The page calls the notes API module",
+      "guess": {
+        "choice": 0,
+        "value": "component",
+        "label": "The page calls the notes API module"
+      }
+    },
+    {
+      "id": "q2",
+      "habitId": "vue.composable-extraction",
+      "trait": "when logic moves into a composable",
+      "kind": "pick",
+      "source": "guess",
+      "choice": 0,
+      "value": "inline",
+      "label": "Keep it in the page",
+      "guess": {
+        "choice": 0,
+        "value": "inline",
+        "label": "Keep it in the page"
+      }
+    },
+    {
+      "id": "q3",
+      "habitId": "vue.object-state",
+      "trait": "holding object state",
+      "kind": "pick",
+      "source": "pick",
+      "choice": 1,
+      "value": "reactive",
+      "label": "reactive() for the form object",
+      "guess": {
+        "choice": 0,
+        "value": "ref",
+        "label": "ref() for the form object"
+      }
+    }
+  ],
+  "guessed": [
+    "q1",
+    "q2"
+  ]
+}

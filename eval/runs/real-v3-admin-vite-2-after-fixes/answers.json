@@ -1,0 +1,23 @@
+{
+  "feature": "Recently opened pages in the search menu",
+  "status": "submitted",
+  "elapsedSeconds": 0,
+  "answers": [
+    {
+      "id": "q1",
+      "habitId": "vue.composable-extraction",
+      "trait": "when logic moves into a composable",
+      "kind": "pick",
+      "source": "pick",
+      "choice": 1,
+      "value": "extract",
+      "label": "Its own composable straight away",
+      "guess": {
+        "choice": 0,
+        "value": "inline",
+        "label": "Inline in the component until a second one needs it"
+      }
+    }
+  ],
+  "guessed": []
+}

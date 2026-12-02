@@ -1,0 +1,651 @@
+{
+  "tool": "codeprint scan-vue",
+  "heuristic": true,
+  "note": "Regex counts, not a parser. Each count is the number of files showing that option; a file can count for more than one. Check a few example files before trusting a close call.",
+  "stack": "vue",
+  "detected": {
+    "vue": "^3.5.44",
+    "typescript": true,
+    "pinia": false,
+    "vuex": false,
+    "utilityCss": true,
+    "autoImports": false,
+    "vitest": true
+  },
+  "files": {
+    "scanned": 600,
+    "vue": 225,
+    "tests": 253,
+    "truncated": true,
+    "sampledFrom": 1030
+  },
+  "habits": [
+    {
+      "id": "vue.component-api",
+      "title": "How components are written",
+      "options": [
+        {
+          "id": "script-setup",
+          "label": "<script setup>",
+          "rule": "Write components with <script setup>."
+        },
+        {
+          "id": "define-component",
+          "label": "defineComponent()",
+          "rule": "Write components with defineComponent() and a setup() function."
+        },
+        {
+          "id": "options-api",
+          "label": "Options API",
+          "rule": "Write components with the Options API."
+        }
+      ],
+      "counts": {
+        "script-setup": 208,
+        "define-component": 0,
+        "options-api": 0
+      },
+      "examples": {
+        "script-setup": [
+          "resources/assets/js/components/ai/AiAssistantScreen.vue",
+          "resources/assets/js/components/ai/AiPromptBox.vue",
+          "resources/assets/js/components/album/AlbumGrid.vue"
+        ],
+        "define-component": [],
+        "options-api": []
+      }
+    },
+    {
+      "id": "vue.script-lang",
+      "title": "TypeScript or JavaScript in components",
+      "options": [
+        {
+          "id": "ts",
+          "label": "TypeScript",
+          "rule": "Use TypeScript in components (lang=\"ts\")."
+        },
+        {
+          "id": "js",
+          "label": "JavaScript",
+          "rule": "Use plain JavaScript in components."
+        }
+      ],
+      "counts": {
+        "ts": 208,
+        "js": 0
+      },
+      "examples": {
+        "ts": [
+          "resources/assets/js/components/ai/AiAssistantScreen.vue",
+          "resources/assets/js/components/ai/AiPromptBox.vue",
+          "resources/assets/js/components/album/AlbumGrid.vue"
+        ],
+        "js": []
+      }
+    },
+    {
+      "id": "vue.props-declaration",
+      "title": "How props are declared",
+      "options": [
+        {
+          "id": "type-based",
+          "label": "Props typed with a TypeScript type",
+          "rule": "Declare props with a TypeScript type: defineProps<Props>()."
+        },
+        {
+          "id": "runtime",
+          "label": "Props as a runtime object",
+          "rule": "Declare props with a runtime object: defineProps({ ... })."
+        }
+      ],
+      "counts": {
+        "type-based": 111,
+        "runtime": 0
+      },
+      "examples": {
+        "type-based": [
+          "resources/assets/js/components/ai/AiPromptBox.vue",
+          "resources/assets/js/components/album/AlbumGrid.vue",
+          "resources/assets/js/components/album/AlbumInfo.vue"
+        ],
+        "runtime": []
+      }
+    },
+    {
+      "id": "vue.emits-declaration",
+      "title": "How emitted events are declared",
+      "options": [
+        {
+          "id": "typed",
+          "label": "Emits typed with a TypeScript type",
+          "rule": "Declare emits with a TypeScript type: defineEmits<{ ... }>()."
+        },
+        {
+          "id": "runtime",
+          "label": "Emits as a list of names",
+          "rule": "Declare emits as a list of event names: defineEmits([...])."
+        }
+      ],
+      "counts": {
+        "typed": 59,
+        "runtime": 0
+      },
+      "examples": {
+        "typed": [
+          "resources/assets/js/components/ai/AiPromptBox.vue",
+          "resources/assets/js/components/album/AlbumGrid.vue",
+          "resources/assets/js/components/album/AlbumInfo.vue"
+        ],
+        "runtime": []
+      }
+    },
+    {
+      "id": "vue.v-model",
+      "title": "How a component supports v-model",
+      "options": [
+        {
+          "id": "define-model",
+          "label": "defineModel()",
+          "rule": "Support v-model with defineModel()."
+        },
+        {
+          "id": "prop-emit",
+          "label": "modelValue prop + update event",
+          "rule": "Support v-model with a modelValue prop and an update:modelValue emit."
+        }
+      ],
+      "counts": {
+        "define-model": 14,
+        "prop-emit": 2
+      },
+      "examples": {
+        "define-model": [
+          "resources/assets/js/components/auth/two-factor/TwoFactorChallengeInput.vue",
+          "resources/assets/js/components/embed/ThemeSelectBox.vue",
+          "resources/assets/js/components/playlist/smart-playlist/SmartPlaylistRuleInput.vue"
+        ],
+        "prop-emit": [
+          "resources/assets/js/components/layout/main-wrapper/sidebar/SidebarToggleButton.vue",
+          "resources/assets/js/components/ui/equalizer/EqualizerBand.vue"
+        ]
+      }
+    },
+    {
+      "id": "vue.object-state",
+      "title": "How object state is held",
+      "options": [
+        {
+          "id": "ref",
+          "label": "ref() for objects too",
+          "rule": "Hold object state in ref(), not reactive()."
+        },
+        {
+          "id": "reactive",
+          "label": "reactive() for objects",
+          "rule": "Hold object state in reactive()."
+        }
+      ],
+      "counts": {
+        "ref": 1,
+        "reactive": 14
+      },
+      "examples": {
+        "ref": [
+          "resources/assets/js/components/embed/widget/EmbedWidget.vue"
+        ],
+        "reactive": [
+          "resources/assets/js/components/embed/widget/EmbedWidgetTrackList.vue",
+          "resources/assets/js/components/screens/PodcastScreen.vue",
+          "resources/assets/js/composables/useSelectableRows.ts"
+        ]
+      }
+    },
+    {
+      "id": "vue.store-style",
+      "title": "How Pinia stores are written",
+      "options": [
+        {
+          "id": "setup",
+          "label": "Setup stores (a function)",
+          "rule": "Write Pinia stores as setup stores: defineStore(id, () => { ... })."
+        },
+        {
+          "id": "options",
+          "label": "Option stores (state/getters/actions)",
+          "rule": "Write Pinia stores as option stores with state, getters and actions."
+        }
+      ],
+      "counts": {
+        "setup": 0,
+        "options": 0
+      },
+      "examples": {
+        "setup": [],
+        "options": []
+      }
+    },
+    {
+      "id": "vue.state-library",
+      "title": "Which library holds shared state",
+      "options": [
+        {
+          "id": "pinia",
+          "label": "Pinia",
+          "rule": "Keep shared state in Pinia stores."
+        },
+        {
+          "id": "vuex",
+          "label": "Vuex",
+          "rule": "Keep shared state in the Vuex store."
+        }
+      ],
+      "counts": {
+        "pinia": 0,
+        "vuex": 0
+      },
+      "examples": {
+        "pinia": [],
+        "vuex": []
+      }
+    },
+    {
+      "id": "vue.block-order",
+      "title": "Order of blocks in a component file",
+      "options": [
+        {
+          "id": "script-first",
+          "label": "Script, then template",
+          "rule": "Order component blocks: <script>, <template>, <style>."
+        },
+        {
+          "id": "template-first",
+          "label": "Template, then script",
+          "rule": "Order component blocks: <template>, <script>, <style>."
+        }
+      ],
+      "counts": {
+        "script-first": 0,
+        "template-first": 208
+      },
+      "examples": {
+        "script-first": [],
+        "template-first": [
+          "resources/assets/js/components/ai/AiAssistantScreen.vue",
+          "resources/assets/js/components/ai/AiPromptBox.vue",
+          "resources/assets/js/components/album/AlbumGrid.vue"
+        ]
+      }
+    },
+    {
+      "id": "vue.styling",
+      "title": "How components are styled",
+      "options": [
+        {
+          "id": "scoped",
+          "label": "Scoped CSS",
+          "rule": "Style components with <style scoped>."
+        },
+        {
+          "id": "modules",
+          "label": "CSS modules",
+          "rule": "Style components with CSS modules (<style module>)."
+        },
+        {
+          "id": "utility",
+          "label": "Utility classes",
+          "rule": "Style components with utility classes in the template, not <style> blocks."
+        },
+        {
+          "id": "global",
+          "label": "Plain, unscoped style blocks",
+          "rule": "Style components with a plain <style> block, not scoped and not a CSS module."
+        }
+      ],
+      "counts": {
+        "scoped": 75,
+        "modules": 0,
+        "utility": 119,
+        "global": 5
+      },
+      "examples": {
+        "scoped": [
+          "resources/assets/js/components/ai/AiAssistantScreen.vue",
+          "resources/assets/js/components/ai/AiPromptBox.vue",
+          "resources/assets/js/components/album/AlbumInfo.vue"
+        ],
+        "modules": [],
+        "utility": [
+          "resources/assets/js/components/album/AlbumGrid.vue",
+          "resources/assets/js/components/album/AlbumTableRowSkeleton.vue",
+          "resources/assets/js/components/artist/ArtistCard.vue"
+        ],
+        "global": [
+          "resources/assets/js/components/screens/GenreListScreen.vue",
+          "resources/assets/js/components/ui/equalizer/EqualizerBand.vue",
+          "resources/assets/js/components/ui/Loading.vue"
+        ]
+      }
+    },
+    {
+      "id": "vue.handler-naming",
+      "title": "How event handlers are named",
+      "options": [
+        {
+          "id": "on",
+          "label": "onSomething",
+          "rule": "Name event handlers onX (onSubmit, onSelect)."
+        },
+        {
+          "id": "handle",
+          "label": "handleSomething",
+          "rule": "Name event handlers handleX (handleSubmit, handleSelect)."
+        }
+      ],
+      "counts": {
+        "on": 36,
+        "handle": 3
+      },
+      "examples": {
+        "on": [
+          "resources/assets/js/components/artist/ArtistCard.vue",
+          "resources/assets/js/components/artist/ArtistTable.vue",
+          "resources/assets/js/components/auth/passkey/PasskeySettings.vue"
+        ],
+        "handle": [
+          "resources/assets/js/components/ai/AiAssistantScreen.vue",
+          "resources/assets/js/components/layout/ModalWrapper.vue",
+          "resources/assets/js/components/ui/equalizer/EqualizerBands.vue"
+        ]
+      }
+    },
+    {
+      "id": "vue.file-naming",
+      "title": "How component files are named",
+      "options": [
+        {
+          "id": "pascal",
+          "label": "PascalCase.vue",
+          "rule": "Name component files in PascalCase (OrderRow.vue)."
+        },
+        {
+          "id": "kebab",
+          "label": "kebab-case.vue",
+          "rule": "Name component files in kebab-case (order-row.vue)."
+        }
+      ],
+      "counts": {
+        "pascal": 223,
+        "kebab": 0
+      },
+      "examples": {
+        "pascal": [
+          "resources/assets/js/components/ai/AiAssistantScreen.vue",
+          "resources/assets/js/components/ai/AiPromptBox.vue",
+          "resources/assets/js/components/album/AlbumGrid.vue"
+        ],
+        "kebab": []
+      }
+    },
+    {
+      "id": "vue.folder-layout",
+      "title": "Where components live",
+      "options": [
+        {
+          "id": "by-feature",
+          "label": "Grouped by feature",
+          "rule": "Put a component in its feature folder, next to the code it belongs with."
+        },
+        {
+          "id": "by-type",
+          "label": "Grouped by type",
+          "rule": "Put components under components/, composables under composables/, stores under stores/."
+        }
+      ],
+      "counts": {
+        "by-feature": 0,
+        "by-type": 225
+      },
+      "examples": {
+        "by-feature": [],
+        "by-type": [
+          "resources/assets/js/components/ai/AiAssistantScreen.vue",
+          "resources/assets/js/components/ai/AiPromptBox.vue",
+          "resources/assets/js/components/album/AlbumGrid.vue"
+        ]
+      }
+    },
+    {
+      "id": "vue.import-style",
+      "title": "How files import from other folders",
+      "options": [
+        {
+          "id": "alias",
+          "label": "Alias imports (@/...)",
+          "rule": "Import across folders with the repo's path alias (such as @/), not ../ paths."
+        },
+        {
+          "id": "relative",
+          "label": "Relative imports (../...)",
+          "rule": "Import across folders with relative ../ paths."
+        }
+      ],
+      "counts": {
+        "alias": 248,
+        "relative": 0
+      },
+      "examples": {
+        "alias": [
+          "resources/assets/js/__tests__/factory/smartPlaylistRuleFactory.ts",
+          "resources/assets/js/__tests__/factory/songFactory.ts",
+          "resources/assets/js/__tests__/factory/userFactory.ts"
+        ],
+        "relative": []
+      }
+    },
+    {
+      "id": "vue.async-style",
+      "title": "How async code is written",
+      "options": [
+        {
+          "id": "async-await",
+          "label": "async / await",
+          "rule": "Write async code with async/await."
+        },
+        {
+          "id": "then",
+          "label": ".then() chains",
+          "rule": "Write async code with .then() chains."
+        }
+      ],
+      "counts": {
+        "async-await": 131,
+        "then": 3
+      },
+      "examples": {
+        "async-await": [
+          "resources/assets/js/__tests__/assertions.ts",
+          "resources/assets/js/__tests__/TestHarness.ts",
+          "resources/assets/js/components/ai/AiAssistantScreen.vue"
+        ],
+        "then": [
+          "resources/assets/js/components/ui/message-toaster/MessageToaster.vue",
+          "resources/assets/js/service-worker.ts",
+          "resources/assets/js/services/signedUrlService.ts"
+        ]
+      }
+    },
+    {
+      "id": "vue.fetch-location",
+      "title": "Where data is fetched",
+      "options": [
+        {
+          "id": "component",
+          "label": "In the component",
+          "rule": "Fetch data in the component that shows it."
+        },
+        {
+          "id": "composable",
+          "label": "In a composable",
+          "rule": "Fetch data in a composable; components call the composable."
+        },
+        {
+          "id": "store",
+          "label": "In a store",
+          "rule": "Fetch data in a store action; components read the store."
+        },
+        {
+          "id": "service",
+          "label": "In an API module",
+          "rule": "Fetch data through a plain API module; components and stores call it."
+        }
+      ],
+      "counts": {
+        "component": 5,
+        "composable": 3,
+        "store": 9,
+        "service": 0
+      },
+      "examples": {
+        "component": [
+          "resources/assets/js/components/layout/main-wrapper/sidebar/PlaylistSidebarItem.vue",
+          "resources/assets/js/components/profile-preferences/LastfmIntegration.vue",
+          "resources/assets/js/components/screens/GenreScreen.vue"
+        ],
+        "composable": [
+          "resources/assets/js/composables/useAlbumOrArtistEditForm.ts",
+          "resources/assets/js/composables/useErrorHandler.ts",
+          "resources/assets/js/composables/usePlaybackToggle.ts"
+        ],
+        "store": [
+          "resources/assets/js/stores/albumStore.ts",
+          "resources/assets/js/stores/artistStore.ts",
+          "resources/assets/js/stores/overviewStore.ts"
+        ],
+        "service": []
+      }
+    },
+    {
+      "id": "vue.vfor-key",
+      "title": "What v-for uses as a key",
+      "options": [
+        {
+          "id": "id",
+          "label": "The item's own id",
+          "rule": "Key v-for lists by a stable id from the item, never the index."
+        },
+        {
+          "id": "index",
+          "label": "The loop index",
+          "rule": "Key v-for lists by index."
+        }
+      ],
+      "counts": {
+        "id": 46,
+        "index": 16
+      },
+      "examples": {
+        "id": [
+          "resources/assets/js/components/auth/passkey/PasskeySettings.vue",
+          "resources/assets/js/components/embed/EmbedOptionsPanel.vue",
+          "resources/assets/js/components/embed/ThemeSelectBox.vue"
+        ],
+        "index": [
+          "resources/assets/js/components/album/AlbumTrackList.vue",
+          "resources/assets/js/components/layout/main-wrapper/sidebar/Sidebar.vue",
+          "resources/assets/js/components/playable/media-browser/MediaListViewSkeleton.vue"
+        ]
+      }
+    },
+    {
+      "id": "vue.test-library",
+      "title": "Which library component tests use",
+      "options": [
+        {
+          "id": "test-utils",
+          "label": "Vue Test Utils",
+          "rule": "Test components with Vitest and Vue Test Utils."
+        },
+        {
+          "id": "testing-library",
+          "label": "Testing Library",
+          "rule": "Test components with Vitest and Testing Library."
+        }
+      ],
+      "counts": {
+        "test-utils": 0,
+        "testing-library": 163
+      },
+      "examples": {
+        "test-utils": [],
+        "testing-library": [
+          "resources/assets/js/components/ai/AiAssistantScreen.spec.ts",
+          "resources/assets/js/components/ai/AiChatMessage.spec.ts",
+          "resources/assets/js/components/ai/AiSamplePrompts.spec.ts"
+        ]
+      }
+    },
+    {
+      "id": "vue.test-mount",
+      "title": "How tests mount a component",
+      "options": [
+        {
+          "id": "mount",
+          "label": "mount()",
+          "rule": "Mount components fully in tests with mount()."
+        },
+        {
+          "id": "shallow",
+          "label": "shallowMount()",
+          "rule": "Mount components with shallowMount() and stub children."
+        }
+      ],
+      "counts": {
+        "mount": 0,
+        "shallow": 0
+      },
+      "examples": {
+        "mount": [],
+        "shallow": []
+      }
+    },
+    {
+      "id": "vue.test-naming",
+      "title": "How test cases are declared",
+      "options": [
+        {
+          "id": "it",
+          "label": "it('does something')",
+          "rule": "Declare test cases with it('...')."
+        },
+        {
+          "id": "test",
+          "label": "test('does something')",
+          "rule": "Declare test cases with test('...')."
+        }
+      ],
+      "counts": {
+        "it": 250,
+        "test": 0
+      },
+      "examples": {
+        "it": [
+          "resources/assets/js/components/ai/AiAssistantScreen.spec.ts",
+          "resources/assets/js/components/ai/AiChatMessage.spec.ts",
+          "resources/assets/js/components/ai/AiSamplePrompts.spec.ts"
+        ],
+        "test": []
+      }
+    }
+  ],
+  "signals": {
+    "watch": 57,
+    "watchEffect": 0,
+    "computed": 266,
+    "tryCatch": 67,
+    "jsdocBlocks": 51,
+    "commentLines": 408,
+    "codeLines": 22517,
+    "composableFiles": 28
+  },
+  "commit": "b5a0069bcc20c67ba6aff429e7c59b4db7f8c73e"
+}

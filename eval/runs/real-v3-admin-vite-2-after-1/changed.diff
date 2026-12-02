@@ -1,0 +1,65 @@
+diff --git a/src/common/components/SearchMenu/Modal.vue b/src/common/components/SearchMenu/Modal.vue
+index 3fbd0d0..e717ab2 100644
+--- a/src/common/components/SearchMenu/Modal.vue
++++ b/src/common/components/SearchMenu/Modal.vue
+@@ -3,0 +4 @@ import { useDevice } from "@@/composables/useDevice"
++import { getSearchMenuHistory, setSearchMenuHistory } from "@@/utils/local-storage"
+@@ -37,0 +39,9 @@ const menus = computed(() => cloneDeep(usePermissionStore().routes))
++/** 最近访问的菜单 name（最新的在前） */
++const history = ref<string[]>(getSearchMenuHistory())
++
++/** 最近访问的菜单（过滤掉已不存在或无权限的菜单） */
++const historyMenus = computed(() => {
++  const flatMenus = flatTree(menus.value)
++  return history.value.flatMap(name => flatMenus.find(menu => menu.name === name) ?? [])
++})
++
+@@ -56,0 +67,6 @@ function flatTree(arr: RouteRecordRaw[], result: RouteRecordRaw[] = []) {
++/** 记录最近访问的菜单（最多 5 个） */
++function addHistory(name: string) {
++  history.value = [name, ...history.value.filter(item => item !== name)].slice(0, 5)
++  setSearchMenuHistory(history.value)
++}
++
+@@ -127,2 +142,0 @@ function handleEnter() {
+-  const { length } = result.value
+-  if (length === 0) return
+@@ -130 +144,3 @@ function handleEnter() {
+-  const path = result.value.find(item => item.name === name)?.path
++  // 没有搜索结果时，只有选中了最近访问的菜单才继续
++  if (result.value.length === 0 && !historyMenus.value.some(item => item.name === name)) return
++  const path = [...historyMenus.value, ...result.value].find(item => item.name === name)?.path
+@@ -137,0 +154 @@ function handleEnter() {
++  typeof name === "string" && addHistory(name)
+@@ -166,0 +184,9 @@ function handleReleaseUpOrDown() {
++    <template v-if="historyMenus.length > 0">
++      <p>最近访问</p>
++      <Result
++        v-model="activeRouteName"
++        :data="historyMenus"
++        :is-press-up-or-down="isPressUpOrDown"
++        @click="handleEnter"
++      />
++    </template>
+diff --git a/src/common/constants/cache-key.ts b/src/common/constants/cache-key.ts
+index 8b6fc64..532dab2 100644
+--- a/src/common/constants/cache-key.ts
++++ b/src/common/constants/cache-key.ts
+@@ -10,0 +11 @@ export class CacheKey {
++  static readonly SEARCH_MENU_HISTORY = `${SYSTEM_NAME}-search-menu-history-key`
+diff --git a/src/common/utils/local-storage.ts b/src/common/utils/local-storage.ts
+index 3e7b543..7f46878 100644
+--- a/src/common/utils/local-storage.ts
++++ b/src/common/utils/local-storage.ts
+@@ -81,0 +82,11 @@ export function setCachedViews(views: string[]) {
++
++// #region 搜索菜单最近访问
++export function getSearchMenuHistory() {
++  const json = localStorage.getItem(CacheKey.SEARCH_MENU_HISTORY)
++  return JSON.parse(json ?? "[]") as string[]
++}
++
++export function setSearchMenuHistory(names: string[]) {
++  localStorage.setItem(CacheKey.SEARCH_MENU_HISTORY, JSON.stringify(names))
++}
++// #endregion

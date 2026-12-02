@@ -1,0 +1,96 @@
+{
+  "description": "RealWorld example app: <script setup>, TypeScript, Pinia, Testing Library. Imports use a src/ alias. Template first.",
+  "writtenBy": "hand, from reading the source before scan-vue.mjs was run on it",
+  "habits": {
+    "vue.component-api": {
+      "status": "consistent",
+      "choice": "script-setup"
+    },
+    "vue.script-lang": {
+      "status": "consistent",
+      "choice": "ts"
+    },
+    "vue.props-declaration": {
+      "status": "consistent",
+      "choice": "type-based"
+    },
+    "vue.emits-declaration": {
+      "status": "consistent",
+      "choice": "typed"
+    },
+    "vue.v-model": {
+      "status": "silent"
+    },
+    "vue.object-state": {
+      "status": "consistent",
+      "choice": "reactive"
+    },
+    "vue.store-style": {
+      "status": "silent"
+    },
+    "vue.state-library": {
+      "status": "consistent",
+      "choice": "pinia"
+    },
+    "vue.block-order": {
+      "status": "consistent",
+      "choice": "template-first"
+    },
+    "vue.styling": {
+      "status": "consistent",
+      "choice": "scoped"
+    },
+    "vue.handler-naming": {
+      "status": "consistent",
+      "choice": "on"
+    },
+    "vue.file-naming": {
+      "status": "consistent",
+      "choice": "pascal"
+    },
+    "vue.folder-layout": {
+      "status": "consistent",
+      "choice": "by-type"
+    },
+    "vue.import-style": {
+      "status": "consistent",
+      "choice": "alias"
+    },
+    "vue.async-style": {
+      "status": "consistent",
+      "choice": "async-await"
+    },
+    "vue.fetch-location": {
+      "status": "split"
+    },
+    "vue.vfor-key": {
+      "status": "consistent",
+      "choice": "id"
+    },
+    "vue.test-library": {
+      "status": "consistent",
+      "choice": "testing-library"
+    },
+    "vue.test-mount": {
+      "status": "silent"
+    },
+    "vue.test-naming": {
+      "status": "consistent",
+      "choice": "it"
+    }
+  },
+  "read": {
+    "vue.composable-state": {
+      "choice": "refs"
+    },
+    "vue.loading-state": {
+      "choice": "flags"
+    },
+    "vue.error-reporting": {
+      "choice": "error-state"
+    },
+    "vue.auto-imports": {
+      "choice": "explicit"
+    }
+  }
+}

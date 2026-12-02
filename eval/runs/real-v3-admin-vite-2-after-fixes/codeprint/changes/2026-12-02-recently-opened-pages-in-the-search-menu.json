@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-02",
+  "feature": "Recently opened pages in the search menu",
+  "cap": 3,
+  "edits": [
+    {
+      "op": "replace",
+      "habitId": "vue.composable-extraction",
+      "before": {
+        "status": "guessed",
+        "choice": "inline",
+        "confidence": 0.38
+      },
+      "after": {
+        "status": "confirmed",
+        "choice": "extract",
+        "confidence": 0.8
+      },
+      "reason": "chose \"Extract into a composable early\"",
+      "sourceAnswerId": "q1"
+    }
+  ],
+  "learned": [
+    "Now sure: move anything beyond wiring (fetching, derived state, handlers) into a useX composable straight away."
+  ]
+}

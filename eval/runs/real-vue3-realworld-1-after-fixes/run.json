@@ -1,0 +1,275 @@
+{
+  "task": "real-vue3-realworld-1",
+  "repo": {
+    "url": "https://github.com/mutoe/vue3-realworld-example-app",
+    "commit": "741c215ef0f674f90fcb03c5493a1b3a3a7f1b03",
+    "licence": "MIT"
+  },
+  "stack": {
+    "vue": "^3.5.32",
+    "typescript": true,
+    "pinia": true,
+    "vuex": false,
+    "utilityCss": false,
+    "autoImports": false,
+    "vitest": true,
+    "aliases": [
+      "src"
+    ]
+  },
+  "handWritten": false,
+  "prompt": "/codeprint:codeprint Add a 'Save for later' bookmark button to each article preview. Keep the saved slugs in the browser with a Pinia store, and show how many are saved next to the user's name in the navigation bar.",
+  "model": "default",
+  "date": "2026-12-02",
+  "claudeVersion": "2.1.334",
+  "answersFile": "eval/answers/real-vue3-realworld-1.json",
+  "allowedTools": "Read,Edit,Write,Glob,Grep,Skill,Bash(node:*),Bash(npm:*),Bash(npx:*),Bash(pnpm:*),Bash(git:*),Bash(ls:*),Bash(mkdir:*),Bash(cat:*),Bash(cp:*)",
+  "permissionMode": "acceptEdits",
+  "confirmed": {
+    "vue.store-style": "options",
+    "vue.composable-extraction": "inline"
+  },
+  "checks": {
+    "exitCode": 0,
+    "timedOut": false,
+    "batchValid": true,
+    "questions": 3,
+    "guessed": 1,
+    "typecheck": {
+      "ok": true,
+      "command": "pnpm run --silent type-check",
+      "tail": ""
+    },
+    "lint": {
+      "ok": true,
+      "command": "npx eslint .",
+      "tail": ""
+    },
+    "test": {
+      "ok": true,
+      "command": "npx vitest run --coverage.enabled=false",
+      "tail": "RUN  v4.1.4 <repo>\n\n\n Test Files  26 passed (26)\n      Tests  69 passed (69)\n   Start at  13:52:32\n   Duration  7.19s (transform 1.34s, setup 1.18s, import 8.23s, tests 2.05s, environment 6.15s)"
+    },
+    "profileWritten": true,
+    "conventionsWritten": true,
+    "changesFiles": [
+      "2026-12-02-save-for-later-bookmarks-on-article-previews.json"
+    ],
+    "claudeMdChanged": false,
+    "claudeMdImport": "unasked"
+  },
+  "stats": {
+    "turns": 48,
+    "costUsd": 1.2140357999999998,
+    "durationSeconds": 164,
+    "usage": {
+      "input": 50,
+      "output": 15414,
+      "cacheRead": 1920659,
+      "cacheWrite": 65178
+    },
+    "resultSubtype": "success",
+    "isError": false
+  },
+  "skillListed": true,
+  "permissionDenials": [
+    {
+      "tool": "Bash",
+      "input": "{\"command\":\"python3 - <<'EOF'\\nimport json\\np='.codeprint/tmp/batch.json'\\nb=json.load(open(p))\\nq=b['questions'][1]\\nq['guess']=0\\nq['options'][1]['code']=q['options'][1]['code'].rstrip('\\\\n')\\nq3=b['questions'][2]\\nq3['options'][1]['code']=q3['options'][1]['code'].rstrip('\\\\n')\\njson.dump(b,open(p"
+    }
+  ],
+  "toolErrors": [
+    "This command requires approval"
+  ],
+  "toolUses": [
+    {
+      "tool": "Read",
+      "detail": "<plugin>/skills/codeprint/reference/workflow.md"
+    },
+    {
+      "tool": "Bash",
+      "detail": "ls .codeprint 2>/dev/null; cat package.json | head -40; ls src src/components src/store src/utils"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/scan-vue.mjs\" . --out .codeprint/tmp/scan.json"
+    },
+    {
+      "tool": "Read",
+      "detail": "<repo>/src/components/ArticlesListArticlePreview.vue"
+    },
+    {
+      "tool": "Read",
+      "detail": "<repo>/src/components/AppNavigation.vue"
+    },
+    {
+      "tool": "Read",
+      "detail": "<repo>/src/store/user.ts"
+    },
+    {
+      "tool": "Read",
+      "detail": "<repo>/src/utils/storage.ts"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" merge-scan --profile .codeprint/profile.json --scan .codeprint/tmp/scan.json --write"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" open --profile .codeprint/profile.json --files src/store/saved-articles.ts,src/store/saved-articles.spec.ts,src/components/ArticlesListArticlePreview.vue,src/components/AppNavigation.vue,src/components/ArticlesListArticlePreview.spec.t"
+    },
+    {
+      "tool": "Grep",
+      "detail": "template-conditions|composable-extraction|loading-state|error-reporting"
+    },
+    {
+      "tool": "Bash",
+      "detail": "ls src/composable src/pages; cat src/composable/use-favorite-article.ts src/utils/use-async.ts; grep -rn \"v-if\\|:class\\|:disabled\\|catch\\|alert\\|errors\" src/components/*.vue src/pages/*.vue | head -60"
+    },
+    {
+      "tool": "Read",
+      "detail": "<plugin>/skills/codeprint/stacks/vue.md"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" read --profile .codeprint/profile.json --habit vue.template-conditions --counts computed=4,inline=4 --examples src/components/ArticleDetailMeta.vue,src/pages/Profile.vue,src/pages/Login.vue,src/pages/EditArticle.vue --write"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" read --profile .codeprint/profile.json --habit vue.composable-extraction --counts extract=4,inline=3 --examples src/composable/use-favorite-article.ts,src/composable/use-follow-profile.ts,src/pages/Login.vue --write"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" read --profile .codeprint/profile.json --habit vue.loading-state --counts flags=4 --examples src/utils/use-async.ts,src/components/ArticlesList.vue,src/components/ArticleDetailMeta.vue --write"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" read --profile .codeprint/profile.json --habit vue.error-reporting --counts error-state=3 --examples src/pages/Login.vue,src/pages/Register.vue,src/pages/Settings.vue --write"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" open --profile .codeprint/profile.json --files src/store/saved-articles.ts,src/store/saved-articles.spec.ts,src/components/ArticlesListArticlePreview.vue,src/components/AppNavigation.vue,src/components/ArticlesListArticlePreview.spec.t"
+    },
+    {
+      "tool": "Read",
+      "detail": "<plugin>/skills/codeprint/reference/question-design.md"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/.codeprint/tmp/batch.json"
+    },
+    {
+      "tool": "Bash",
+      "detail": "python3 - <<'EOF'\nimport json\np='.codeprint/tmp/batch.json'\nb=json.load(open(p))\nq=b['questions'][1]\nq['guess']=0\nq['options'][1]['code']=q['options'][1]['code'].rstrip('\\n')\nq3=b['questions'][2]\nq3['options'][1]['code']=q3['options'][1]['code'].rstrip('\\n')\njson.dump(b,open(p,'w'),indent=2)\nEOF"
+    },
+    {
+      "tool": "Read",
+      "detail": "<repo>/.codeprint/tmp/batch.json"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/.codeprint/tmp/batch.json"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/.codeprint/tmp/batch.json"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/.codeprint/tmp/batch.json"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/scorer.mjs\" ask --batch .codeprint/tmp/batch.json --answers guess --out .codeprint/tmp/answers.json"
+    },
+    {
+      "tool": "Bash",
+      "detail": "cat src/components/AppNavigation.spec.ts src/components/ArticlesListArticlePreview.spec.ts src/utils/storage.spec.ts; sed -n 1,80p src/utils/test/test.utils.ts; cat src/setup-tests.ts"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/src/store/saved-articles.ts"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/src/store/saved-articles.spec.ts"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/components/ArticlesListArticlePreview.vue"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/components/ArticlesListArticlePreview.vue"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/components/ArticlesListArticlePreview.vue"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/components/AppNavigation.vue"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/components/AppNavigation.vue"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/components/AppNavigation.vue"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/components/AppNavigation.vue"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/components/AppNavigation.vue"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/components/AppNavigation.spec.ts"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/components/ArticlesListArticlePreview.spec.ts"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/components/ArticlesListArticlePreview.spec.ts"
+    },
+    {
+      "tool": "Bash",
+      "detail": "npx eslint --fix src/store src/components/AppNavigation.vue src/components/AppNavigation.spec.ts src/components/ArticlesListArticlePreview.vue src/components/ArticlesListArticlePreview.spec.ts 2>&1 | tail -20; pnpm type-check 2>&1 | tail -15; pnpm test:unit 2>&1 | tail -15"
+    },
+    {
+      "tool": "Bash",
+      "detail": "pnpm test:unit 2>&1 | grep -E \"Test Files|Tests |FAIL|✗|×\" | head; git diff --stat"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" apply --profile .codeprint/profile.json --answers .codeprint/tmp/answers.json --write"
+    },
+    {
+      "tool": "Bash",
+      "detail": "grep -n \"\" src/pages/Login.vue | sed -n 70,100p"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" example --profile .codeprint/profile.json --habit vue.composable-extraction --file src/pages/Login.vue --lines 77-81 --write"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" example --profile .codeprint/profile.json --habit vue.store-style --file src/store/saved-articles.ts --lines 6-13 --write"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" render --profile .codeprint/profile.json --out .codeprint/conventions.md"
+    },
+    {
+      "tool": "Bash",
+      "detail": "grep -n \"isSaved = computed\\|savedCount\\|v-if=\\\"link.badge\\\"\" src/components/ArticlesListArticlePreview.vue src/components/AppNavigation.vue; grep -n \"slugs:\" src/store/saved-articles.ts"
+    }
+  ],
+  "note": ""
+}

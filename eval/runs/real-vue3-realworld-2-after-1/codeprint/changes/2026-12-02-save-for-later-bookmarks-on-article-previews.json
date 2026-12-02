@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-02",
+  "feature": "Save-for-later bookmarks on article previews",
+  "cap": 3,
+  "edits": [
+    {
+      "op": "replace",
+      "habitId": "vue.store-style",
+      "before": {
+        "status": "silent",
+        "choice": "setup",
+        "confidence": 0.2
+      },
+      "after": {
+        "status": "confirmed",
+        "choice": "options",
+        "confidence": 0.8
+      },
+      "reason": "chose \"Option stores (state/getters/actions)\"",
+      "sourceAnswerId": "q1"
+    }
+  ],
+  "learned": [
+    "Now sure: write Pinia stores as option stores with state, getters and actions."
+  ]
+}

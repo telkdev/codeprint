@@ -1,0 +1,6 @@
+{
+  "id": "real-vue3-realworld-2",
+  "real": "vue3-realworld",
+  "prompt": "When the popular tags fail to load, show 'Could not load tags' with a Retry button in the sidebar instead of an empty box, and show 'Loading tags...' while they load.",
+  "touches": ["vue.fetch-location", "vue.loading-state", "vue.error-reporting", "vue.composable-state", "vue.async-style", "vue.handler-naming", "vue.template-conditions", "vue.test-library", "vue.test-naming"]
+}

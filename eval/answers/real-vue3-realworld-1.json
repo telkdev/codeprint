@@ -1,0 +1,5 @@
+{
+  "vue.store-style": "options",
+  "vue.composable-extraction": "inline",
+  "vue.test-mount": "guess"
+}

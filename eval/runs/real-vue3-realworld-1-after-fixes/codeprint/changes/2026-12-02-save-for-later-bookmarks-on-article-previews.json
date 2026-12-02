@@ -1,0 +1,60 @@
+{
+  "date": "2026-12-02",
+  "feature": "Save-for-later bookmarks on article previews",
+  "cap": 5,
+  "edits": [
+    {
+      "op": "replace",
+      "habitId": "vue.store-style",
+      "before": {
+        "status": "silent",
+        "choice": "setup",
+        "confidence": 0.2
+      },
+      "after": {
+        "status": "confirmed",
+        "choice": "options",
+        "confidence": 0.8
+      },
+      "reason": "chose \"Option stores (state/getters/actions)\"",
+      "sourceAnswerId": "q1"
+    },
+    {
+      "op": "replace",
+      "habitId": "vue.composable-extraction",
+      "before": {
+        "status": "split",
+        "choice": "extract",
+        "confidence": 0.29
+      },
+      "after": {
+        "status": "confirmed",
+        "choice": "inline",
+        "confidence": 0.8
+      },
+      "reason": "chose \"Inline until a second component needs it\"",
+      "sourceAnswerId": "q2"
+    },
+    {
+      "op": "replace",
+      "habitId": "vue.template-conditions",
+      "before": {
+        "status": "split",
+        "choice": "inline",
+        "confidence": 0.25
+      },
+      "after": {
+        "status": "guessed",
+        "choice": "computed",
+        "confidence": 0.3
+      },
+      "reason": "not answered; went with best guess \"A named computed flag\"",
+      "sourceAnswerId": "q3"
+    }
+  ],
+  "learned": [
+    "Now sure: write Pinia stores as option stores with state, getters and actions.",
+    "Now sure: keep logic in the component until a second component needs it; then move it to a composable.",
+    "Best guess for now: give template conditions a name with a computed (v-if=\"canEdit\"). Not confirmed."
+  ]
+}

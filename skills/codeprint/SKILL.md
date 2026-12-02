@@ -14,10 +14,10 @@ Request: `$ARGUMENTS`
 
 | Request starts with | Do |
 | --- | --- |
-| `scan` | Steps 1-2 only, then show a short summary of what the repo answers and what it leaves open. |
+| `scan` | Stage A only, then show a short summary of what the repo answers and what it leaves open. |
 | `review` | The review flow in [reference/workflow.md](reference/workflow.md#review). |
 | `profile` | Run `node "${CLAUDE_SKILL_DIR}/scripts/profile.mjs" show --profile .codeprint/profile.json` and retell it in plain words, without the ids. Change nothing. |
-| anything else | It is a feature. Run all seven steps below. |
+| anything else | It is a feature. Run stages A to D below. |
 | nothing | Ask what to build. |
 
 ## The rule everything else serves
@@ -26,16 +26,18 @@ Request: `$ARGUMENTS`
 
 - **Read before asking.** Never ask what the repo already answers consistently.
 - **One batch, up front.** Every question for this feature is asked together, right after the plan is agreed and before any code is written. Never ask a style question in the middle of the work.
-- **A hard budget.** At most 5 questions per feature (`budget` in the profile), the ones that change the code most. Everything else gets your best guess.
+- **A hard budget, used.** At most 5 questions per feature (`budget` in the profile). `profile.mjs open` fills it with the open habits this feature touches, the ones that change the code most first. Everything else gets your best guess.
 - **Every question has a pre-selected best guess**, one plain sentence on why you ask, and one on what it changes.
 - **Always an exit.** Unanswered, skipped or timed out means: proceed with the guess, record it as a guess, do not ask again during this feature.
 - **Nobody to answer?** If you have no AskUserQuestion tool (as in `claude -p`), nobody can reply during this run. Never end your turn to wait for a yes or an answer: state the plan, go on, take the best guesses, and say so in the summary.
 - **Review later.** Guesses are listed at the end with `file:line` pointers. Correcting them is optional and never blocks.
-- **Plain language.** To the developer, say "habit", "question", "your style". Never "hypothesis", "dimension", "profile", "batch", "confidence score".
+- **Plain language.** To the developer, say "habit", "question", "your style", "settled", "mixed", "no examples". Never "hypothesis", "dimension", "profile", "batch", "confidence score", "split", "silent".
 
-## Steps
+## Stages
 
-Details for every step are in [reference/workflow.md](reference/workflow.md). Read it before the first run in a session.
+A run has four stages, the same four the README and the question page show. Show each stage's line in your own message as you reach it, because tool output is often folded away: copy the line a script printed, or write it from the template in [reference/workflow.md](reference/workflow.md#stage-lines). Details for every stage are in the workflow. Read it before the first run in a session.
+
+### A · Read
 
 1. **Detect the stack** from `package.json`. Vue 3: use [stacks/vue.md](stacks/vue.md). Anything else: say in one line that only general habits are covered, and continue with those.
 2. **Scan** if `.codeprint/profile.json` is missing or its `scannedAt` is over 14 days old:
@@ -45,30 +47,46 @@ Details for every step are in [reference/workflow.md](reference/workflow.md). Re
    node "${CLAUDE_SKILL_DIR}/scripts/profile.mjs" merge-scan --profile .codeprint/profile.json --scan .codeprint/tmp/scan.json --write
    ```
 
-   `merge-scan` prints every habit grouped by what is known, with its id; you do not need to read `profile.json`. It also creates `.codeprint/.gitignore`. The scan is regex counting. For the habits this feature touches, open two or three of the example files it lists and check the counts mean what they say. For the habits it cannot count (the catalog says which), read the code and record what you saw with `profile.mjs read`, as in the workflow.
+   `merge-scan` prints the A line, then every habit grouped by what is known, with its id. The scan is regex counting: for the habits this feature touches, open two or three of the example files it lists and check the counts mean what they say. Also read the repo's own notes on style (`CLAUDE.md`, `AGENTS.md`, `.cursor/rules/`): where they say something the counts do not, say so in the question's "why".
+
+### B · Ask
+
 3. **Plan the feature** briefly: the files to add and change. Get a yes with AskUserQuestion ("Go ahead", or their correction). Nobody to answer: state the plan and go on.
-4. **Ask once.** Pick the open habits this feature touches, keep the top ones within budget, and write `.codeprint/tmp/batch.json` with the Write tool following [reference/question-design.md](reference/question-design.md). Each option is the real code you are about to write. Then:
+4. **List what is open**, with the planned files and the request:
+
+   ```bash
+   node "${CLAUDE_SKILL_DIR}/scripts/profile.mjs" open --profile .codeprint/profile.json --files <file,file,...> --feature "<the request>"
+   ```
+
+   If it lists habits to read first, read them and record each with `profile.mjs read` (workflow, stage A), then run `open` again. Then write one question for every habit on its "Ask" list. Drop one only if this feature does not do that thing at all, or both options would give the same code; say which and why in one line. Everything else takes its best guess.
+5. **Ask once.** Write `.codeprint/tmp/batch.json` with the Write tool following [reference/question-design.md](reference/question-design.md). Each option is the real code you are about to write, and the options differ only in the habit asked about. Then:
 
    ```bash
    node "${CLAUDE_SKILL_DIR}/scripts/scorer.mjs" ask --batch .codeprint/tmp/batch.json --profile .codeprint/profile.json --timeout 540 --out .codeprint/tmp/answers.json
    ```
 
-   Run it with a 600000 ms tool timeout: it blocks until the developer answers in the browser. Exit 0 means `answers.json` is complete (anything unanswered already holds the best guess). Exit 2 means no browser can be opened here: ask the same questions with AskUserQuestion, write the replies to `.codeprint/tmp/replies.json` and run the same command with `--answers .codeprint/tmp/replies.json` (format in the workflow). Do the same, without the browser, if the request contains `--terminal`. Nobody to answer: run it with `--answers guess`. If nothing is open for this feature, skip this step and say so in one line.
-5. **Build** the feature: settled habits, then the answers, then your guesses. Run the repo's own lint and tests.
-6. **Record what you learned**:
+   Run it with a 600000 ms tool timeout: it blocks until the developer answers in the browser. Exit 0 means `answers.json` is complete. Exit 1 means the batch was refused: fix what it lists and run it again. Exit 2 means no browser can be opened here: ask the same questions with AskUserQuestion, write the replies to `.codeprint/tmp/replies.json` and run the same command with `--answers .codeprint/tmp/replies.json` (format in the workflow). Do the same, without the browser, if the request contains `--terminal`. Nobody to answer: run it with `--answers guess`. If `open` listed nothing to ask, skip this and print its B line.
+
+### C · Build
+
+6. **Build** the feature: settled habits, then the answers, then your guesses. Follow the repo's own notes too. Run the repo's own lint, type check and tests. Print the C line.
+
+### D · Remember
+
+7. **Record what you learned**:
 
    ```bash
    node "${CLAUDE_SKILL_DIR}/scripts/profile.mjs" apply --profile .codeprint/profile.json --answers .codeprint/tmp/answers.json --write
    node "${CLAUDE_SKILL_DIR}/scripts/profile.mjs" render --profile .codeprint/profile.json --out .codeprint/conventions.md
    ```
 
-   For an answer the developer wrote themselves, add `--own <question id>=<option id>` to `apply` (see the workflow). `apply` changes the profile only through a short list of edits, each tied to one answer, and saves that list under `.codeprint/changes/`. If nothing was asked, skip `apply` but still run `render`: every run leaves an up-to-date `conventions.md`. On the very first run, offer once to add the line `@.codeprint/conventions.md` to `CLAUDE.md`. Never edit `CLAUDE.md` otherwise, and never without a yes: with nobody to answer, leave `claudeMdImport` as it is and mention the line in the summary.
-7. **Summarise**: what shipped, the "What I learned this time" lines that `apply` printed, and "Decisions I made for you": each guess with a `file:line` pointer and the reminder that `/codeprint:codeprint review` can correct any of them.
+   `apply` prints the D line and "What I learned this time". For an answer the developer wrote themselves, add `--own <question id>=<option id>` (see the workflow). If nothing was asked, skip `apply` but still run `render`. On the very first run, offer once to add the line `@.codeprint/conventions.md` to `CLAUDE.md`. Never edit `CLAUDE.md` otherwise, and never without a yes: with nobody to answer, leave `claudeMdImport` as it is and mention the line in the summary.
+8. **Summarise**, starting with the D line: what shipped, the "What I learned this time" lines, and "Decisions I made for you": each guess with a `file:line` pointer and the reminder that `/codeprint:codeprint review` can correct any of them.
 
 ## Files
 
-- `${CLAUDE_SKILL_DIR}/scripts/`: `scan-vue.mjs`, `scorer.mjs`, `profile.mjs`. Node 18+, no dependencies. Each prints usage when run without arguments. Run them exactly as written above: one command per Bash call, from the repo root, with no `cd`, no `; echo $?` and no shell variables, so they match the skill's `allowed-tools` and run without a permission prompt. The `.codeprint/` paths are relative to the repo root, so never `cd` elsewhere during the skill (the shell keeps its directory between calls); read files with Read, or by path.
-- [reference/workflow.md](reference/workflow.md): each step in detail, the terminal fallback, review, the CLAUDE.md offer.
+- `${CLAUDE_SKILL_DIR}/scripts/`: `scan-vue.mjs`, `scorer.mjs`, `profile.mjs` (and the modules they import). Node 18+, no dependencies. Each prints usage when run without arguments. Run them exactly as written above: one command per Bash call, from the repo root, with no `cd`, no `; echo $?` and no shell variables, so they match the skill's `allowed-tools` and run without a permission prompt. The `.codeprint/` paths are relative to the repo root, so never `cd` elsewhere during the skill (the shell keeps its directory between calls); read files with Read, or by path.
+- [reference/workflow.md](reference/workflow.md): each stage in detail, the stage lines, the terminal fallback, review, the CLAUDE.md offer.
 - [reference/question-design.md](reference/question-design.md): choosing and writing questions, the batch format.
 - [reference/profile-format.md](reference/profile-format.md): the profile, how answers change it, the conventions file.
 - [stacks/vue.md](stacks/vue.md): the Vue 3 habits. [stacks/node.md](stacks/node.md): planned, not usable yet.

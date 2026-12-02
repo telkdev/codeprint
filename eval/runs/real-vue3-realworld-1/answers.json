@@ -1,0 +1,23 @@
+{
+  "feature": "Save-for-later bookmarks on article previews",
+  "status": "submitted",
+  "elapsedSeconds": 0,
+  "answers": [
+    {
+      "id": "q1",
+      "habitId": "vue.store-style",
+      "trait": "writing Pinia stores",
+      "kind": "pick",
+      "source": "pick",
+      "choice": 1,
+      "value": "options",
+      "label": "Options store (state, getters, actions)",
+      "guess": {
+        "choice": 0,
+        "value": "setup",
+        "label": "Setup store (a function)"
+      }
+    }
+  ],
+  "guessed": []
+}

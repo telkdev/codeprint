@@ -1,0 +1,54 @@
+{
+  "feature": "Add a Notes page",
+  "budget": 5,
+  "questions": [
+    {
+      "id": "q1",
+      "habitId": "vue.async-style",
+      "title": "How should the Notes page wait for its API calls?",
+      "why": "Your repo does both: 5 files use .then() chains, 4 use async/await.",
+      "affects": "Decides how loading, creating and deleting notes are written in src/pages/notes/index.vue.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": ".then() chains",
+          "value": "then",
+          "lang": "ts",
+          "code": "function getTableData() {\n  loading.value = true\n  getNoteDataApi({\n    currentPage: paginationData.currentPage,\n    size: paginationData.pageSize\n  }).then(({ data }) => {\n    paginationData.total = data.total\n    tableData.value = data.list\n  }).catch(() => {\n    tableData.value = []\n  }).finally(() => {\n    loading.value = false\n  })\n}"
+        },
+        {
+          "label": "async/await",
+          "value": "async-await",
+          "lang": "ts",
+          "code": "async function getTableData() {\n  loading.value = true\n  try {\n    const { data } = await getNoteDataApi({\n      currentPage: paginationData.currentPage,\n      size: paginationData.pageSize\n    })\n    paginationData.total = data.total\n    tableData.value = data.list\n  } catch {\n    tableData.value = []\n  } finally {\n    loading.value = false\n  }\n}"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "writing async code"
+    },
+    {
+      "id": "q2",
+      "habitId": "vue.object-state",
+      "title": "How should the add-note dialog hold its form?",
+      "why": "Your repo does both: 5 files use reactive() for objects, 1 uses ref(); your CRUD example and Vue rules use ref() for dialog forms.",
+      "affects": "Decides how the add-note form in src/pages/notes/index.vue is declared, reset and submitted.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "A ref() holding the form object",
+          "value": "ref",
+          "lang": "ts",
+          "code": "const formData = ref<CreateNoteRequestData>(cloneDeep(DEFAULT_FORM_DATA))\n\nfunction handleCreate() {\n  formRef.value?.validate((valid) => {\n    if (!valid) return\n    createNoteDataApi(formData.value)\n  })\n}\n\nfunction resetForm() {\n  formRef.value?.clearValidate()\n  formData.value = cloneDeep(DEFAULT_FORM_DATA)\n}"
+        },
+        {
+          "label": "A reactive() form object",
+          "value": "reactive",
+          "lang": "ts",
+          "code": "const formData = reactive<CreateNoteRequestData>(cloneDeep(DEFAULT_FORM_DATA))\n\nfunction handleCreate() {\n  formRef.value?.validate((valid) => {\n    if (!valid) return\n    createNoteDataApi(formData)\n  })\n}\n\nfunction resetForm() {\n  formRef.value?.clearValidate()\n  Object.assign(formData, cloneDeep(DEFAULT_FORM_DATA))\n}"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "holding form state"
+    }
+  ]
+}

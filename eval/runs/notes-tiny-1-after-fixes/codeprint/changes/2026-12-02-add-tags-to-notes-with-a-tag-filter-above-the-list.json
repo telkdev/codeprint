@@ -1,0 +1,77 @@
+{
+  "date": "2026-12-02",
+  "feature": "Add tags to notes, with a tag filter above the list",
+  "cap": 6,
+  "edits": [
+    {
+      "op": "replace",
+      "habitId": "vue.folder-layout",
+      "before": {
+        "status": "silent",
+        "choice": "by-type",
+        "confidence": 0.2
+      },
+      "after": {
+        "status": "guessed",
+        "choice": "by-type",
+        "confidence": 0.3
+      },
+      "reason": "not answered; went with best guess \"Grouped by type\"",
+      "sourceAnswerId": "q1"
+    },
+    {
+      "op": "replace",
+      "habitId": "vue.props-declaration",
+      "before": {
+        "status": "silent",
+        "choice": "type-based",
+        "confidence": 0.2
+      },
+      "after": {
+        "status": "confirmed",
+        "choice": "type-based",
+        "confidence": 0.8
+      },
+      "reason": "chose \"Props typed with a TypeScript type\"",
+      "sourceAnswerId": "q2"
+    },
+    {
+      "op": "add",
+      "habitId": "vue.v-model",
+      "before": {
+        "status": "silent",
+        "choice": null,
+        "confidence": 0
+      },
+      "after": {
+        "status": "guessed",
+        "choice": "define-model",
+        "confidence": 0.3
+      },
+      "reason": "not answered; went with best guess \"defineModel()\"",
+      "sourceAnswerId": "q3"
+    },
+    {
+      "op": "replace",
+      "habitId": "vue.styling",
+      "before": {
+        "status": "silent",
+        "choice": "scoped",
+        "confidence": 0.2
+      },
+      "after": {
+        "status": "guessed",
+        "choice": "scoped",
+        "confidence": 0.3
+      },
+      "reason": "not answered; went with best guess \"Scoped CSS\"",
+      "sourceAnswerId": "q4"
+    }
+  ],
+  "learned": [
+    "Best guess for now: put components under components/, composables under composables/, stores under stores/. Not confirmed.",
+    "Now sure: declare props with a TypeScript type: defineProps<Props>().",
+    "Best guess for now: support v-model with defineModel(). Not confirmed.",
+    "Best guess for now: style components with <style scoped>. Not confirmed."
+  ]
+}

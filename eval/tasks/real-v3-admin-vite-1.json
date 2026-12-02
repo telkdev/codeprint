@@ -1,0 +1,6 @@
+{
+  "id": "real-v3-admin-vite-1",
+  "real": "v3-admin-vite",
+  "prompt": "Add a Notes page: a table of notes loaded from a new notes API module (list, create, delete), a dialog to add a note, and a menu entry for it.",
+  "touches": ["vue.fetch-location", "vue.folder-layout", "vue.vfor-key", "vue.async-style", "vue.object-state", "vue.loading-state", "vue.error-reporting", "vue.handler-naming", "vue.import-style", "vue.styling", "vue.file-naming", "vue.composable-extraction", "vue.template-conditions"]
+}

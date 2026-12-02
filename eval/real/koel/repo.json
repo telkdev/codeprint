@@ -1,0 +1,8 @@
+{
+  "slug": "koel",
+  "url": "https://github.com/koel/koel",
+  "commit": "b5a0069bcc20c67ba6aff429e7c59b4db7f8c73e",
+  "licence": "MIT",
+  "heldOut": true,
+  "note": "Scan only. Sparse clone of resources/assets/js plus the root files; not installed, no features built."
+}

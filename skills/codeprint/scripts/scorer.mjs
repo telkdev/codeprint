@@ -33,6 +33,7 @@ import { parseArgs } from 'node:util';
 import { validateBatch, buildResult } from './batch.mjs';
 import { answersFromFile } from './answers-file.mjs';
 import { styleSummary } from './profile-core.mjs';
+import { minutes } from './touches.mjs';
 
 const UI_DIR = new URL('../ui/', import.meta.url);
 const UI_FILES = {
@@ -281,6 +282,8 @@ async function main(argv) {
       writeFileSync(values.out, `${JSON.stringify(result, null, 2)}\n`);
     }
     print(result);
+    const guessed = result.guessed.length;
+    process.stderr.write(`B · Ask — ${result.answers.length - guessed} answered, ${guessed} left to the best guess\n`);
   };
 
   // An answers file named by whoever started the run beats "guess": guess only means nobody is at the keyboard.
@@ -297,7 +300,7 @@ async function main(argv) {
   if (cannotOpen) return noBrowser(cannotOpen);
 
   const scorer = await startScorer({ batch, port, timeoutMs: timeout * 1000 });
-  process.stderr.write(`codeprint: questions are open at ${scorer.url}\n`);
+  process.stderr.write(`B · Ask — ${batch.questions.length} question${batch.questions.length === 1 ? '' : 's'}, ${minutes(batch.questions.length)}; the page is open at ${scorer.url}\n`);
 
   let gaveUp = null;
   if (open) {

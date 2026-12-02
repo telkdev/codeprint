@@ -10,6 +10,30 @@ export const LANGS = ['vue', 'ts', 'js', 'html', 'css', 'text'];
 // Options should be real code for the feature, short enough to compare at a glance.
 const MIN_LINES = 5;
 const MAX_LINES = 25;
+// Below this, an option is a snippet, not the code about to be written.
+const HARD_MIN_LINES = 4;
+// Above this share of differing lines, two options are not "the same code with one thing changed".
+export const MAX_DIFFERING_SHARE = 0.75;
+// Habits whose options reshape the whole snippet: a setup store and an option store share almost
+// no lines, and that is still one difference. For these the options only have to share something
+// (the same names, the same first line), which still catches two unrelated pieces of code.
+export const WHOLE_SHAPE = new Set(['vue.component-api', 'vue.store-style', 'vue.composable-state', 'vue.state-library', 'vue.test-library', 'vue.fetch-location', 'vue.composable-extraction', 'vue.folder-layout']);
+
+/**
+ * How much two or three options differ, line by line (trimmed). A line differs when
+ * some other option does not have it. Same rule as the marked lines on the page.
+ * @returns {{ differing: number, lines: number, share: number }}
+ */
+export function optionDifference(codes) {
+  const lists = codes.map((code) => code.trimEnd().split('\n').map((l) => l.trim()).filter(Boolean));
+  const sets = lists.map((list) => new Set(list));
+  let differing = 0;
+  lists.forEach((list, i) => list.forEach((line) => {
+    if (sets.some((set, j) => j !== i && !set.has(line))) differing += 1;
+  }));
+  const lines = lists.reduce((sum, list) => sum + list.length, 0);
+  return { differing, lines, share: lines ? differing / lines : 0 };
+}
 const MAX_OWN_LENGTH = 20000;
 
 const isText = (v) => typeof v === 'string' && v.trim().length > 0;
@@ -75,11 +99,22 @@ export function validateBatch(batch) {
       if (o.value !== undefined && !isText(o.value)) fail(`${oat}.value: must be text`);
       if (isText(o.code)) {
         const lines = o.code.trimEnd().split('\n').length;
-        if (lines < MIN_LINES || lines > MAX_LINES) {
+        if (o.code.trimEnd().split('\n').filter((l) => l.trim()).length < HARD_MIN_LINES) {
+          fail(`${oat}.code: ${lines} lines is a snippet; show the real code for this feature, ${MIN_LINES}-${MAX_LINES} lines`);
+        } else if (lines < MIN_LINES || lines > MAX_LINES) {
           warnings.push(`${oat}.code: ${lines} lines; aim for ${MIN_LINES}-${MAX_LINES} so it can be compared at a glance`);
         }
       }
     });
+
+    // Options must be the same code with one thing changed, or the answer says nothing about the habit.
+    if (q.kind === 'pick' && options.length >= 2 && options.every((o) => o && isText(o.code))) {
+      const { differing, lines, share } = optionDifference(options.map((o) => o.code));
+      if (differing === 0) fail(`${at}.options: the options are the same code; they must differ in the habit being asked about`);
+      else if (WHOLE_SHAPE.has(q.habitId) ? differing === lines : share > MAX_DIFFERING_SHARE) {
+        fail(`${at}.options: ${differing} of ${lines} lines differ; keep everything but the one thing being asked the same (same names, same order), so only the lines that show the habit differ`);
+      }
+    }
 
     const guess = q.guess ?? (q.kind === 'rate' ? 0 : undefined);
     if (!Number.isInteger(guess) || guess < 0 || guess >= Math.max(options.length, 1)) {

@@ -1,0 +1,31 @@
+{
+  "feature": "Recently opened pages in the search menu",
+  "budget": 5,
+  "questions": [
+    {
+      "id": "q1",
+      "habitId": "vue.composable-extraction",
+      "title": "Should the recent-pages logic stay in the search modal, or get its own composable?",
+      "why": "Your common/composables are all shared helpers (useTheme, usePagination...), and SearchMenu keeps its own logic inside Modal.vue; an earlier feature guessed 'inline' and nobody has confirmed it.",
+      "affects": "Decides whether a new useSearchHistory.ts file exists or the 15 lines live in SearchMenu/Modal.vue.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "Inline in the component until a second one needs it",
+          "value": "inline",
+          "lang": "ts",
+          "code": "// src/common/components/SearchMenu/Modal.vue\nimport { getSearchMenuHistory, setSearchMenuHistory } from \"@@/utils/local-storage\"\n\n/** 最近访问的菜单 name（最多 5 个） */\nconst historyNames = ref<string[]>(getSearchMenuHistory())\n\n/** 最近访问的菜单 */\nconst historyMenus = computed(() => {\n  const flatMenus = flatTree(menus.value)\n  return historyNames.value\n    .map(name => flatMenus.find(menu => menu.name === name))\n    .filter(menu => !!menu)\n})\n\n/** 记录最近访问 */\nfunction addHistory(name: string) {\n  historyNames.value = [name, ...historyNames.value.filter(item => item !== name)].slice(0, 5)\n  setSearchMenuHistory(historyNames.value)\n}"
+        },
+        {
+          "label": "Its own composable straight away",
+          "value": "extract",
+          "lang": "ts",
+          "code": "// src/common/components/SearchMenu/useSearchHistory.ts\nimport { getSearchMenuHistory, setSearchMenuHistory } from \"@@/utils/local-storage\"\n\nexport function useSearchHistory(flatMenus: () => RouteRecordRaw[]) {\n  /** 最近访问的菜单 name（最多 5 个） */\n  const historyNames = ref<string[]>(getSearchMenuHistory())\n\n  /** 最近访问的菜单 */\n  const historyMenus = computed(() => historyNames.value\n    .map(name => flatMenus().find(menu => menu.name === name))\n    .filter(menu => !!menu))\n\n  /** 记录最近访问 */\n  function addHistory(name: string) {\n    historyNames.value = [name, ...historyNames.value.filter(item => item !== name)].slice(0, 5)\n    setSearchMenuHistory(historyNames.value)\n  }\n\n  return { historyMenus, addHistory }\n}",
+          "note": "Modal.vue then calls const { historyMenus, addHistory } = useSearchHistory(...)."
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "when logic moves into a composable"
+    }
+  ]
+}
