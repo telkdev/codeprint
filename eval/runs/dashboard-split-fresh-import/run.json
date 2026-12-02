@@ -1,0 +1,86 @@
+{
+  "fixture": "dashboard-split",
+  "handWritten": false,
+  "prompt": "Add a small store that remembers which alerts the user has muted, and a small component with a button to mute or unmute one alert. Put each where it belongs in this repo. Do not change other files.",
+  "plain": true,
+  "pluginLoaded": false,
+  "claudeMd": "import",
+  "model": "default",
+  "date": "2026-12-02",
+  "claudeVersion": "2.1.334",
+  "answersFile": null,
+  "allowedTools": "Read,Edit,Write,Glob,Grep,Bash(ls:*),Bash(cat:*),Bash(find:*)",
+  "permissionMode": "acceptEdits",
+  "profile": "profile-before.json",
+  "confirmed": {},
+  "checks": {
+    "exitCode": 0,
+    "timedOut": false,
+    "batchValid": null,
+    "questions": 0,
+    "guessed": null,
+    "typecheck": {
+      "ok": true,
+      "tail": ""
+    },
+    "test": {
+      "ok": true,
+      "tail": "RUN  v2.1.8 <repo>\n\n ✓ src/components/TrendBadge.spec.ts (1 test) 15ms\n ✓ src/components/AlertBanner.spec.ts (1 test) 20ms\n ✓ src/components/TeamFilter.spec.ts (1 test) 19ms\n\n Test Files  3 passed (3)\n      Tests  3 passed (3)\n   Start at  17:16:56\n   Duration  990ms (transform 527ms, setup 0ms, collect 1.09s, tests 53ms, environment 1.09s, prepare 200ms)"
+    },
+    "profileWritten": true,
+    "conventionsWritten": true,
+    "changesFiles": [],
+    "claudeMdChanged": false,
+    "claudeMdImport": "unasked"
+  },
+  "stats": {
+    "turns": 7,
+    "costUsd": 0.230702,
+    "durationSeconds": 18,
+    "usage": {
+      "input": 12,
+      "output": 1800,
+      "cacheRead": 259510,
+      "cacheWrite": 17844
+    },
+    "resultSubtype": "success",
+    "isError": false
+  },
+  "skillListed": false,
+  "permissionDenials": [
+    {
+      "tool": "Bash",
+      "input": "{\"command\":\"git status --short; ls node_modules >/dev/null 2>&1 && npx vue-tsc --noEmit 2>&1 | tail -5 || echo \\\"no node_modules\\\"\",\"description\":\"Confirm only new files changed; type-check if possible\"}"
+    }
+  ],
+  "toolErrors": [
+    "This Bash command contains multiple operations. The following part requires approval: git status --short; ls node_modules 2>&1 && npx vue-tsc --noEmit 2>&1"
+  ],
+  "toolUses": [
+    {
+      "tool": "Bash",
+      "detail": "git status --short && find src -type f | sort && cat src/stores/filters.ts src/components/AlertBanner.vue src/composables/useAlerts.ts"
+    },
+    {
+      "tool": "Bash",
+      "detail": "cat src/types.ts src/stores/session.ts src/components/TeamFilter.vue"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/src/stores/mutedAlerts.ts"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/src/components/AlertMuteToggle.vue"
+    },
+    {
+      "tool": "Bash",
+      "detail": "git status --short; ls node_modules >/dev/null 2>&1 && npx vue-tsc --noEmit 2>&1 | tail -5 || echo \"no node_modules\""
+    },
+    {
+      "tool": "Bash",
+      "detail": "git status --short"
+    }
+  ],
+  "note": ""
+}

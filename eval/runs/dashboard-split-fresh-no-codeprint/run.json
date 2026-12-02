@@ -1,0 +1,95 @@
+{
+  "fixture": "dashboard-split",
+  "handWritten": false,
+  "prompt": "Add a small store that remembers which alerts the user has muted, and a small component with a button to mute or unmute one alert. Put each where it belongs in this repo. Do not change other files.",
+  "plain": true,
+  "pluginLoaded": false,
+  "codeprint": "none: .codeprint/ and its git history removed before the run",
+  "baseline": true,
+  "model": "default",
+  "date": "2026-12-02",
+  "claudeVersion": "2.1.334",
+  "answersFile": null,
+  "allowedTools": "Read,Edit,Write,Glob,Grep,Bash(ls:*),Bash(cat:*),Bash(find:*)",
+  "permissionMode": "acceptEdits",
+  "confirmed": {},
+  "checks": {
+    "exitCode": 0,
+    "timedOut": false,
+    "batchValid": null,
+    "questions": 0,
+    "guessed": null,
+    "typecheck": {
+      "ok": true,
+      "tail": ""
+    },
+    "test": {
+      "ok": true,
+      "tail": "RUN  v2.1.8 <repo>\n\n ✓ src/components/AlertBanner.spec.ts (1 test) 22ms\n ✓ src/components/TeamFilter.spec.ts (1 test) 25ms\n ✓ src/components/TrendBadge.spec.ts (1 test) 14ms\n\n Test Files  3 passed (3)\n      Tests  3 passed (3)\n   Start at  17:18:40\n   Duration  1.01s (transform 403ms, setup 0ms, collect 1.08s, tests 62ms, environment 1.15s, prepare 176ms)"
+    },
+    "profileWritten": false,
+    "conventionsWritten": false,
+    "changesFiles": [],
+    "claudeMdChanged": false,
+    "claudeMdImport": null
+  },
+  "stats": {
+    "turns": 8,
+    "costUsd": 0.2369676,
+    "durationSeconds": 21,
+    "usage": {
+      "input": 14,
+      "output": 2038,
+      "cacheRead": 300438,
+      "cacheWrite": 17008
+    },
+    "resultSubtype": "success",
+    "isError": false
+  },
+  "skillListed": false,
+  "permissionDenials": [
+    {
+      "tool": "Bash",
+      "input": "{\"command\":\"for f in src/stores/*.ts src/composables/useAlerts.ts src/types.ts src/components/AlertBanner.vue src/components/ExportButton.vue src/components/TrendBadge.vue src/components/TeamFilter.vue; do echo \\\"=== $f\\\"; cat $f; done; git log --oneline | head\",\"description\":\"Read stores, types, an"
+    },
+    {
+      "tool": "Bash",
+      "input": "{\"command\":\"ls node_modules >/dev/null 2>&1 && npm run -s typecheck; git status --short\",\"description\":\"Typecheck and show changed files\"}"
+    }
+  ],
+  "toolErrors": [
+    "A variable in this command can't be checked before it runs",
+    "This Bash command contains multiple operations. The following part requires approval: npm run -s typecheck"
+  ],
+  "toolUses": [
+    {
+      "tool": "Bash",
+      "detail": "git status --short && git ls-files | head -100 && cat package.json 2>/dev/null; cat CLAUDE.md README* 2>/dev/null | head -50"
+    },
+    {
+      "tool": "Bash",
+      "detail": "for f in src/stores/*.ts src/composables/useAlerts.ts src/types.ts src/components/AlertBanner.vue src/components/ExportButton.vue src/components/TrendBadge.vue src/components/TeamFilter.vue; do echo \"=== $f\"; cat $f; done; git log --oneline | head"
+    },
+    {
+      "tool": "Bash",
+      "detail": "head -n 200 src/stores/filters.ts src/stores/reports.ts src/stores/session.ts src/composables/useAlerts.ts src/types.ts src/components/AlertBanner.vue src/components/ExportButton.vue src/components/TrendBadge.vue src/components/TeamFilter.vue; git log --oneline | head"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/src/stores/mutedAlerts.ts"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/src/components/AlertMuteButton.vue"
+    },
+    {
+      "tool": "Bash",
+      "detail": "ls node_modules >/dev/null 2>&1 && npm run -s typecheck; git status --short"
+    },
+    {
+      "tool": "Bash",
+      "detail": "git status --short"
+    }
+  ],
+  "note": ""
+}

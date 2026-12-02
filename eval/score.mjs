@@ -182,6 +182,9 @@ export function gradeRun(dir, tasks) {
   const touches = task?.touches ?? run.touches ?? [];
   const batchPath = run.batch ? resolve(dir, run.batch) : join(dir, 'batch.json');
   const result = { name: dir.split(sep).pop(), task: run.task ?? null, real, handWritten: Boolean(run.handWritten), expect: run.expect ?? {}, note: run.note ?? '' };
+  // A comparison run (for example a session without the CLAUDE.md line) is graded and shown, not counted.
+  if (run.baseline) result.baseline = true;
+  if (run.plain) result.plain = true;
 
   if (!profile && (existsSync(batchPath) || existsSync(join(dir, 'files')))) throw new Error(`${dir}: run.json needs a task, a fixture or a profile`);
   if (existsSync(batchPath)) result.questions = gradeBatch(readJson(batchPath), { profile, touches });
@@ -240,7 +243,7 @@ export function evaluate(root = HERE) {
   }
 
   const runs = folders(join(root, 'runs')).map((name) => gradeRun(join(root, 'runs', name), tasks));
-  const counted = runs.filter((r) => !r.calibration);
+  const counted = runs.filter((r) => !r.calibration && !r.baseline);
   const parts = {
     scan: scan.accuracy,
     questions: mean(counted.filter((r) => r.questions).map((r) => r.questions.score)),
@@ -299,7 +302,7 @@ export function report(result) {
     ['run', 'kind', 'asked', 'repo checks', 'questions', 'conformance', 'notes'],
     ...result.runs.map((r) => [
       r.name,
-      `${r.handWritten ? 'hand-written' : `recorded${r.model ? ` (${r.model})` : ''}`}${r.calibration ? ', calibration' : ''}`,
+      `${r.handWritten ? 'hand-written' : `recorded${r.model ? ` (${r.model})` : ''}`}${r.plain ? ', no plugin' : ''}${r.calibration ? ', calibration' : ''}${r.baseline ? ', baseline' : ''}`,
       r.open === undefined ? '-' : `${r.asked} (${r.open} open)`,
       r.repoChecks ?? '-',
       show(r.questions?.score),
@@ -320,7 +323,7 @@ export function report(result) {
     ['questions', show(result.parts.questions), WEIGHTS.questions],
     ['conformance', show(result.parts.conformance), WEIGHTS.conformance],
   ]));
-  out.push('', `score: ${result.score} / 100 (calibration runs are checked but not counted)`);
+  out.push('', `score: ${result.score} / 100 (calibration and baseline runs are checked but not counted)`);
   if (result.failures.length) out.push('', ...result.failures.map((f) => `FAIL: ${f}`));
   return `${out.join('\n')}\n`;
 }

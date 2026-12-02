@@ -1,0 +1,92 @@
+{
+  "fixture": "admin-legacy",
+  "handWritten": false,
+  "prompt": "Add a small component that shows whether a user account is active, as a badge with a button that switches it on or off. The button should tell the parent when it is clicked. Put it where it belongs in this repo. Do not change other files.",
+  "plain": true,
+  "pluginLoaded": false,
+  "claudeMd": "import",
+  "model": "default",
+  "date": "2026-12-02",
+  "claudeVersion": "2.1.334",
+  "answersFile": null,
+  "allowedTools": "Read,Edit,Write,Glob,Grep,Bash(ls:*),Bash(cat:*),Bash(find:*)",
+  "permissionMode": "acceptEdits",
+  "profile": "profile-before.json",
+  "confirmed": {},
+  "checks": {
+    "exitCode": 0,
+    "timedOut": false,
+    "batchValid": null,
+    "questions": 0,
+    "guessed": null,
+    "typecheck": null,
+    "test": {
+      "ok": true,
+      "tail": "RUN  v2.1.8 <repo>\n\n ✓ src/modules/shared/text-field.test.js (1 test) 38ms\n ✓ src/modules/shared/toggle-switch.test.js (1 test) 14ms\n ✓ src/modules/users/account-status.test.js (3 tests) 36ms\n ✓ src/modules/billing/plan-badge.test.js (1 test) 11ms\n\n Test Files  4 passed (4)\n      Tests  6 passed (6)\n   Start at  17:17:00\n   Duration  1.86s (transform 360ms, setup 0ms, collect 1.10s, tests 99ms, environment 1.64s, prepare 446ms)\n\nDEPRECATION WARNING: The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.\n\nMore info: https://sass-lang.com/d/legacy-js-api"
+    },
+    "profileWritten": true,
+    "conventionsWritten": true,
+    "changesFiles": [],
+    "claudeMdChanged": false,
+    "claudeMdImport": "unasked"
+  },
+  "stats": {
+    "turns": 8,
+    "costUsd": 0.2472872,
+    "durationSeconds": 23,
+    "usage": {
+      "input": 12,
+      "output": 2306,
+      "cacheRead": 259756,
+      "cacheWrite": 18646
+    },
+    "resultSubtype": "success",
+    "isError": false
+  },
+  "skillListed": false,
+  "permissionDenials": [
+    {
+      "tool": "Bash",
+      "input": "{\"command\":\"npx vitest run src/modules/users 2>&1 | tail -8; git status --short\",\"description\":\"Run the new tests and check git status\"}"
+    },
+    {
+      "tool": "Bash",
+      "input": "{\"command\":\"npm test -- src/modules/users\",\"description\":\"Run the new component tests\"}"
+    }
+  ],
+  "toolErrors": [
+    "This Bash command contains multiple operations. The following part requires approval: npx vitest run src/modules/users 2>&1",
+    "This command requires approval"
+  ],
+  "toolUses": [
+    {
+      "tool": "Bash",
+      "detail": "git ls-files && cat src/modules/billing/invoice-table.vue src/modules/billing/plan-badge.vue 2>/dev/null; ls src/modules/users"
+    },
+    {
+      "tool": "Bash",
+      "detail": "cat src/modules/users/user-row.vue src/modules/billing/payment-status.vue src/modules/shared/toggle-switch.vue src/modules/billing/plan-badge.test.js"
+    },
+    {
+      "tool": "Bash",
+      "detail": "cat package.json; ls node_modules 2>/dev/null | head"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/src/modules/users/account-status.vue"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/src/modules/users/account-status.test.js"
+    },
+    {
+      "tool": "Bash",
+      "detail": "npx vitest run src/modules/users 2>&1 | tail -8; git status --short"
+    },
+    {
+      "tool": "Bash",
+      "detail": "npm test -- src/modules/users"
+    }
+  ],
+  "note": ""
+}

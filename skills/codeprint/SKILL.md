@@ -14,7 +14,7 @@ Request: `$ARGUMENTS`
 
 | Request starts with | Do |
 | --- | --- |
-| `scan` | Stage A only, then show a short summary of what the repo answers and what it leaves open. |
+| `scan` | Save the rules the code already shows, ask no style questions: [workflow, Scan](reference/workflow.md#scan-save-the-rules). |
 | `review` | The review flow in [reference/workflow.md](reference/workflow.md#review). |
 | `profile` | Run `node "${CLAUDE_SKILL_DIR}/scripts/profile.mjs" show --profile .codeprint/profile.json` and retell it in plain words, without the ids. Change nothing. |
 | anything else | It is a feature. Run stages A to D below. |
@@ -80,13 +80,13 @@ A run has four stages, the same four the README and the question page show. Show
    node "${CLAUDE_SKILL_DIR}/scripts/profile.mjs" render --profile .codeprint/profile.json --out .codeprint/conventions.md
    ```
 
-   `apply` prints the D line and "What I learned this time". For an answer the developer wrote themselves, add `--own <question id>=<option id>` (see the workflow). If nothing was asked, skip `apply` but still run `render`. On the very first run, offer once to add the line `@.codeprint/conventions.md` to `CLAUDE.md`. Never edit `CLAUDE.md` otherwise, and never without a yes: with nobody to answer, leave `claudeMdImport` as it is and mention the line in the summary.
+   `apply` prints the D line and "What I learned this time". For an answer the developer wrote themselves, add `--own <question id>=<option id>` (see the workflow). If nothing was asked, skip `apply` but still run `render`. Then the CLAUDE.md offer: run `node "${CLAUDE_SKILL_DIR}/scripts/profile.mjs" claude-md --profile .codeprint/profile.json` and do what it says ([workflow](reference/workflow.md#the-claudemd-offer)). Never edit `CLAUDE.md` yourself.
 8. **Summarise**, starting with the D line: what shipped, the "What I learned this time" lines, and "Decisions I made for you": each guess with a `file:line` pointer and the reminder that `/codeprint:codeprint review` can correct any of them.
 
 ## Files
 
 - `${CLAUDE_SKILL_DIR}/scripts/`: `scan-vue.mjs`, `scorer.mjs`, `profile.mjs` (and the modules they import). Node 18+, no dependencies. Each prints usage when run without arguments. Run them exactly as written above: one command per Bash call, from the repo root, with no `cd`, no `; echo $?` and no shell variables, so they match the skill's `allowed-tools` and run without a permission prompt. The `.codeprint/` paths are relative to the repo root, so never `cd` elsewhere during the skill (the shell keeps its directory between calls); read files with Read, or by path.
-- [reference/workflow.md](reference/workflow.md): each stage in detail, the stage lines, the terminal fallback, review, the CLAUDE.md offer.
+- [reference/workflow.md](reference/workflow.md): each stage in detail, the stage lines, the terminal fallback, `scan`, review, the CLAUDE.md offer.
 - [reference/question-design.md](reference/question-design.md): choosing and writing questions, the batch format.
 - [reference/profile-format.md](reference/profile-format.md): the profile, how answers change it, the conventions file.
 - [stacks/vue.md](stacks/vue.md): the Vue 3 habits. [stacks/node.md](stacks/node.md): planned, not usable yet.

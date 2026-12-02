@@ -1,6 +1,6 @@
 # Workflow
 
-The four stages from SKILL.md in detail (A · Read, B · Ask, C · Build, D · Remember), the line to print at each, then the terminal fallback, review, and the CLAUDE.md offer.
+The four stages from SKILL.md in detail (A · Read, B · Ask, C · Build, D · Remember), the line to print at each, then the terminal fallback, `scan`, review, and the CLAUDE.md offer.
 
 ## Stage lines
 
@@ -191,15 +191,18 @@ node "<skill>/scripts/profile.mjs" example --profile .codeprint/profile.json --h
 
 ### The CLAUDE.md offer
 
-Only when `claudeMdImport` in the profile is `"unasked"`: ask once (AskUserQuestion) whether to add this line to the repo's `CLAUDE.md` (creating the file if needed), so that every later session reads the conventions:
+The line `@.codeprint/conventions.md` in the repo's `CLAUDE.md` is how later sessions read the rules without codeprint running. It is the only change codeprint ever makes outside `.codeprint/`, and only after a yes. A script makes it, so it is never added twice:
 
+```bash
+node "<skill>/scripts/profile.mjs" claude-md --profile .codeprint/profile.json
 ```
-@.codeprint/conventions.md
-```
 
-Set `claudeMdImport` to `"added"` or `"declined"` and never ask again. This one line is the only change codeprint ever makes to `CLAUDE.md`.
+It says one of four things. Do what it says:
 
-With nobody to answer, do not touch `CLAUDE.md` and leave `claudeMdImport` at `"unasked"`, so the offer is made the first time someone is there. End the summary with one line saying how to add it by hand.
+- **Ask once.** Ask with AskUserQuestion: one question, options "Yes, add the line" and "No". On a yes, run the same command with `--add` (it creates `CLAUDE.md` if needed and appends the line); on a no, with `--decline`. Either way it is never asked again.
+- **Already there**, **said no before**, or **removed since**: do not ask, change nothing.
+
+With nobody to answer, run neither `--add` nor `--decline`: the offer stays open for the first time someone is there. End the summary with one line saying the rules take effect in new sessions once `CLAUDE.md` has the line, and that they can add it themselves.
 
 ### 8. Summarise
 
@@ -217,6 +220,35 @@ Short, in this order, starting with the D line from `apply`:
    ```
 
 If there were no guesses, leave the third part out.
+
+## Scan: save the rules
+
+`/codeprint:codeprint scan` answers "write down what my code already shows, so the next session follows it". It asks no style questions, builds nothing, and leaves three things: `.codeprint/profile.json`, `.codeprint/conventions.md`, and (after a yes) the import line in `CLAUDE.md`.
+
+1. **Detect the stack** as in stage A. No Vue 3 in `package.json` and no `.vue` files: say in one line that codeprint only knows Vue 3 so far, write nothing, and stop.
+2. **Scan**, always (the developer asked for it), with the two commands from stage A. Print the A line.
+3. **Read the repo's own notes on style** (stage A, step 3). Change nothing for them; where one disagrees with a settled habit, say so in the summary in one line.
+4. **Save the rules**:
+
+   ```bash
+   node "<skill>/scripts/profile.mjs" render --profile .codeprint/profile.json --out .codeprint/conventions.md --hint
+   ```
+
+   It prints what it saved and, when habits are still open, one more line about them. Keep that line exactly as printed.
+5. **The CLAUDE.md offer**, below. Once, under the same rules as after a feature.
+6. **Summarise** in a few lines:
+
+   ```
+   A · Read — 20 files, 10 components: 16 habits settled, 0 mixed, 4 with too few examples
+   Saved 16 rules to .codeprint/conventions.md (what each is based on is in .codeprint/profile.json).
+   CLAUDE.md now imports it, so every new session in this repo follows these rules, with or without codeprint.
+   Commit .codeprint/ (and CLAUDE.md) to give your team the same rules.
+   <the hint line, as printed>
+   ```
+
+   If the line was not added, say instead what to add to `CLAUDE.md` for new sessions to read the rules. List no habit ids; to see the rules in plain words, they can open the file or run `/codeprint:codeprint profile`.
+
+Never ask a style question during `scan`, and never start another flow from it.
 
 ## Review
 

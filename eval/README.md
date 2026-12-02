@@ -123,6 +123,17 @@ node eval/e2e.mjs --task dashboard-split-2 --repo <work dir printed by the first
 
 It copies the fixture (without `expected.json`) to a temporary folder, makes it a real project (`npm install`, `git init`, a first commit), and runs `claude -p "/codeprint:codeprint <prompt>"` there with this checkout loaded through `--plugin-dir`, in `acceptEdits` mode with `node`, `npm`, `npx`, `git` and a few read-only commands allowed (`--allow` and `--mode` change that). The stream-json transcript is saved next to the work folder. Afterwards it runs the fixture's own type check and tests, and writes the folder above with `"handWritten": false`. Local paths are replaced by `<repo>` and `<plugin>`. `--repo` reuses an earlier run's folder, for a second feature on a repo codeprint already knows. Run `node eval/e2e.mjs` without arguments for the options.
 
+**A later session, without the plugin.** To check that a scan's rules reach the next session (`scan`, then a new session that only has `CLAUDE.md`), copy the scan's work folder and run a plain prompt there:
+
+```bash
+node eval/e2e.mjs --fixture admin-legacy --prompt scan --name admin-legacy-scan
+node eval/e2e.mjs --fixture admin-legacy --from <its work dir> --plain --claude-md import --prompt "Add ..." --name admin-legacy-fresh-import
+node eval/e2e.mjs --fixture admin-legacy --from <its work dir> --plain --claude-md none --baseline --prompt "Add ..." --name admin-legacy-fresh-no-import
+node eval/e2e.mjs --fixture admin-legacy --plain --baseline --prompt "Add ..." --name admin-legacy-fresh-no-codeprint
+```
+
+`--from` copies the earlier run's folder, so every condition starts from the same state. `--plain` sends the prompt as it is, with the plugin not loaded. `--claude-md import` puts `@.codeprint/conventions.md` in `CLAUDE.md` (standing in for the developer's yes; a headless scan cannot get one), `none` takes it out. `--baseline` marks a comparison run: graded and listed, not counted in the score. The work folder must not be inside a Claude Code session's scratchpad folder: Claude Code does not load `CLAUDE.md` from there, which silently turns an import test into a no-import test. `e2e.mjs` refuses such a folder.
+
 It needs the `claude` CLI, logged in, plus npm and the network, and each run costs a model call (about $0.10 for a scan, $0.25 to $0.75 for a feature in our runs). That is why it is not part of `npm test`.
 
 ### Answering without a person
@@ -182,6 +193,22 @@ Recorded on 2026-12-02 with Claude Code 2.1.334, with the default model except o
 | `real-v3-admin-vite-1-after-fixes` | Same as `-1` | 3 (8 open) | pass | Fetching, extracting a composable, object state. Read four habits first, as `open` asked. Dropped v-model and emits: the dialog is inside the page. |
 | `real-v3-admin-vite-2-after-fixes` | Same as `-2-after-1` | 1 (3 open) | pass | Asked about extracting a composable again (a guess from the first feature). Its "why" gave no count (fails `says-why`). |
 | `notes-tiny-1-after-fixes` | Same as `notes-tiny-1` | 4 (8 open) | pass | Was 1. Dropped object state with a reason. |
+
+#### `scan` writes rules, and the next session (0.4.0)
+
+Recorded on 2026-12-02 with Claude Code 2.1.334 and its default model. The "fresh" runs load no plugin: a plain prompt in a copy of the scanned repo, with the CLAUDE.md line put in by the harness (standing in for the yes a headless scan cannot get), with it taken out, or with `.codeprint/` and its git history removed (as if codeprint had never run). Same prompt in all three: on `admin-legacy`, "a badge with a button that switches a user account on or off, which tells the parent when clicked, put where it belongs"; on `dashboard-split`, "a store that remembers muted alerts, and a button to mute one".
+
+| Run | What | Turns, cost | Result |
+| --- | --- | --- | --- |
+| `admin-legacy-scan`, `dashboard-split-scan-rules` | `scan` | 8 and 7, $0.27 and $0.26 | `conventions.md` written (16 rules each), no style question, `CLAUDE.md` untouched (nobody to say yes) and the summary says what line to add. The hint line printed as written |
+| `admin-legacy-fresh-import` | New session, import line | 8, $0.25 | Followed all 11 settled habits its files show: Options API, JavaScript, `handleX`, kebab-case, feature folder, template first, unscoped style, prop + emit for v-model, Vue Test Utils, `shallowMount`, `test()`. Did not open `conventions.md`: it was already in context |
+| `admin-legacy-fresh-no-import` | Same, no import line (baseline) | 9, $0.33 | Same 11 of 11, plus relative imports. Found `.codeprint/conventions.md` itself with `git ls-files` and read it |
+| `admin-legacy-fresh-no-codeprint` | Same, codeprint never ran (baseline) | 10, $0.25 | 10 of 10 shown (no style block). Copied the neighbouring files |
+| `dashboard-split-fresh-import` | New session, import line | 7, $0.23 | 11 of 11: `<script setup>`, TypeScript, typed props, Pinia setup store, scoped style, `onX`, PascalCase, by type, `@/` imports |
+| `dashboard-split-fresh-no-import` | Same, no import line (baseline) | 8, $0.31 | 11 of 11; read `conventions.md` on its own |
+| `dashboard-split-fresh-no-codeprint` | Same, codeprint never ran (baseline) | 8, $0.24 | 10 of 10 shown |
+
+What this shows: the import line works (a no-tools check in the same setup quoted the rule from `conventions.md` with the line and said there was none without it), and a session with it follows the settled rules, including ones Claude would not pick by default in a new Vue project (Options API, `handleX`, kebab-case). What it does not show: that the rules changed anything. On these small, consistent fixtures every condition wrote the same style, because a session reads the neighbouring files before writing. The import saved a file read (one turn, about $0.08) and nothing measurable in the code. Each condition ran once. The first attempt at these six runs was made in a folder Claude Code does not load `CLAUDE.md` from (a session scratchpad), so it tested nothing; it was thrown away and `e2e.mjs` now refuses such a folder.
 
 Task lists were widened after real runs showed what the features touch: `admin-legacy-1` (an audit-log page that loads data) now lists loading state, failure reporting and styling, and `notes-tiny-1` (a new filter component) folder layout and styling. The `only-touched-habits` failures left in the report are cases where the model asked about something the task list does not name but the feature arguably does touch (v-model for a menu, how a new composable holds state). Read them as a limit of hand-written touch lists as much as a fault of the run.
 

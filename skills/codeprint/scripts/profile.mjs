@@ -3,11 +3,20 @@
 //
 //   profile.mjs merge-scan --profile <file> --scan <file> [--write]
 //   profile.mjs apply      --profile <file> --answers <file> [--own <id=option,...>] [--edits <file>] [--feature <name>] [--write]
-//   profile.mjs render     --profile <file> [--out <file>]
+//   profile.mjs render     --profile <file> [--out <file>] [--hint]
 //   profile.mjs show       --profile <file>
 //   profile.mjs read       --profile <file> --habit <id> --counts <option=n,...> [--examples <file,...>] [--title <text>] [--write]
 //   profile.mjs example    --profile <file> --habit <id> --file <path> --lines <from-to> [--write]
 //   profile.mjs open       --profile <file> --files <path,...> [--feature <request>]
+//   profile.mjs claude-md  --profile <file> [--add | --decline] [--file CLAUDE.md]
+//
+// `render --out` says what it saved; with --hint it adds the one line a scan ends
+// with when habits are still open (the wording lives here so it never drifts).
+//
+// `claude-md` is the one change codeprint makes outside .codeprint/: the line
+// `@.codeprint/conventions.md` in CLAUDE.md, so later sessions read the rules.
+// Without a flag it only says whether to ask. --add appends the line (once: it is
+// never added twice) and records the yes; --decline records the no.
 //
 // `open` is stage B made mechanical: given the files the plan adds or changes and the
 // request in the developer's words, it lists the open habits those touch, ranked, with
@@ -36,17 +45,18 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { CATALOG } from './scan-vue.mjs';
-import { applyEdits, editCap, learnedLines, mergeScan, planEdits, profileOverview, readStageLine, rememberStageLine, renderConventions } from './profile-core.mjs';
+import { applyEdits, conventionsCounts, editCap, learnedLines, mergeScan, planEdits, profileOverview, readStageLine, rememberStageLine, renderConventions, scanHint } from './profile-core.mjs';
 import { openHabits, openReport } from './touches.mjs';
 
 const USAGE = `Usage:
   profile.mjs merge-scan --profile <file> --scan <file> [--write]
   profile.mjs apply      --profile <file> --answers <file> [--own <id=option,...>] [--edits <file>] [--feature <name>] [--write]
-  profile.mjs render     --profile <file> [--out <file>]
+  profile.mjs render     --profile <file> [--out <file>] [--hint]
   profile.mjs show       --profile <file>
   profile.mjs read       --profile <file> --habit <id> --counts <option=n,...> [--examples <file,...>] [--title <text>] [--write]
   profile.mjs example    --profile <file> --habit <id> --file <path> --lines <from-to> [--write]
-  profile.mjs open       --profile <file> --files <path,...> [--feature <request>]`;
+  profile.mjs open       --profile <file> --files <path,...> [--feature <request>]
+  profile.mjs claude-md  --profile <file> [--add | --decline] [--file CLAUDE.md]`;
 
 /** .codeprint/ paths are relative to the repo root; from a subfolder they would point nowhere. */
 function checkRoot(paths) {
@@ -123,6 +133,50 @@ function apply(values, existing, date) {
   process.stdout.write(`${rememberStageLine(result)}\n\nWhat I learned this time\n${lines.join('\n')}\n\n${edits.length} edit(s) saved to ${path}\n`);
 }
 
+const IMPORT_LINE = '@.codeprint/conventions.md';
+// The line as a person might have written it by hand: with ./, or with spaces around it.
+const IMPORT_PRESENT = /^[ \t]*@(?:\.\/)?\.codeprint\/conventions\.md[ \t]*$/m;
+
+/** Whether to offer the CLAUDE.md line, and adding or declining it. Never adds it twice. */
+function claudeMd(values, profile) {
+  if (!profile) throw new Error(`no profile at ${values.profile}; run merge-scan first`);
+  if (values.add && values.decline) throw new Error('claude-md takes --add or --decline, not both');
+  const file = values.file ?? 'CLAUDE.md';
+  const text = existsSync(file) ? readFileSync(file, 'utf8') : null;
+  const present = text !== null && IMPORT_PRESENT.test(text);
+  const record = (status) => {
+    if (profile.claudeMdImport === status) return;
+    save(values.profile, `${JSON.stringify({ ...profile, claudeMdImport: status }, null, 2)}\n`);
+  };
+
+  if (values.decline) {
+    record('declined');
+    process.stdout.write(`Noted: no CLAUDE.md line. I will not ask again. To add it yourself later, put this line in ${file}: ${IMPORT_LINE}\n`);
+    return;
+  }
+  if (values.add) {
+    if (!present) {
+      const before = text === null || text === '' ? '' : text.endsWith('\n') ? `${text}\n` : `${text}\n\n`;
+      save(file, `${before}${IMPORT_LINE}\n`);
+    }
+    record('added');
+    process.stdout.write(present
+      ? `${file} already imports the rules; nothing changed.\n`
+      : `Added ${IMPORT_LINE} to ${file}${text === null ? ' (new file)' : ''}. Every new session in this repo reads the rules from now on.\n`);
+    return;
+  }
+  if (present) process.stdout.write(`${file} already imports .codeprint/conventions.md. Do not ask; every new session already reads the rules.\n`);
+  else if (profile.claudeMdImport === 'declined') process.stdout.write('The developer said no to the CLAUDE.md line before. Do not ask again.\n');
+  else if (profile.claudeMdImport === 'added') process.stdout.write(`The CLAUDE.md line was added once and has since been removed. Do not add it back or ask again.\n`);
+  else {
+    process.stdout.write(
+      `Ask once: add the line ${IMPORT_LINE} to ${file}${text === null ? ' (it does not exist yet; it would be created)' : ''}, so every new session in this repo reads the rules?\n` +
+      'Yes: run claude-md --add. No: run claude-md --decline.\n' +
+      `Nobody to answer: run neither. Say that the rules take effect in new sessions once ${file} has the line ${IMPORT_LINE}, and that they can add it themselves or say yes the next time codeprint runs.\n`,
+    );
+  }
+}
+
 const MAX_EXAMPLE_LINES = 8;
 const LANG = { '.vue': 'vue', '.ts': 'ts', '.tsx': 'ts', '.js': 'js', '.jsx': 'js', '.mjs': 'js', '.css': 'css', '.scss': 'css', '.html': 'html' };
 
@@ -197,12 +251,15 @@ function main(argv) {
       own: { type: 'string' },
       files: { type: 'string' },
       out: { type: 'string' },
+      hint: { type: 'boolean', default: false },
+      add: { type: 'boolean', default: false },
+      decline: { type: 'boolean', default: false },
       write: { type: 'boolean', default: false },
     },
   });
   const command = positionals[0];
   if (!values.profile) throw new Error(`--profile is required\n\n${USAGE}`);
-  if (command !== 'merge-scan') checkRoot([values.profile, values.answers, values.edits]);
+  if (command !== 'merge-scan') checkRoot([values.profile, values.answers, values.edits, values.out]);
   const date = values.date ?? new Date().toISOString().slice(0, 10);
 
   if (command === 'show') {
@@ -216,9 +273,16 @@ function main(argv) {
     return;
   }
   if (command === 'render') {
-    const text = renderConventions(readJson(values.profile, 'profile'));
-    if (values.out) save(values.out, text);
-    else process.stdout.write(text);
+    const profile = readJson(values.profile, 'profile');
+    const text = renderConventions(profile);
+    if (!values.out) {
+      process.stdout.write(text);
+      return;
+    }
+    save(values.out, text);
+    const { rules, tentative, avoid } = conventionsCounts(profile);
+    const hint = values.hint ? scanHint(profile) : null;
+    process.stdout.write(`Saved ${values.out}: ${rules} rule${rules === 1 ? '' : 's'}, ${tentative} tentative${avoid ? `, ${avoid} to avoid` : ''}.\n${hint ? `${hint}\n` : ''}`);
     return;
   }
 
@@ -230,6 +294,7 @@ function main(argv) {
     return apply(values, existing, date);
   }
   if (command === 'example') return setExample(values, existing, date);
+  if (command === 'claude-md') return claudeMd(values, existing);
   if (command !== 'merge-scan' && command !== 'read') throw new Error(`unknown command "${command ?? ''}"\n\n${USAGE}`);
   let next;
   let scan = null;

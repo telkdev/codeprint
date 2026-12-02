@@ -1,0 +1,75 @@
+{
+  "fixture": "admin-legacy",
+  "handWritten": false,
+  "prompt": "/codeprint:codeprint scan",
+  "model": "default",
+  "date": "2026-12-02",
+  "claudeVersion": "2.1.334",
+  "answersFile": null,
+  "allowedTools": "Read,Edit,Write,Glob,Grep,Skill,Bash(node:*),Bash(npm:*),Bash(npx:*),Bash(pnpm:*),Bash(git:*),Bash(ls:*),Bash(mkdir:*),Bash(cat:*),Bash(cp:*)",
+  "permissionMode": "acceptEdits",
+  "confirmed": {},
+  "checks": {
+    "exitCode": 0,
+    "timedOut": false,
+    "batchValid": null,
+    "questions": 0,
+    "guessed": null,
+    "typecheck": null,
+    "test": null,
+    "profileWritten": true,
+    "conventionsWritten": true,
+    "changesFiles": [],
+    "claudeMdChanged": false,
+    "claudeMdImport": "unasked"
+  },
+  "stats": {
+    "turns": 8,
+    "costUsd": 0.2712628,
+    "durationSeconds": 17,
+    "usage": {
+      "input": 12,
+      "output": 1590,
+      "cacheRead": 272274,
+      "cacheWrite": 23120
+    },
+    "resultSubtype": "success",
+    "isError": false
+  },
+  "skillListed": true,
+  "permissionDenials": [],
+  "toolErrors": [
+    "Exit code 2\n192:### The CLAUDE.md offer\n193-\n194-The line `@.codeprint/conventions.md` in the repo's `CLAUDE.md` is how later sessions read the rules without codeprint running. It is the only change codeprint ever makes outside `.codeprint/`, and only after a yes. A script makes it, so it is never a"
+  ],
+  "toolUses": [
+    {
+      "tool": "Bash",
+      "detail": "grep -n -A40 \"^## Scan\" <plugin>/skills/codeprint/reference/workflow.md; grep -n -A12 \"Stage lines\\|## Stage\" <plugin>/skills/codeprint/reference/workflow.md | head -60"
+    },
+    {
+      "tool": "Bash",
+      "detail": "grep -n -A30 \"## The CLAUDE.md offer\" <plugin>/skills/codeprint/reference/workflow.md; cat package.json; ls -a; ls CLAUDE.md AGENTS.md .cursor 2>&1"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/scan-vue.mjs\" . --out .codeprint/tmp/scan.json"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" merge-scan --profile .codeprint/profile.json --scan .codeprint/tmp/scan.json --write"
+    },
+    {
+      "tool": "Bash",
+      "detail": "grep -rn \"v-for\\|<style\\|\\.then(\\|async \" src --include=*.vue --include=*.js | head -30"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" render --profile .codeprint/profile.json --out .codeprint/conventions.md --hint"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" claude-md --profile .codeprint/profile.json"
+    }
+  ],
+  "note": ""
+}

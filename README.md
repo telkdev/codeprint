@@ -94,11 +94,39 @@ The command is the plugin's name, then the skill's name. Other forms:
 | Command | Does |
 | --- | --- |
 | `/codeprint:codeprint <feature>` | A to D: read, ask, build, remember |
-| `/codeprint:codeprint scan` | A only: show what your code settles and what it leaves open |
+| `/codeprint:codeprint scan` | Save the rules your code already shows to `.codeprint/conventions.md`, and offer the `CLAUDE.md` line. Asks no style questions |
 | `/codeprint:codeprint review` | Go through the guesses and correct any |
 | `/codeprint:codeprint profile` | Show what is known, in plain words |
 
 The first run offers, once, to add a line to your `CLAUDE.md`. The skill only runs when you invoke it.
+
+### Just save the rules
+
+*"Can I just run it so it writes the rules down and the next session follows them? Where does it save them, and how?"* Yes. Two commands, once:
+
+```
+/plugin install codeprint@codeprint
+/codeprint:codeprint scan
+```
+
+`scan` reads your repo, asks nothing about style, and writes:
+
+| File | What is in it |
+| --- | --- |
+| `.codeprint/conventions.md` | The rules, one line each: every habit your code does one way in at least 85% of at least three files. Habits your code is mixed on are not made into rules |
+| `.codeprint/profile.json` | What each rule is based on: the file counts, example files, and history |
+
+Then it asks once whether to add this line to `CLAUDE.md` (creating the file if there is none):
+
+```
+@.codeprint/conventions.md
+```
+
+Claude Code reads `CLAUDE.md` at the start of every session, and that line pulls the rules in with it. So from the next session on, Claude follows them whether or not codeprint runs. Say no and nothing outside `.codeprint/` is touched; you can add the line yourself later. If the line is already there, it does not ask.
+
+Commit `.codeprint/` and `CLAUDE.md`, and everyone on the team gets the same rules. Run `scan` again after the code changes; rules you confirmed yourself are kept.
+
+If some habits are still open (your code is mixed, or shows too few examples), `scan` ends with one line saying how many. codeprint asks about them when a feature touches them.
 
 ## Why
 
@@ -252,6 +280,8 @@ What the real projects found, and what changed because of it:
 - **It under-asked.** Claude picked questions by feel and asked one where three or four were open. Now `profile.mjs open` takes the planned files and the request, lists the open habits they touch, ranks them and fills the budget; Claude only drops one with a stated reason (for example, "the dialog is inside the page, so no component takes v-model").
 - **Options that were not one difference.** The question page now refuses a set whose options are snippets, identical, or differ in more than three lines out of four. Habits that reshape the whole snippet (a setup store against an option store) are exempt, but must still share something.
 - **What is still wrong.** The recorded v3-admin-vite runs were made while the scanner still read its folder layout as "by type" (shared components sit in `common/components/`); Claude followed the repo's own `AGENTS.md` and put the page in a feature folder anyway. The scanner now counts `components/` inside a page's folder as by feature and skips shared folders, and reads it right. Object state at 5 to 1, and fetching through an API module called from both components and stores, read as mixed where a person reads them as settled.
+
+**Rules reaching the next session.** After `scan`, a new session with only the `CLAUDE.md` line (plugin not loaded) followed every settled rule its new files show on both fixtures tried, 11 of 11 each, including Options API, `handleX` and kebab-case on the legacy one. So did the same session without the line, and a session where codeprint had never run: on small, consistent repos Claude copies the neighbouring files anyway. So this shows the line works and the rules are followed, not that they change what Claude writes. Where they should matter is a repo whose code is a poor guide, which these runs did not test. One run per condition; details in [eval/README.md](eval/README.md#scan-writes-rules-and-the-next-session-040).
 
 **On fixtures.** Four small repos built to known conventions: 100% scan accuracy (80 of 80). They were written alongside the scanner, so treat that as a regression floor, not a claim about your repo.
 

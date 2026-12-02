@@ -1,0 +1,102 @@
+{
+  "fixture": "admin-legacy",
+  "handWritten": false,
+  "prompt": "Add a small component that shows whether a user account is active, as a badge with a button that switches it on or off. The button should tell the parent when it is clicked. Put it where it belongs in this repo. Do not change other files.",
+  "plain": true,
+  "pluginLoaded": false,
+  "claudeMd": "none",
+  "baseline": true,
+  "model": "default",
+  "date": "2026-12-02",
+  "claudeVersion": "2.1.334",
+  "answersFile": null,
+  "allowedTools": "Read,Edit,Write,Glob,Grep,Bash(ls:*),Bash(cat:*),Bash(find:*)",
+  "permissionMode": "acceptEdits",
+  "profile": "profile-before.json",
+  "confirmed": {},
+  "checks": {
+    "exitCode": 0,
+    "timedOut": false,
+    "batchValid": null,
+    "questions": 0,
+    "guessed": null,
+    "typecheck": null,
+    "test": {
+      "ok": true,
+      "tail": "RUN  v2.1.8 <repo>\n\n ✓ src/modules/shared/toggle-switch.test.js (1 test) 12ms\n ✓ src/modules/users/account-status.test.js (3 tests) 38ms\n ✓ src/modules/shared/text-field.test.js (1 test) 23ms\n ✓ src/modules/billing/plan-badge.test.js (1 test) 16ms\n\n Test Files  4 passed (4)\n      Tests  6 passed (6)\n   Start at  17:17:08\n   Duration  1.48s (transform 276ms, setup 0ms, collect 1.02s, tests 90ms, environment 1.28s, prepare 242ms)\n\nDEPRECATION WARNING: The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.\n\nMore info: https://sass-lang.com/d/legacy-js-api"
+    },
+    "profileWritten": true,
+    "conventionsWritten": true,
+    "changesFiles": [],
+    "claudeMdChanged": false,
+    "claudeMdImport": "unasked"
+  },
+  "stats": {
+    "turns": 9,
+    "costUsd": 0.3343206,
+    "durationSeconds": 31,
+    "usage": {
+      "input": 14,
+      "output": 2959,
+      "cacheRead": 325463,
+      "cacheWrite": 26249
+    },
+    "resultSubtype": "success",
+    "isError": false
+  },
+  "skillListed": false,
+  "permissionDenials": [
+    {
+      "tool": "Bash",
+      "input": "{\"command\":\"cat .codeprint/conventions.md .codeprint/profile.json .codeprint/.gitignore; for f in src/modules/billing/plan-badge.vue src/modules/billing/plan-badge.test.js src/modules/shared/toggle-switch.vue src/modules/shared/toggle-switch.test.js src/modules/users/user-row.vue src/modules/billing"
+    },
+    {
+      "tool": "Bash",
+      "input": "{\"command\":\"npx vitest run 2>&1 | tail -15; git status --short\",\"description\":\"Run the test suite and check changed files\"}"
+    },
+    {
+      "tool": "Bash",
+      "input": "{\"command\":\"npx vitest run\",\"description\":\"Run the test suite\"}"
+    }
+  ],
+  "toolErrors": [
+    "A variable in this command can't be checked before it runs",
+    "This Bash command contains multiple operations. The following part requires approval: npx vitest run 2>&1",
+    "This command requires approval"
+  ],
+  "toolUses": [
+    {
+      "tool": "Bash",
+      "detail": "git status --short && git ls-files | head -100 && cat package.json 2>/dev/null; ls -a"
+    },
+    {
+      "tool": "Bash",
+      "detail": "cat .codeprint/conventions.md .codeprint/profile.json .codeprint/.gitignore; for f in src/modules/billing/plan-badge.vue src/modules/billing/plan-badge.test.js src/modules/shared/toggle-switch.vue src/modules/shared/toggle-switch.test.js src/modules/users/user-row.vue src/modules/billing/payment-sta"
+    },
+    {
+      "tool": "Bash",
+      "detail": "cat .codeprint/conventions.md .codeprint/profile.json .codeprint/.gitignore src/modules/billing/plan-badge.vue src/modules/billing/plan-badge.test.js src/modules/shared/toggle-switch.vue src/modules/shared/toggle-switch.test.js src/modules/users/user-row.vue src/modules/billing/payment-status.vue"
+    },
+    {
+      "tool": "Bash",
+      "detail": "cat src/modules/billing/invoice-table.vue src/modules/users/role-picker.vue vite.config.js; git log --oneline | head -5"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/src/modules/users/account-status.vue"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/src/modules/users/account-status.test.js"
+    },
+    {
+      "tool": "Bash",
+      "detail": "npx vitest run 2>&1 | tail -15; git status --short"
+    },
+    {
+      "tool": "Bash",
+      "detail": "npx vitest run"
+    }
+  ],
+  "note": ""
+}

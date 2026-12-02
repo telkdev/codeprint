@@ -7,6 +7,7 @@
 //   node eval/e2e.mjs --fixture shop-consistent --prompt scan --name shop-consistent-scan
 //   node eval/e2e.mjs --task dashboard-split-2 --repo <work dir of an earlier run> --name dashboard-split-2-after-1
 //   node eval/e2e.mjs --task real-vue3-realworld-1 --external /path/to/clone --answers eval/answers/real-vue3-realworld-1.json
+//   node eval/e2e.mjs --fixture admin-legacy --from <work dir of a scan run> --plain --claude-md import --prompt "Add ..." --name x
 //
 // Options:
 //   --task <id>        a task in eval/tasks; its prompt is the feature and its fixture the repo
@@ -19,6 +20,15 @@
 //   --answers <file>   answers file for the questions (format in skills/codeprint/scripts/answers-file.mjs);
 //                      passed as CODEPRINT_ANSWERS. Leave it out to test a run where nobody answers.
 //   --repo <dir>       reuse the work dir of an earlier run instead of a fresh copy (a second feature)
+//   --from <dir>       copy the work dir of an earlier run (with its .codeprint/ and git history) and run there;
+//                      the earlier run's folder is left as it was, so two runs can start from the same state
+//   --plain            a fresh session WITHOUT the plugin: the prompt is sent as it is, not to /codeprint:codeprint.
+//                      This is how a later session sees the repo: only CLAUDE.md, and whatever it reads for itself
+//   --claude-md <mode> before the run, "import" makes CLAUDE.md hold the line @.codeprint/conventions.md (as after
+//                      a yes); "none" takes that line out. Committed before the run, so it is not in the run's diff
+//   --without-codeprint with --from: delete .codeprint/, the CLAUDE.md line and the git history first, so the run
+//                      sees the repo as if codeprint had never run (and needs no new npm install)
+//   --baseline         mark the run as a comparison: graded and listed, but not counted in the score
 //   --name <name>      the run folder: eval/runs/<name>/ (default: task or fixture, plus the date)
 //   --model <id>       optional; Claude Code's default model when left out
 //   --max-turns <n>    default 80
@@ -86,6 +96,28 @@ function setUpExternal(real, source, work) {
   return dir;
 }
 
+/** A copy of an earlier run's work dir, so several runs can start from the same repo state. */
+function copyRepo(from, work) {
+  const source = resolve(from);
+  if (!existsSync(join(source, '.git'))) throw new Error(`${source} is not the work dir of an earlier run (no .git)`);
+  const dir = mkdtempSync(join(work, `${source.split(/[\\/]/).pop().replace(/-[^-]*$/, '')}-`));
+  cpSync(source, dir, { recursive: true });
+  return dir;
+}
+
+const IMPORT_LINE = '@.codeprint/conventions.md';
+/** Put the CLAUDE.md import line in (as after a yes), or take it out. */
+function setClaudeMd(dir, mode) {
+  const path = join(dir, 'CLAUDE.md');
+  const text = existsSync(path) ? readFileSync(path, 'utf8') : '';
+  const without = text.split('\n').filter((line) => line.trim() !== IMPORT_LINE).join('\n').trim();
+  if (mode === 'import') writeFileSync(path, `${without ? `${without}\n\n` : ''}${IMPORT_LINE}\n`);
+  else if (mode === 'none') {
+    if (without) writeFileSync(path, `${without}\n`);
+    else rmSync(path, { force: true });
+  } else throw new Error('--claude-md must be "import" or "none"');
+}
+
 function commitAll(dir, message) {
   sh('git', ['add', '-A'], dir);
   sh('git', ['-c', 'user.name=codeprint e2e', '-c', 'user.email=e2e@codeprint.invalid', 'commit', '-q', '--allow-empty', '-m', message], dir);
@@ -93,10 +125,10 @@ function commitAll(dir, message) {
 }
 
 /** Run claude -p; resolves with what the transcript says. */
-function runClaude({ claude, dir, prompt, model, maxTurns, timeoutMin, answers, transcriptPath, allow, mode }) {
+function runClaude({ claude, dir, prompt, plain, model, maxTurns, timeoutMin, answers, transcriptPath, allow, mode }) {
   const args = [
-    '-p', `/codeprint:codeprint ${prompt}`,
-    '--plugin-dir', ROOT,
+    '-p', plain ? prompt : `/codeprint:codeprint ${prompt}`,
+    ...(plain ? [] : ['--plugin-dir', ROOT]),
     ...(model ? ['--model', model] : []),
     '--max-turns', String(maxTurns),
     '--output-format', 'stream-json', '--verbose',
@@ -202,7 +234,8 @@ async function main(argv) {
     args: argv,
     options: {
       task: { type: 'string' }, fixture: { type: 'string' }, real: { type: 'string' }, external: { type: 'string' }, prompt: { type: 'string' }, answers: { type: 'string' },
-      repo: { type: 'string' }, name: { type: 'string' }, model: { type: 'string' },
+      repo: { type: 'string' }, from: { type: 'string' }, plain: { type: 'boolean', default: false }, 'claude-md': { type: 'string' }, baseline: { type: 'boolean', default: false }, 'without-codeprint': { type: 'boolean', default: false },
+      name: { type: 'string' }, model: { type: 'string' },
       'max-turns': { type: 'string', default: '80' }, timeout: { type: 'string', default: '40' },
       claude: { type: 'string', default: 'claude' }, work: { type: 'string', default: join(tmpdir(), 'codeprint-e2e') },
       'no-record': { type: 'boolean', default: false }, allow: { type: 'string', default: ALLOWED_TOOLS.join(',') }, mode: { type: 'string', default: 'acceptEdits' },
@@ -214,14 +247,30 @@ async function main(argv) {
   const fixture = task?.fixture ?? values.fixture ?? null;
   const prompt = values.prompt ?? task?.prompt;
   if ((!fixture && !real) || !prompt) throw new Error('give --task, or --fixture or --real with --prompt');
-  if (real && !values.external && !values.repo) throw new Error(`${real.slug} is a real project: give --external <clean clone at ${real.commit}> (or --repo)`);
+  if (real && !values.external && !values.repo && !values.from) throw new Error(`${real.slug} is a real project: give --external <clean clone at ${real.commit}> (or --repo)`);
   const date = new Date().toISOString().slice(0, 10);
   const name = values.name ?? `${values.task ?? `${fixture ?? `real-${real.slug}`}-${prompt.split(' ')[0]}`}-${date}`;
   const answers = values.answers ? resolve(values.answers) : null;
   if (answers && !existsSync(answers)) throw new Error(`no answers file at ${answers}`);
 
+  // Claude Code does not load CLAUDE.md from a folder laid out like a session's scratchpad
+  // (claude/<project>/<session>/scratchpad), so a run there cannot test the CLAUDE.md import.
+  const inScratchpad = (path) => /[\\/]claude[^\\/]*[\\/][^\\/]+[\\/][^\\/]+[\\/]scratchpad([\\/]|$)/.test(resolve(path));
+  if (values.repo && inScratchpad(values.repo)) throw new Error(`--repo ${values.repo} is inside a session scratchpad, where Claude Code does not load CLAUDE.md`);
+  if (inScratchpad(values.work)) {
+    throw new Error(`--work ${values.work} is inside a session scratchpad, where Claude Code does not load CLAUDE.md; use a folder outside it (the default is ${join(tmpdir(), 'codeprint-e2e')})`);
+  }
   mkdirSync(values.work, { recursive: true });
-  const dir = values.repo ? resolve(values.repo) : real ? setUpExternal(real, resolve(values.external), values.work) : setUpRepo(fixture, values.work);
+  const dir = values.repo ? resolve(values.repo) : values.from ? copyRepo(values.from, values.work) : real ? setUpExternal(real, resolve(values.external), values.work) : setUpRepo(fixture, values.work);
+  if (values['without-codeprint']) {
+    if (!values.from) throw new Error('--without-codeprint needs --from');
+    rmSync(join(dir, '.codeprint'), { recursive: true, force: true });
+    rmSync(join(dir, '.git'), { recursive: true, force: true });
+    setClaudeMd(dir, 'none');
+    sh('git', ['init', '-q'], dir);
+    commitAll(dir, 'fixture');
+  }
+  if (values['claude-md']) setClaudeMd(dir, values['claude-md']);
   const profilePath = join(dir, '.codeprint', 'profile.json');
   const profileBefore = existsSync(profilePath) ? readFileSync(profilePath, 'utf8') : null;
   const claudeMdBefore = existsSync(join(dir, 'CLAUDE.md')) ? readFileSync(join(dir, 'CLAUDE.md'), 'utf8') : null;
@@ -231,7 +280,7 @@ async function main(argv) {
   const transcriptPath = `${dir}.${name}.jsonl`;
 
   process.stderr.write(`e2e: ${name}: running in ${dir}\n`);
-  const run = await runClaude({ claude: values.claude, dir, prompt, model: values.model, maxTurns: Number(values['max-turns']), timeoutMin: Number(values.timeout), answers, transcriptPath, allow: values.allow, mode: values.mode });
+  const run = await runClaude({ claude: values.claude, dir, prompt, plain: values.plain, model: values.model, maxTurns: Number(values['max-turns']), timeoutMin: Number(values.timeout), answers, transcriptPath, allow: values.allow, mode: values.mode });
   const summary = summarise(readFileSync(transcriptPath, 'utf8'));
 
   const tmp = join(dir, '.codeprint', 'tmp');
@@ -259,7 +308,11 @@ async function main(argv) {
     ...(task ? { task: task.id } : real ? { real: real.slug } : { fixture }),
     ...(real ? { repo: { url: real.url, commit: real.commit, licence: real.licence }, stack: stackOf(dir) } : {}),
     handWritten: false,
-    prompt: `/codeprint:codeprint ${prompt}`,
+    prompt: values.plain ? prompt : `/codeprint:codeprint ${prompt}`,
+    ...(values.plain ? { plain: true, pluginLoaded: false } : {}),
+    ...(values['claude-md'] ? { claudeMd: values['claude-md'] } : {}),
+    ...(values['without-codeprint'] ? { codeprint: 'none: .codeprint/ and its git history removed before the run' } : {}),
+    ...(values.baseline ? { baseline: true } : {}),
     model: values.model || 'default',
     date,
     claudeVersion: summary.claudeVersion,

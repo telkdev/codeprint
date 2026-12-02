@@ -1,11 +1,11 @@
 # Tasks: rules from a scan, and a learn session
 
 ## Release 0.4.0: scan writes rules (US1, P1)
-- [ ] T001 `scan` route in SKILL.md and workflow: merge-scan → render → CLAUDE.md offer → learn hint
-- [ ] T002 `profile.mjs` prints the learn hint when open habits remain; tests
-- [ ] T003 CLAUDE.md offer idempotent when the line already exists; tests
-- [ ] T004 Recorded runs: `scan` on two fixtures; fresh session follows a settled rule (SC-001)
-- [ ] T005 README: "Just save the rules" section answering where and how; version 0.4.0
+- [x] T001 `scan` route in SKILL.md and workflow: merge-scan → render → CLAUDE.md offer → learn hint
+- [x] T002 `profile.mjs` prints the learn hint when open habits remain; tests
+- [x] T003 CLAUDE.md offer idempotent when the line already exists; tests
+- [x] T004 Recorded runs: `scan` on two fixtures; fresh session follows a settled rule (SC-001)
+- [x] T005 README: "Just save the rules" section answering where and how; version 0.4.0
 
 ## Release 0.5.0: learn (US2, P2)
 - [ ] T006 `stacks/vue-deps.json` dependency map; loader + validation; tests

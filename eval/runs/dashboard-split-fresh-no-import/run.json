@@ -1,0 +1,96 @@
+{
+  "fixture": "dashboard-split",
+  "handWritten": false,
+  "prompt": "Add a small store that remembers which alerts the user has muted, and a small component with a button to mute or unmute one alert. Put each where it belongs in this repo. Do not change other files.",
+  "plain": true,
+  "pluginLoaded": false,
+  "claudeMd": "none",
+  "baseline": true,
+  "model": "default",
+  "date": "2026-12-02",
+  "claudeVersion": "2.1.334",
+  "answersFile": null,
+  "allowedTools": "Read,Edit,Write,Glob,Grep,Bash(ls:*),Bash(cat:*),Bash(find:*)",
+  "permissionMode": "acceptEdits",
+  "profile": "profile-before.json",
+  "confirmed": {},
+  "checks": {
+    "exitCode": 0,
+    "timedOut": false,
+    "batchValid": null,
+    "questions": 0,
+    "guessed": null,
+    "typecheck": {
+      "ok": true,
+      "tail": ""
+    },
+    "test": {
+      "ok": true,
+      "tail": "RUN  v2.1.8 <repo>\n\n ✓ src/components/AlertBanner.spec.ts (1 test) 26ms\n ✓ src/components/TrendBadge.spec.ts (1 test) 13ms\n ✓ src/components/TeamFilter.spec.ts (1 test) 17ms\n\n Test Files  3 passed (3)\n      Tests  3 passed (3)\n   Start at  17:17:01\n   Duration  1.21s (transform 415ms, setup 0ms, collect 1.15s, tests 56ms, environment 1.33s, prepare 234ms)"
+    },
+    "profileWritten": true,
+    "conventionsWritten": true,
+    "changesFiles": [],
+    "claudeMdChanged": false,
+    "claudeMdImport": "unasked"
+  },
+  "stats": {
+    "turns": 8,
+    "costUsd": 0.31234020000000007,
+    "durationSeconds": 23,
+    "usage": {
+      "input": 14,
+      "output": 2066,
+      "cacheRead": 336661,
+      "cacheWrite": 25454
+    },
+    "resultSubtype": "success",
+    "isError": false
+  },
+  "skillListed": false,
+  "permissionDenials": [
+    {
+      "tool": "Bash",
+      "input": "{\"command\":\"ls node_modules >/dev/null 2>&1 && npx vue-tsc --noEmit; echo exit=$?; git status --short\",\"description\":\"Typecheck and show changed files\"}"
+    },
+    {
+      "tool": "Bash",
+      "input": "{\"command\":\"npx vue-tsc --noEmit\",\"description\":\"Run TypeScript type check\"}"
+    }
+  ],
+  "toolErrors": [
+    "A variable in this command can't be checked before it runs",
+    "This command requires approval"
+  ],
+  "toolUses": [
+    {
+      "tool": "Bash",
+      "detail": "git status --short && git ls-files && cat package.json 2>/dev/null; cat CLAUDE.md README* 2>/dev/null | head -50"
+    },
+    {
+      "tool": "Bash",
+      "detail": "cat .codeprint/conventions.md .codeprint/profile.json src/stores/*.ts src/composables/useAlerts.ts src/components/AlertBanner.vue src/components/ExportButton.vue src/components/TrendBadge.spec.ts src/types.ts"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/src/stores/mutedAlerts.ts"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/src/components/AlertMuteButton.vue"
+    },
+    {
+      "tool": "Bash",
+      "detail": "ls node_modules >/dev/null 2>&1 && npx vue-tsc --noEmit; echo exit=$?; git status --short"
+    },
+    {
+      "tool": "Bash",
+      "detail": "ls -d node_modules; git status --short"
+    },
+    {
+      "tool": "Bash",
+      "detail": "npx vue-tsc --noEmit"
+    }
+  ],
+  "note": ""
+}
