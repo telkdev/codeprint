@@ -1,0 +1,2297 @@
+<title>codeprint</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* codeprint question UI.
+   Layout: a left-aligned working column (question, code panes, controls) with a
+   narrow ledger of known habits on the right; the ledger folds under the
+   question on small screens. Colours are tokens with three theme states:
+   light by default, dark by system setting, and an explicit data-theme either way. */
+
+:root {
+  --bg: #f1f3f7;
+  --dot: #dfe4ec;
+  --surface: #ffffff;
+  --inset: #e8ecf2;
+  --ink: #121926;
+  --ink-2: #465166;
+  --ink-3: #5d6a7f;
+  --line: #cdd5e0;
+  --accent: #1146b8;
+  --accent-ink: #ffffff;
+  --accent-soft: #e2eafb;
+  --mark: #f0f4fc;
+  --guess: #8a4f00;
+  --guess-soft: #fbeed3;
+  --danger: #a3261c;
+  --t-kw: #1146b8;
+  --t-str: #0c6b43;
+  --t-com: #6c788b;
+  --t-num: #9a4a00;
+  --t-tag: #0b6876;
+  --t-attr: #7d5300;
+
+  --sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --mono: ui-monospace, 'SF Mono', 'JetBrains Mono', 'Cascadia Code', Menlo, Consolas, 'Liberation Mono', monospace;
+  --radius: 5px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #0d1219;
+    --dot: #18202c;
+    --surface: #141b26;
+    --inset: #1b2432;
+    --ink: #e5eaf2;
+    --ink-2: #aab5c5;
+    --ink-3: #8794a8;
+    --line: #2b3647;
+    --accent: #82aaff;
+    --accent-ink: #0b1220;
+    --accent-soft: #192943;
+    --mark: #182233;
+    --guess: #ecb65c;
+    --guess-soft: #33270f;
+    --danger: #ff9488;
+    --t-kw: #8fb4ff;
+    --t-str: #7fd1a3;
+    --t-com: #74819a;
+    --t-num: #f0a56b;
+    --t-tag: #6fd0dc;
+    --t-attr: #e2c07a;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme='dark'] {
+  --bg: #0d1219;
+  --dot: #18202c;
+  --surface: #141b26;
+  --inset: #1b2432;
+  --ink: #e5eaf2;
+  --ink-2: #aab5c5;
+  --ink-3: #8794a8;
+  --line: #2b3647;
+  --accent: #82aaff;
+  --accent-ink: #0b1220;
+  --accent-soft: #192943;
+  --mark: #182233;
+  --guess: #ecb65c;
+  --guess-soft: #33270f;
+  --danger: #ff9488;
+  --t-kw: #8fb4ff;
+  --t-str: #7fd1a3;
+  --t-com: #74819a;
+  --t-num: #f0a56b;
+  --t-tag: #6fd0dc;
+  --t-attr: #e2c07a;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg) radial-gradient(var(--dot) 1px, transparent 1px) 0 0 / 22px 22px;
+  color: var(--ink);
+  font: 15px/1.5 var(--sans);
+  -webkit-text-size-adjust: 100%;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+h1[tabindex='-1']:focus {
+  outline: none;
+}
+
+/* --- page frame --- */
+
+.cp {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding-block: 20px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 290px;
+  gap: 44px;
+  align-items: start;
+}
+
+/* --- header --- */
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.head-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+}
+
+.brand {
+  font: 600 13px/1 var(--mono);
+  letter-spacing: 0.02em;
+  color: var(--accent);
+}
+
+/* Three bars of different heights: the same mark as the confidence meters. */
+.brand::before {
+  content: '';
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  margin-right: 7px;
+  vertical-align: -1px;
+  background:
+    linear-gradient(var(--accent), var(--accent)) 0 100% / 3px 6px,
+    linear-gradient(var(--accent), var(--accent)) 4px 100% / 3px 11px,
+    linear-gradient(var(--accent), var(--accent)) 8px 100% / 3px 8px;
+  background-repeat: no-repeat;
+}
+
+.demo-tag {
+  font: 12px/1.3 var(--mono);
+  color: var(--guess);
+  background: var(--guess-soft);
+  padding: 2px 7px;
+  border-radius: 3px;
+}
+
+.feature {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.feature-label,
+.context dt,
+.group h3,
+.file-name {
+  font: 11px/1.4 var(--mono);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.feature-label {
+  margin-right: 10px;
+}
+
+.head-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 6px;
+}
+
+.steps {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  width: 34px;
+  height: 6px;
+  border-radius: 1px;
+  background: var(--line);
+}
+
+.step.is-done {
+  background: var(--accent);
+}
+
+.step.is-guess {
+  background: var(--guess);
+}
+
+.step.is-current {
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px var(--ink);
+}
+
+.status {
+  font: 13px/1.4 var(--mono);
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.rest {
+  margin-left: auto;
+}
+
+/* --- buttons --- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 6px 13px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font: 500 14px/1.2 var(--sans);
+  cursor: pointer;
+}
+
+.btn:hover:not(:disabled) {
+  border-color: var(--ink-3);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.btn-primary:hover:not(:disabled) {
+  border-color: var(--ink);
+}
+
+.btn-quiet {
+  background: transparent;
+  border-color: transparent;
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 3px;
+}
+
+.btn-quiet:hover:not(:disabled) {
+  border-color: transparent;
+  color: var(--ink);
+  text-decoration-color: currentColor;
+}
+
+kbd {
+  display: inline-block;
+  min-width: 20px;
+  padding: 2px 5px;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--ink-2);
+  font: 600 11px/1.2 var(--mono);
+  text-align: center;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.actions .back {
+  margin-left: auto;
+}
+
+.key-hint {
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.key-hint kbd {
+  margin-right: 3px;
+}
+
+/* --- question --- */
+
+.question,
+.summary,
+.done {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(22px, 2.6vw, 29px);
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+  max-width: 30em;
+}
+
+.context {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 5px 16px;
+  margin: 0;
+  max-width: 68ch;
+}
+
+.context dt {
+  padding-top: 4px;
+}
+
+.context dd {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+.lede {
+  margin: 0;
+  max-width: 68ch;
+  color: var(--ink-2);
+}
+
+.own-saved {
+  margin: 0;
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.error {
+  margin: 0;
+  max-width: 68ch;
+  padding: 10px 12px;
+  border-left: 3px solid var(--danger);
+  background: var(--surface);
+  color: var(--danger);
+}
+
+/* --- code panes --- */
+
+.panes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+  gap: 14px;
+}
+
+.panes-1 {
+  grid-template-columns: minmax(0, 760px);
+}
+
+.pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.pane.is-pickable {
+  cursor: pointer;
+}
+
+.pane.is-pickable:hover {
+  border-color: var(--ink-3);
+}
+
+.pane.is-chosen {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.pane-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--line);
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.pane-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pane-pick kbd {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--surface);
+  font-size: 12px;
+}
+
+.tag {
+  padding: 2px 7px;
+  border-radius: 3px;
+  font: 500 11.5px/1.4 var(--mono);
+  white-space: nowrap;
+}
+
+.pane-head .tag {
+  margin-left: auto;
+}
+
+.pane-head .tag + .tag {
+  margin-left: 0;
+}
+
+.tag-guess {
+  background: var(--guess-soft);
+  color: var(--guess);
+}
+
+.tag-chosen {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.code {
+  margin: 0;
+  padding: 12px 0;
+  overflow-x: auto;
+  font: 13px/1.6 var(--mono);
+  font-variant-ligatures: none;
+  tab-size: 2;
+  color: var(--ink);
+}
+
+.code code {
+  display: inline-block;
+  min-width: 100%;
+  font: inherit;
+}
+
+.ln {
+  display: block;
+  padding: 0 14px;
+  border-left: 3px solid transparent;
+  white-space: pre;
+}
+
+.ln-diff {
+  background: var(--mark);
+  border-left-color: var(--accent);
+}
+
+.t-kw {
+  color: var(--t-kw);
+}
+.t-str {
+  color: var(--t-str);
+}
+.t-com {
+  color: var(--t-com);
+  font-style: italic;
+}
+.t-num {
+  color: var(--t-num);
+}
+.t-tag {
+  color: var(--t-tag);
+}
+.t-attr {
+  color: var(--t-attr);
+}
+.t-punct {
+  color: var(--ink-3);
+}
+
+.pane-note {
+  margin: 0;
+  padding: 8px 14px 10px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+/* --- rating, own version, reveal --- */
+
+.rating {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.rating legend {
+  padding: 0;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.rate.is-chosen {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.own {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.own label {
+  font-weight: 600;
+}
+
+.own-hint {
+  margin: 0 0 4px;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+
+.own-text {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--ink-3);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font: 13px/1.6 var(--mono);
+  font-variant-ligatures: none;
+  tab-size: 2;
+  white-space: pre;
+  overflow-x: auto;
+  resize: vertical;
+  margin-bottom: 6px;
+}
+
+.reveal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 10px 12px 10px 14px;
+  border-left: 3px solid var(--accent);
+  background: var(--accent-soft);
+  animation: settle 180ms ease-out;
+}
+
+.reveal p {
+  margin: 0;
+  font-weight: 600;
+  min-width: 0;
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/* --- summary and done --- */
+
+.answers {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+  max-width: 860px;
+}
+
+.answers li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 16px;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.answer-q {
+  font-weight: 600;
+}
+
+.answer-a {
+  grid-column: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  color: var(--ink-2);
+}
+
+.answers .btn {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+.file-name {
+  margin: 4px 0 -12px;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 12.5px;
+}
+
+.file {
+  max-width: 860px;
+  max-height: 70vh;
+  overflow: auto;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  white-space: pre;
+}
+
+/* --- your style so far --- */
+
+.style {
+  min-width: 0;
+  font-size: 13.5px;
+}
+
+.style-toggle {
+  display: none;
+}
+
+.style-title {
+  margin: 0 0 14px;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.style-body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.group h3 {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+
+.group-count {
+  font-variant-numeric: tabular-nums;
+}
+
+.group ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.group li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1px 10px;
+  padding: 8px 0 8px 10px;
+  border-bottom: 1px solid var(--line);
+  border-left: 2px solid transparent;
+  margin-left: -12px;
+}
+
+.group li.is-current {
+  border-left-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.habit-title {
+  color: var(--ink-2);
+}
+
+/* What the repo already answers is the long, settled part: one line each. */
+.group-known li {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: baseline;
+  padding-block: 5px;
+}
+
+.group-known .habit-choice {
+  grid-column: 1;
+  font-weight: 500;
+}
+
+.group-known .habit-evidence {
+  grid-column: 2;
+}
+
+.group-known .meter {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.habit-choice {
+  grid-column: 1 / -1;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.habit-evidence {
+  grid-column: 1 / -1;
+  font: 12px/1.4 var(--mono);
+  color: var(--ink-3);
+}
+
+.meter {
+  display: inline-flex;
+  gap: 2px;
+  align-self: center;
+}
+
+.meter i {
+  width: 5px;
+  height: 11px;
+  background: var(--line);
+}
+
+.meter i.on {
+  background: var(--accent);
+}
+
+.group-guessing .meter i.on {
+  background: var(--guess);
+}
+
+/* --- narrow screens --- */
+
+@media (max-width: 980px) {
+  .body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  .style {
+    border-top: 1px solid var(--line);
+  }
+
+  .style-title {
+    display: none;
+  }
+
+  .style-toggle {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font: 650 15px/1.2 var(--sans);
+    cursor: pointer;
+  }
+
+  .style-toggle::after {
+    content: '+';
+    font: 400 18px/1 var(--mono);
+    color: var(--ink-3);
+  }
+
+  .style.is-open .style-toggle::after {
+    content: '−';
+  }
+
+  .style-count {
+    margin-left: auto;
+    margin-right: 12px;
+    font: 12px/1 var(--mono);
+    color: var(--ink-3);
+  }
+
+  .style:not(.is-open) .style-body {
+    display: none;
+  }
+
+  .style-body {
+    padding: 8px 0 0 12px;
+  }
+}
+
+@media (max-width: 560px) {
+  .cp {
+    gap: 22px;
+  }
+
+  .rest {
+    margin-left: 0;
+    padding-left: 0;
+  }
+
+  .context {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .context dd {
+    margin-bottom: 8px;
+  }
+
+  .code,
+  .own-text {
+    font-size: 12.5px;
+  }
+
+  .answers li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .answers .btn {
+    grid-column: 1;
+    grid-row: auto;
+    justify-self: start;
+    padding-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    animation: none;
+  }
+}
+</style>
+<div id="app"></div>
+<noscript>The demo needs JavaScript.</noscript>
+<script>
+(() => {
+'use strict';
+const modules = {};
+modules['batch'] = (() => {
+// The question batch: its shape, validation, and how raw answers become the
+// result Claude reads. Pure functions with no Node imports, so the browser
+// demo can inline this file unchanged.
+
+const DEFAULT_BUDGET = 5;
+const MAX_BUDGET = 10;
+const RATINGS = { 1: 'Not me', 2: 'Off', 3: 'Close', 4: "That's me" };
+const LANGS = ['vue', 'ts', 'js', 'html', 'css', 'text'];
+
+// Options should be real code for the feature, short enough to compare at a glance.
+const MIN_LINES = 5;
+const MAX_LINES = 25;
+const MAX_OWN_LENGTH = 20000;
+
+const isText = (v) => typeof v === 'string' && v.trim().length > 0;
+
+/**
+ * Check a batch before it is shown to anyone.
+ * Errors make the batch unusable; warnings are style problems worth fixing.
+ * @returns {{ ok: boolean, errors: string[], warnings: string[] }}
+ */
+function validateBatch(batch) {
+  const errors = [];
+  const warnings = [];
+  const fail = (msg) => errors.push(msg);
+
+  if (!batch || typeof batch !== 'object' || Array.isArray(batch)) {
+    return { ok: false, errors: ['batch must be a JSON object'], warnings };
+  }
+  if (!isText(batch.feature)) fail('feature: required, a short name for what is being built');
+
+  const budget = batch.budget ?? DEFAULT_BUDGET;
+  if (!Number.isInteger(budget) || budget < 1 || budget > MAX_BUDGET) {
+    fail(`budget: must be a whole number from 1 to ${MAX_BUDGET}`);
+  }
+
+  if (!Array.isArray(batch.questions) || batch.questions.length === 0) {
+    fail('questions: required, at least one question');
+    return { ok: false, errors, warnings };
+  }
+  if (Number.isInteger(budget) && batch.questions.length > budget) {
+    fail(`questions: ${batch.questions.length} questions is over the budget of ${budget}; drop the ones that change the code least`);
+  }
+
+  const seen = new Set();
+  batch.questions.forEach((q, i) => {
+    const at = `questions[${i}]`;
+    if (!q || typeof q !== 'object') return fail(`${at}: must be an object`);
+    if (!isText(q.id)) fail(`${at}.id: required`);
+    else if (seen.has(q.id)) fail(`${at}.id: "${q.id}" is used twice`);
+    else seen.add(q.id);
+
+    for (const field of ['habitId', 'title', 'why', 'affects', 'traitRevealed']) {
+      if (!isText(q[field])) fail(`${at}.${field}: required, plain text`);
+    }
+    if (q.kind !== 'pick' && q.kind !== 'rate') {
+      fail(`${at}.kind: must be "pick" or "rate"`);
+      return;
+    }
+
+    const options = Array.isArray(q.options) ? q.options : [];
+    if (q.kind === 'pick' && (options.length < 2 || options.length > 3)) {
+      fail(`${at}.options: a "pick" question needs 2 or 3 options`);
+    }
+    if (q.kind === 'rate' && options.length !== 1) {
+      fail(`${at}.options: a "rate" question needs exactly 1 option`);
+    }
+    options.forEach((o, j) => {
+      const oat = `${at}.options[${j}]`;
+      if (!o || typeof o !== 'object') return fail(`${oat}: must be an object`);
+      if (!isText(o.label)) fail(`${oat}.label: required`);
+      if (!isText(o.code)) fail(`${oat}.code: required, the real code for this feature`);
+      if (!LANGS.includes(o.lang)) fail(`${oat}.lang: must be one of ${LANGS.join(', ')}`);
+      if (o.note !== undefined && typeof o.note !== 'string') fail(`${oat}.note: must be text`);
+      if (o.value !== undefined && !isText(o.value)) fail(`${oat}.value: must be text`);
+      if (isText(o.code)) {
+        const lines = o.code.trimEnd().split('\n').length;
+        if (lines < MIN_LINES || lines > MAX_LINES) {
+          warnings.push(`${oat}.code: ${lines} lines; aim for ${MIN_LINES}-${MAX_LINES} so it can be compared at a glance`);
+        }
+      }
+    });
+
+    const guess = q.guess ?? (q.kind === 'rate' ? 0 : undefined);
+    if (!Number.isInteger(guess) || guess < 0 || guess >= Math.max(options.length, 1)) {
+      fail(`${at}.guess: required, the index of the best-guess option (0 = first)`);
+    }
+  });
+
+  if (batch.style !== undefined && !Array.isArray(batch.style)) fail('style: must be an array');
+  return { ok: errors.length === 0, errors, warnings };
+}
+
+// Stored in the profile as the choice. Falls back to the label when the batch has no value.
+const optionValue = (o) => o.value ?? o.label;
+
+/** Keep only an answer that makes sense for the question; anything else counts as unanswered. */
+function cleanAnswer(q, raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  if (raw.source === 'own' && isText(raw.text)) {
+    return { source: 'own', text: raw.text.slice(0, MAX_OWN_LENGTH) };
+  }
+  if (raw.source === 'pick' && q.kind === 'pick' && Number.isInteger(raw.choice) && q.options[raw.choice]) {
+    return { source: 'pick', choice: raw.choice };
+  }
+  if (raw.source === 'rate' && q.kind === 'rate' && RATINGS[raw.rating]) {
+    return { source: 'rate', choice: 0, rating: raw.rating };
+  }
+  return null;
+}
+
+/**
+ * Turn raw answers ({ [questionId]: { source, choice?, rating?, text? } }) into
+ * the result printed for Claude. Every question gets an entry: unanswered ones
+ * fall back to the best guess and are listed in `guessed`.
+ */
+function buildResult(batch, rawAnswers, { status = 'submitted', elapsedSeconds = 0 } = {}) {
+  const answers = batch.questions.map((q) => {
+    const guessIndex = q.guess ?? 0;
+    const guessOption = q.options[guessIndex];
+    const guess = { choice: guessIndex, value: optionValue(guessOption), label: guessOption.label };
+    const base = { id: q.id, habitId: q.habitId, trait: q.traitRevealed, kind: q.kind };
+
+    const a = cleanAnswer(q, rawAnswers?.[q.id]);
+    if (!a) return { ...base, source: 'guess', ...guess, guess };
+    if (a.source === 'own') {
+      return { ...base, source: 'own', choice: null, value: null, label: 'Your own version', text: a.text, guess };
+    }
+    const option = q.options[a.choice];
+    const entry = { ...base, source: a.source, choice: a.choice, value: optionValue(option), label: option.label, guess };
+    if (a.source === 'rate') {
+      entry.rating = a.rating;
+      entry.ratingLabel = RATINGS[a.rating];
+    }
+    return entry;
+  });
+
+  return {
+    feature: batch.feature,
+    status,
+    elapsedSeconds: Math.round(elapsedSeconds),
+    answers,
+    guessed: answers.filter((a) => a.source === 'guess').map((a) => a.id),
+  };
+}
+
+return { DEFAULT_BUDGET, MAX_BUDGET, RATINGS, LANGS, validateBatch, buildResult };
+})();
+
+modules['profile-core'] = (() => {
+// The style profile: how scan results and answers change what codeprint
+// believes about a developer's habits, and how those beliefs are written out
+// as conventions.md. Pure functions with no Node imports (the browser demo
+// inlines this file). The rules are documented in reference/profile-format.md;
+// keep the two in step.
+
+const PROFILE_VERSION = 1;
+const STATUSES = ['consistent', 'split', 'silent', 'confirmed', 'guessed', 'rejected'];
+const SOURCES = ['scan', 'pick', 'rate', 'own', 'review', 'guess'];
+
+// Scan thresholds: a repo "answers" a habit when one option clearly dominates.
+const CONSISTENT_SHARE = 0.85;
+const MIN_EXAMPLES = 3;
+const MAX_SCAN_CONFIDENCE = 0.9;
+
+// Answer weights.
+const PICK = 0.8; // picked it, or rated it "That's me"
+const CLOSE = 0.65; // rated it "Close"
+const STRONG = 0.95; // wrote their own, or corrected it in review
+const AGREE_BONUS = 0.05;
+const MAX_CONFIDENCE = 0.95;
+const CONTRADICTION = 0.3; // one contradicting answer lowers confidence, it does not flip the choice
+const HARD_CONTRADICTION = 0.4; // "Not me" on a confirmed choice
+const CODE_CONTRADICTION = 0.15; // new code in the repo goes against a confirmed choice
+const STILL_CONFIRMED = 0.5; // below this a confirmed habit is open for a question again
+const STILL_CONFIRMED_AFTER_SCAN = 0.6;
+
+const round = (n) => Math.round(n * 100) / 100;
+const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
+const optionLabel = (habit, id) => habit.options.find((o) => o.id === id)?.label ?? id;
+
+function emptyProfile(stack = 'generic') {
+  return {
+    version: PROFILE_VERSION,
+    stack,
+    updated: null,
+    scannedAt: null,
+    budget: 5,
+    // 'unasked' | 'added' | 'declined': the CLAUDE.md import is offered once, ever.
+    claudeMdImport: 'unasked',
+    habits: [],
+  };
+}
+
+function newHabit({ id, stack, title, options = [] }) {
+  return {
+    id,
+    stack,
+    title,
+    options,
+    status: 'silent',
+    choice: null,
+    confidence: 0,
+    evidence: { counts: {}, examples: [] },
+    history: [],
+  };
+}
+
+/** What a set of counts says on its own, before any answers. */
+function readCounts(habit, counts) {
+  const ranked = habit.options
+    .map((o) => ({ id: o.id, n: counts[o.id] ?? 0 }))
+    .sort((a, b) => b.n - a.n);
+  const total = ranked.reduce((sum, r) => sum + r.n, 0);
+  const top = ranked[0];
+  if (!top || total === 0) return { status: 'silent', choice: null, confidence: 0, total, top: null };
+
+  const share = top.n / total;
+  if (total < MIN_EXAMPLES) return { status: 'silent', choice: top.id, confidence: 0.2, total, top };
+  if (share >= CONSISTENT_SHARE) {
+    // Shrink towards zero for small samples: 3 of 3 is weaker than 30 of 30.
+    const confidence = Math.min(MAX_SCAN_CONFIDENCE, round((share * total) / (total + 2)));
+    return { status: 'consistent', choice: top.id, confidence, total, top };
+  }
+  return { status: 'split', choice: top.id, confidence: round(share * 0.5), total, top };
+}
+
+/**
+ * Fold a scan (see scan-vue.mjs) into the profile. The repo can settle open
+ * habits, but never overrides something the developer told us directly; it
+ * can only lower confidence when new code keeps going the other way.
+ */
+function mergeScan(profile, scan, date) {
+  const next = structuredClone(profile ?? emptyProfile(scan.stack));
+  next.stack = scan.stack ?? next.stack;
+
+  for (const found of scan.habits ?? []) {
+    let habit = next.habits.find((h) => h.id === found.id);
+    if (!habit) {
+      habit = newHabit({ ...found, stack: scan.stack });
+      next.habits.push(habit);
+    }
+    const read = readCounts(found, found.counts);
+    const previousCounts = habit.evidence.counts;
+    habit.evidence = { counts: found.counts, examples: (read.top && found.examples?.[read.top.id]) || [] };
+
+    const toldByDeveloper = habit.status === 'confirmed' || habit.status === 'rejected';
+    if (habit.status === 'confirmed') {
+      const against = habit.options
+        .filter((o) => o.id !== habit.choice)
+        .reduce((sum, o) => sum + Math.max(0, (found.counts[o.id] ?? 0) - (previousCounts[o.id] ?? 0)), 0);
+      if (against >= 2) {
+        habit.confidence = round(Math.max(0, habit.confidence - CODE_CONTRADICTION));
+        if (habit.confidence < STILL_CONFIRMED_AFTER_SCAN) habit.status = 'split';
+        habit.history.push({
+          date,
+          feature: null,
+          source: 'scan',
+          detail: `${against} new files go against "${optionLabel(habit, habit.choice)}"; confidence lowered`,
+        });
+      }
+    }
+    // A best guess gives way as soon as the repo itself is consistent.
+    const repoSettlesIt = habit.status === 'guessed' && read.status === 'consistent';
+    const open = !toldByDeveloper && habit.status !== 'guessed' && habit.status !== 'split';
+    const stillSplit = habit.status === 'split' && !habit.history.some((e) => e.source !== 'scan');
+
+    if (repoSettlesIt || open || stillSplit) {
+      const changed = habit.status !== read.status || habit.choice !== read.choice;
+      Object.assign(habit, { status: read.status, choice: read.choice, confidence: read.confidence });
+      if (changed && read.top) {
+        habit.history.push({
+          date,
+          feature: null,
+          source: 'scan',
+          detail: `${read.top.n} of ${read.total} files use "${optionLabel(habit, read.top.id)}"`,
+        });
+      }
+    }
+  }
+  next.updated = date;
+  next.scannedAt = date;
+  return next;
+}
+
+/** Lower confidence without changing the choice; enough of these reopen the question. */
+function demote(habit, by) {
+  habit.confidence = round(Math.max(0, habit.confidence - by));
+  if (habit.confidence < STILL_CONFIRMED) habit.status = 'split';
+}
+
+/** The developer chose `value` (or rated it well). Returns true when it contradicted a confirmed habit. */
+function support(habit, value, weight, bonus) {
+  if (habit.status === 'confirmed' && habit.choice !== value) {
+    demote(habit, CONTRADICTION);
+    return true;
+  }
+  if (habit.status === 'confirmed') {
+    habit.confidence = round(Math.min(MAX_CONFIDENCE, habit.confidence + bonus));
+  } else {
+    habit.confidence = habit.choice === value ? Math.max(habit.confidence, weight) : weight;
+    habit.choice = value;
+    habit.status = 'confirmed';
+  }
+  return false;
+}
+
+/** The developer rated `value` badly. Returns true when it contradicted a confirmed habit. */
+function oppose(habit, value, notMe) {
+  if (habit.choice !== null && habit.choice !== value) return false; // a low rating for something we weren't using anyway
+  if (habit.status === 'confirmed') {
+    demote(habit, notMe ? HARD_CONTRADICTION : CONTRADICTION);
+    return true;
+  }
+  if (notMe) {
+    Object.assign(habit, { status: 'rejected', choice: value, confidence: PICK });
+  } else {
+    Object.assign(habit, { status: 'split', choice: value, confidence: Math.min(habit.confidence, 0.3) });
+  }
+  return false;
+}
+
+function ensureOption(habit, id, label) {
+  if (id !== null && !habit.options.some((o) => o.id === id)) habit.options.push({ id, label: label ?? id });
+}
+
+function applyOne(habit, answer) {
+  const { source, value, label } = answer;
+  let contradicted = false;
+  let detail;
+
+  if (source === 'own') {
+    // The agent may add `value`/`label` after reading the text; until then the choice is "own".
+    const id = value ?? 'own';
+    ensureOption(habit, id, value ? label : 'Your own version');
+    Object.assign(habit, { status: 'confirmed', choice: id, confidence: STRONG });
+    detail = answer.text.trim();
+  } else if (source === 'review') {
+    ensureOption(habit, value, label);
+    const kept = habit.choice === value;
+    Object.assign(habit, { status: 'confirmed', choice: value, confidence: STRONG });
+    detail = answer.detail ?? (kept ? `kept "${optionLabel(habit, value)}"` : `corrected to "${optionLabel(habit, value)}"`);
+  } else if (source === 'pick') {
+    ensureOption(habit, value, label);
+    contradicted = support(habit, value, PICK, AGREE_BONUS);
+    detail = `chose "${optionLabel(habit, value)}"`;
+  } else if (source === 'rate') {
+    ensureOption(habit, value, label);
+    const { rating } = answer;
+    if (rating >= 3) contradicted = support(habit, value, rating === 4 ? PICK : CLOSE, rating === 4 ? AGREE_BONUS : 0);
+    else contradicted = oppose(habit, value, rating === 1);
+    detail = `rated "${optionLabel(habit, value)}" ${rating} of 4 (${answer.ratingLabel ?? rating})`;
+  } else if (source === 'guess') {
+    ensureOption(habit, value, label);
+    const settled = habit.status === 'confirmed' || habit.status === 'consistent' || habit.status === 'rejected';
+    if (!settled) {
+      Object.assign(habit, { status: 'guessed', choice: value, confidence: clamp(habit.confidence, 0.3, 0.5) });
+    }
+    detail = `not answered; went with best guess "${optionLabel(habit, value)}"`;
+  } else {
+    throw new Error(`answer for "${habit.id}" has unknown source "${source}"`);
+  }
+
+  if (contradicted) detail += `; goes against "${optionLabel(habit, habit.choice)}", confidence lowered`;
+  return detail;
+}
+
+// --- learning from answers: small, cited edits ---------------------------------
+//
+// Answers never rewrite the profile wholesale. They are first turned into an
+// explicit list of edits, each naming the answer that caused it, and only that
+// list is applied. The same list is saved per feature so every change to the
+// conventions can be traced back to something the developer did. (The idea of
+// changing a learned file only through bounded, attributable edits comes from
+// Microsoft's SkillOpt.)
+
+const EDIT_OPS = ['add', 'replace', 'delete', 'demote'];
+const snapshot = (habit) => ({ status: habit.status, choice: habit.choice, confidence: habit.confidence });
+const sameState = (a, b) => a.status === b.status && a.choice === b.choice && a.confidence === b.confidence;
+// Scorer answers carry the question id; hand-written review corrections may not.
+const answerId = (answer, n) => answer.id ?? `${answer.source}-${n + 1}`;
+
+/** Default cap on edits for one feature: one per answer, plus a little room for hand-written ones. */
+const editCap = (result) => (result.answers?.length ?? 0) + 2;
+
+function editOp(before, after) {
+  if (after.status === 'rejected') return 'delete';
+  if (!before || before.choice === null) return 'add';
+  if (before.choice === after.choice && after.confidence < before.confidence) return 'demote';
+  return 'replace';
+}
+
+/**
+ * Work out what a scorer result (or a list of review corrections) should
+ * change. Nothing is applied. An answer that changes nothing yields no edit.
+ * @returns {{ op, habitId, before, after, reason, sourceAnswerId, title?, option? }[]}
+ */
+function planEdits(profile, result) {
+  const work = structuredClone(profile ?? emptyProfile());
+  const edits = [];
+  (result.answers ?? []).forEach((answer, n) => {
+    if (!answer.habitId) throw new Error('every answer needs a habitId');
+    let habit = work.habits.find((h) => h.id === answer.habitId);
+    const isNew = !habit;
+    if (isNew) {
+      habit = newHabit({ id: answer.habitId, stack: work.stack, title: answer.trait ?? answer.habitId });
+      work.habits.push(habit);
+    }
+    const before = isNew ? null : snapshot(habit);
+    const knownOptions = habit.options.length;
+    const reason = applyOne(habit, answer);
+    const after = snapshot(habit);
+    if (before && sameState(before, after)) return;
+
+    const edit = { op: editOp(before, after), habitId: habit.id, before, after, reason, sourceAnswerId: answerId(answer, n) };
+    if (isNew) edit.title = habit.title;
+    if (habit.options.length > knownOptions) edit.option = habit.options[habit.options.length - 1];
+    edits.push(edit);
+  });
+  return edits;
+}
+
+/**
+ * Apply a list of edits. Every edit must name an answer in `result`, describe
+ * the habit as it currently is, and the list must fit under the cap; otherwise
+ * nothing is applied and an error says why. Returns a new profile.
+ */
+function applyEdits(profile, edits, result, { date, feature = result.feature ?? null, cap = editCap(result) } = {}) {
+  if (edits.length > cap) {
+    throw new Error(`${edits.length} edits is over the cap of ${cap} for one feature; keep the ones the answers support most directly`);
+  }
+  const answers = new Map((result.answers ?? []).map((a, n) => [answerId(a, n), a]));
+  const next = structuredClone(profile ?? emptyProfile());
+
+  edits.forEach((edit, i) => {
+    const at = `edit ${i + 1} (${edit.habitId ?? 'no habitId'})`;
+    if (!EDIT_OPS.includes(edit.op)) throw new Error(`${at}: op must be one of ${EDIT_OPS.join(', ')}`);
+    if (!edit.habitId || !edit.after) throw new Error(`${at}: habitId and after are required`);
+    const cause = answers.get(edit.sourceAnswerId);
+    if (!cause) throw new Error(`${at}: rejected, it does not cite an answer or review correction (sourceAnswerId "${edit.sourceAnswerId ?? ''}")`);
+    if (!edit.reason?.trim()) throw new Error(`${at}: rejected, it has no reason`);
+    if (!STATUSES.includes(edit.after.status)) throw new Error(`${at}: after.status "${edit.after.status}" is not a status`);
+
+    let habit = next.habits.find((h) => h.id === edit.habitId);
+    if (!habit) {
+      habit = newHabit({ id: edit.habitId, stack: next.stack, title: edit.title ?? cause.trait ?? edit.habitId });
+      next.habits.push(habit);
+    } else if (edit.before && !sameState(edit.before, snapshot(habit))) {
+      throw new Error(`${at}: "before" does not match the profile; the edit was made against an older version`);
+    }
+    if (edit.op === 'demote' && (edit.after.choice !== habit.choice || edit.after.confidence >= habit.confidence)) {
+      throw new Error(`${at}: a demote keeps the choice and lowers confidence`);
+    }
+    if (edit.option) ensureOption(habit, edit.option.id, edit.option.label);
+    Object.assign(habit, edit.after);
+    habit.history.push({ date, feature, source: cause.source, detail: edit.reason });
+  });
+
+  next.updated = date;
+  return next;
+}
+
+/** Plan and apply in one step. @returns {{ profile, edits }} */
+function applyAnswers(profile, result, options = {}) {
+  const edits = planEdits(profile, result);
+  return { profile: applyEdits(profile, edits, result, options), edits };
+}
+
+/** "What I learned this time": one plain line per edit, for the end-of-feature summary. */
+function learnedLines(edits, profile) {
+  return edits.map((edit) => {
+    const habit = profile.habits.find((h) => h.id === edit.habitId);
+    const rule = ruleText(habit).replace(/\.$/, '');
+    const said = rule[0].toLowerCase() + rule.slice(1);
+    if (edit.op === 'delete') return `Dropped: ${habit.title.toLowerCase()}, not "${optionLabel(habit, edit.after.choice)}".`;
+    if (edit.op === 'demote') return `Less sure: ${said}. Your last answer went the other way.`;
+    if (edit.after.status === 'guessed') return `Best guess for now: ${said}. Not confirmed.`;
+    if (edit.after.status === 'split') return `Still open: ${habit.title.toLowerCase()}.`;
+    return `Now sure: ${said}.`;
+  });
+}
+
+// --- conventions.md ---------------------------------------------------------
+
+const MAX_EXAMPLE_LINES = 30; // examples should be far shorter; this only stops a runaway
+const level = (c) => (c >= 0.8 ? 'high' : c >= 0.55 ? 'medium' : 'low');
+const exampleCount = (habit) => Object.values(habit.evidence.counts).reduce((a, b) => a + b, 0);
+const lastAnswer = (habit) => [...habit.history].reverse().find((e) => e.source !== 'scan');
+
+function ruleText(habit) {
+  const option = habit.options.find((o) => o.id === habit.choice);
+  if (option?.rule) return option.rule;
+  return `${habit.title}: ${option?.label ?? habit.choice}.`;
+}
+
+function basis(habit) {
+  if (habit.status === 'consistent') {
+    return `from your code, ${habit.evidence.counts[habit.choice] ?? 0} of ${exampleCount(habit)} files`;
+  }
+  if (habit.status === 'confirmed') return 'confirmed by you';
+  if (habit.status === 'split') return 'your code is mixed';
+  return 'best guess, not confirmed';
+}
+
+function exampleBlock(habit) {
+  const own = habit.choice === 'own' ? lastAnswer(habit) : null;
+  const example = habit.example ?? (own?.source === 'own' ? { code: own.detail, lang: '' } : null);
+  if (example?.code) {
+    const lines = example.code.trimEnd().split('\n');
+    const shown = lines.length > MAX_EXAMPLE_LINES ? [...lines.slice(0, MAX_EXAMPLE_LINES), '...'] : lines;
+    const intro = example.file ? [`  From \`${example.file}\`:`, ''] : [];
+    return [...intro, `  \`\`\`${example.lang ?? ''}`, ...shown.map((l) => `  ${l}`.trimEnd()), '  ```'];
+  }
+  const file = habit.evidence.examples[0];
+  return file ? [`  See \`${file}\`.`] : [];
+}
+
+function ruleLines(habit) {
+  return [`- **${ruleText(habit)}** (${basis(habit)}; ${level(habit.confidence)} confidence)`, ...exampleBlock(habit), ''];
+}
+
+/**
+ * The text of .codeprint/conventions.md. Deterministic: the three sections are
+ * always present and rules are ordered by habit id, so the diff between two
+ * features shows only the rules that were edited.
+ */
+function renderConventions(profile) {
+  const byId = [...profile.habits].filter((h) => h.choice !== null).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  const section = (title, intro, habits, lines) => [
+    `## ${title}`,
+    '',
+    intro,
+    '',
+    ...(habits.length ? habits.flatMap(lines) : ['None yet.', '']),
+  ];
+
+  const out = [
+    '# Code conventions',
+    '',
+    '<\x21-- Generated by codeprint from .codeprint/profile.json. Do not edit by hand: run /codeprint:codeprint review to change a rule. -->',
+    '',
+    ...section(
+      'Rules',
+      'How code is written in this repo. Follow these.',
+      byId.filter((h) => h.status === 'consistent' || h.status === 'confirmed'),
+      ruleLines,
+    ),
+    ...section(
+      'Tentative',
+      'Best guesses the developer has not confirmed. Follow them, but do not treat them as settled.',
+      byId.filter((h) => h.status === 'guessed' || h.status === 'split'),
+      ruleLines,
+    ),
+    ...section(
+      'Avoid',
+      'Things the developer said are not their style.',
+      byId.filter((h) => h.status === 'rejected'),
+      (h) => [`- **${h.title}: not "${optionLabel(h, h.choice)}".**`, ''],
+    ),
+  ];
+  return `${out.join('\n').trimEnd()}\n`;
+}
+
+// --- "Your style so far" (side panel in the question UI) --------------------
+
+const GROUP = { consistent: 'known', confirmed: 'confirmed', rejected: 'confirmed' };
+const ANSWERED_AS = { pick: 'you chose this', rate: 'you rated this', own: 'you wrote this', review: 'you corrected this' };
+
+function evidenceText(habit) {
+  const n = exampleCount(habit);
+  const counts = Object.values(habit.evidence.counts).sort((a, b) => b - a);
+  switch (habit.status) {
+    case 'consistent':
+      return `${counts[0]} of ${n} files`;
+    case 'split':
+      return n ? `${counts.filter((c) => c > 0).join(' vs ')} files` : 'answers so far disagree';
+    case 'silent':
+      return n ? `only ${n} example${n === 1 ? '' : 's'}` : 'no examples yet';
+    case 'confirmed':
+      return ANSWERED_AS[lastAnswer(habit)?.source] ?? 'confirmed by you';
+    case 'rejected':
+      return 'you said this is not you';
+    default:
+      return 'best guess, not confirmed';
+  }
+}
+
+/** A flat, display-ready list for the UI. */
+function styleSummary(profile) {
+  return profile.habits.map((habit) => ({
+    habitId: habit.id,
+    title: habit.title,
+    group: GROUP[habit.status] ?? 'guessing',
+    choice: habit.choice === null ? null : `${habit.status === 'rejected' ? 'Not: ' : ''}${optionLabel(habit, habit.choice)}`,
+    confidence: habit.confidence,
+    evidence: evidenceText(habit),
+  }));
+}
+
+return { PROFILE_VERSION, STATUSES, SOURCES, emptyProfile, mergeScan, EDIT_OPS, editCap, planEdits, applyEdits, applyAnswers, learnedLines, renderConventions, styleSummary };
+})();
+
+modules['highlight'] = (() => {
+// Light syntax colouring for the code panes. A small scanner, not a parser:
+// it only claims what it is sure about (comments, strings, numbers, keywords,
+// tags, attributes) and leaves everything else plain. The one hard rule is
+// that the tokens always join back into exactly the input text.
+
+const KEYWORDS = new Set(
+  ('async await break case catch class const continue delete do else enum export extends false finally for ' +
+    'function if implements import in instanceof interface let new null readonly return static super switch this throw ' +
+    'true try typeof undefined var void while yield').split(' '),
+);
+// Also ordinary names (`{ type: String }`, `default: false`), so they only count
+// as keywords when what follows could not follow a plain property name.
+const CONTEXTUAL = new Set(['as', 'default', 'from', 'of', 'type']);
+const AFTER_KEYWORD = /^\s*[A-Za-z_$'"`{*]/;
+
+// One alternative per token kind; together they match every possible character.
+const SCRIPT_TOKEN =
+  /(\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$))|("(?:[^"\\\n]|\\.)*"?|'(?:[^'\\\n]|\\.)*'?|`(?:[^`\\]|\\[\s\S])*`?)|(\d[\w.]*)|([A-Za-z_$][\w$]*)|(\s+)|([\s\S])/g;
+
+function scanScript(code, out) {
+  for (const m of code.matchAll(SCRIPT_TOKEN)) {
+    const [text, comment, string, number, word] = m;
+    if (comment) out.push({ type: 'com', text });
+    else if (string) out.push({ type: 'str', text });
+    else if (number) out.push({ type: 'num', text });
+    else if (word) {
+      const keyword = KEYWORDS.has(word) || (CONTEXTUAL.has(word) && AFTER_KEYWORD.test(code.slice(m.index + word.length)));
+      out.push({ type: keyword ? 'kw' : 'plain', text });
+    }
+    else out.push({ type: 'plain', text });
+  }
+}
+
+const CSS_TOKEN = /(\/\*[\s\S]*?(?:\*\/|$))|("[^"\n]*"?|'[^'\n]*'?)|(@[\w-]+)|([\w-]+)(?=\s*:[^:{]*[;}\n])|([\s\S])/g;
+
+function scanCss(code, out) {
+  for (const m of code.matchAll(CSS_TOKEN)) {
+    const [text, comment, string, atRule, property] = m;
+    if (comment) out.push({ type: 'com', text });
+    else if (string) out.push({ type: 'str', text });
+    else if (atRule) out.push({ type: 'kw', text });
+    else if (property) out.push({ type: 'attr', text });
+    else out.push({ type: 'plain', text });
+  }
+}
+
+const TAG_OPEN = /^<\/?[A-Za-z][\w.:-]*/;
+const ATTR_NAME = /^[^\s=>/"']+/;
+const ATTR_VALUE = /^(?:"[^"]*"?|'[^']*'?)/;
+
+/** HTML or a Vue single-file component: tags and attributes, with script and style blocks handed on. */
+function scanMarkup(code, out, isVue) {
+  let i = 0;
+  const take = (type, length) => {
+    out.push({ type, text: code.slice(i, i + length) });
+    i += length;
+  };
+
+  while (i < code.length) {
+    const rest = code.slice(i);
+    if (rest.startsWith('<\x21--')) {
+      const end = rest.indexOf('-->');
+      take('com', end < 0 ? rest.length : end + 3);
+    } else if (isVue && rest.startsWith('{{')) {
+      const end = rest.indexOf('}}');
+      take('punct', 2);
+      if (end < 0) continue;
+      scanScript(code.slice(i, i + end - 2), out);
+      i += end - 2;
+      take('punct', 2);
+    } else if (TAG_OPEN.test(rest)) {
+      const tag = rest.match(TAG_OPEN)[0];
+      take('tag', tag.length);
+      // Attributes, up to the end of the tag.
+      while (i < code.length && code[i] !== '>') {
+        const inner = code.slice(i);
+        const space = inner.match(/^\s+/);
+        const name = inner.match(ATTR_NAME);
+        const value = inner.match(ATTR_VALUE);
+        if (space) take('plain', space[0].length);
+        else if (inner.startsWith('/>')) break;
+        else if (name) take('attr', name[0].length);
+        else if (value) take('str', value[0].length);
+        else take('plain', 1);
+      }
+      if (i < code.length) take('tag', code.startsWith('/>', i) ? 2 : 1);
+
+      // <\x73cript> and <style> bodies are not markup.
+      const raw = tag.toLowerCase();
+      if (raw === '<\x73cript' || raw === '<style') {
+        const close = code.toLowerCase().indexOf(`</${raw.slice(1)}`, i);
+        const end = close < 0 ? code.length : close;
+        (raw === '<\x73cript' ? scanScript : scanCss)(code.slice(i, end), out);
+        i = end;
+      }
+    } else {
+      // Plain text up to the next thing that could start a token.
+      const next = rest.slice(1).search(isVue ? /<|\{\{/ : /</);
+      take('plain', next < 0 ? rest.length : next + 1);
+    }
+  }
+}
+
+/** @returns {{ type: string, text: string }[]} tokens whose text joins back into `code` */
+function tokenize(code, lang) {
+  const out = [];
+  if (lang === 'vue' || lang === 'html') scanMarkup(code, out, lang === 'vue');
+  else if (lang === 'ts' || lang === 'js') scanScript(code, out);
+  else if (lang === 'css') scanCss(code, out);
+  else out.push({ type: 'plain', text: code });
+  return out;
+}
+
+/** Regroup tokens into lines, splitting any token that spans a line break. */
+function toLines(tokens) {
+  const lines = [[]];
+  for (const token of tokens) {
+    token.text.split('\n').forEach((part, i) => {
+      if (i > 0) lines.push([]);
+      if (part) lines[lines.length - 1].push({ type: token.type, text: part });
+    });
+  }
+  return lines;
+}
+
+/**
+ * For each code sample, the line numbers that do not appear in every other
+ * sample. Used to point the eye at what actually differs between options.
+ */
+function differingLines(codes) {
+  const lineSets = codes.map((code) => new Set(code.split('\n').map((l) => l.trim())));
+  return codes.map((code, i) => {
+    const differing = new Set();
+    code.split('\n').forEach((line, n) => {
+      const text = line.trim();
+      if (text && lineSets.some((set, j) => j !== i && !set.has(text))) differing.add(n);
+    });
+    return differing;
+  });
+}
+
+return { tokenize, toLines, differingLines };
+})();
+
+modules['transport'] = (() => {
+// How the UI talks to whoever asked the questions. The app only knows this
+// interface:
+//
+//   load()           -> Promise<batch>
+//   save(answers)    -> void       answers so far, kept in case the tab closes
+//   submit(answers)  -> Promise<{ conventions?: string }>
+//   demo             -> boolean
+//
+// `answers` is { [questionId]: { source: 'pick'|'rate'|'own'|'guess', choice?, rating?, text? } }.
+
+/** Talks to scorer.mjs on the same origin. `base` is the page URL, which carries the token. */
+function httpTransport(base = new URL('.', window.location.href)) {
+  const post = (path, answers) =>
+    fetch(new URL(path, base), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ answers }),
+    });
+
+  return {
+    demo: false,
+    async load() {
+      const res = await fetch(new URL('api/batch', base));
+      if (!res.ok) throw new Error(`could not load the questions (${res.status})`);
+      const batch = await res.json();
+      // A request the server never finishes: when this tab goes away the
+      // connection drops, which tells the server to stop waiting for us.
+      fetch(new URL('api/alive', base))
+        .then((r) => r.text())
+        .catch(() => {});
+      return batch;
+    },
+    save(answers) {
+      post('api/progress', answers).catch(() => {});
+    },
+    async submit(answers) {
+      const res = await post('api/submit', answers);
+      if (!res.ok) throw new Error(`the answers were not accepted (${res.status})`);
+      return {};
+    },
+  };
+}
+
+/** Everything in memory, nothing sent anywhere. `finish(answers)` plays the part of Claude. */
+function demoTransport(batch, finish) {
+  return {
+    demo: true,
+    load: async () => batch,
+    save() {},
+    submit: async (answers) => finish(answers),
+  };
+}
+
+return { httpTransport, demoTransport };
+})();
+
+modules['app'] = (() => {
+// The question UI. One state object, one render() that rebuilds the page
+// from it. Code from the batch only ever reaches the DOM as text nodes.
+
+const { tokenize, toLines, differingLines } = modules['highlight'];
+
+// Same labels as RATINGS in scripts/batch.mjs.
+const RATING_LABELS = ['Not me', 'Off', 'Close', "That's me"];
+const LETTERS = ['A', 'B', 'C'];
+const REVEAL_MS = 1300;
+const SECONDS_PER_QUESTION = 30;
+const GROUPS = [
+  ['known', 'Known from your code'],
+  ['confirmed', 'Confirmed by you'],
+  ['guessing', 'Still guessing'],
+];
+
+/** Small DOM builder: h('button', { class: 'x', onclick: fn }, 'text', child). */
+function h(tag, attrs = {}, ...children) {
+  const el = document.createElement(tag);
+  for (const [key, value] of Object.entries(attrs)) {
+    if (value === false || value === null || value === undefined) continue;
+    if (key.startsWith('on')) el.addEventListener(key.slice(2), value);
+    else el.setAttribute(key, value === true ? '' : value);
+  }
+  el.append(...children.flat().filter((c) => c !== null && c !== undefined && c !== false));
+  return el;
+}
+
+const key = (label) => h('kbd', {}, label);
+
+/** "Props typed with…" reads better mid-sentence as "props typed with…"; names like TypeScript stay as they are. */
+function midSentence(label) {
+  return /^[A-Z][a-z]+(\s|$)/.test(label) ? label[0].toLowerCase() + label.slice(1) : label;
+}
+
+function codeBlock(option, differing) {
+  const lines = toLines(tokenize(option.code.trimEnd(), option.lang));
+  return h(
+    'pre',
+    { class: 'code', tabindex: '0', 'aria-label': `Code for: ${option.label}` },
+    h(
+      'code',
+      {},
+      lines.map((tokens, n) =>
+        h(
+          'span',
+          { class: differing?.has(n) ? 'ln ln-diff' : 'ln' },
+          tokens.length ? tokens.map((t) => (t.type === 'plain' ? t.text : h('span', { class: `t-${t.type}` }, t.text))) : '​',
+          '\n',
+        ),
+      ),
+    ),
+  );
+}
+
+function meter(confidence) {
+  const filled = Math.round(confidence * 5);
+  const word = confidence >= 0.8 ? 'high' : confidence >= 0.55 ? 'medium' : 'low';
+  return h(
+    'span',
+    { class: 'meter', role: 'img', 'aria-label': `Confidence: ${word}` },
+    [0, 1, 2, 3, 4].map((i) => h('i', { class: i < filled ? 'on' : null })),
+  );
+}
+
+/**
+ * Start the UI inside `root`.
+ * @param {HTMLElement} root
+ * @param {{ load: Function, save: Function, submit: Function, demo: boolean }} transport
+ */
+function mount(root, transport) {
+  const state = {
+    phase: 'loading', // loading | asking | sending | done | failed
+    batch: null,
+    index: 0, // question being shown; batch.questions.length means the summary
+    answers: {},
+    reveal: null, // the line shown after answering, before moving on
+    editing: false,
+    panelOpen: false,
+    error: null,
+    result: null,
+  };
+  let revealTimer = null;
+
+  const questions = () => state.batch.questions;
+  const current = () => questions()[state.index] ?? null;
+  const guessOf = (q) => q.options[q.guess ?? 0];
+  const isAnswered = (q) => Boolean(state.answers[q.id]);
+  const unanswered = () => questions().filter((q) => !isAnswered(q));
+
+  // --- actions ---------------------------------------------------------------
+
+  function goTo(index, focus = 'title') {
+    clearTimeout(revealTimer);
+    const moved = index !== state.index;
+    Object.assign(state, { index, reveal: null, editing: false });
+    render(focus);
+    // A new screen starts at its top, wherever the last one was scrolled to.
+    if (moved) window.scrollTo(0, 0);
+  }
+
+  /** Record an answer, show what it told us for a moment, then move on. */
+  function answer(q, value, reveal) {
+    clearTimeout(revealTimer);
+    state.answers[q.id] = value;
+    state.reveal = reveal;
+    state.editing = false;
+    transport.save(state.answers);
+    revealTimer = setTimeout(() => goTo(state.index + 1), REVEAL_MS);
+    render('next');
+  }
+
+  function pick(q, i) {
+    answer(q, { source: 'pick', choice: i }, `You prefer: ${midSentence(q.options[i].label)}.`);
+  }
+
+  function rate(q, rating) {
+    const label = midSentence(q.options[0].label);
+    const text = rating >= 3 ? `${rating === 4 ? "That's you" : 'Close to you'}: ${label}.` : `Not how you'd write it: ${label}. Claude will avoid it.`;
+    answer(q, { source: 'rate', rating }, text);
+  }
+
+  function skip(q) {
+    answer(q, { source: 'guess' }, `Going with the best guess: ${midSentence(guessOf(q).label)}. You can correct it later.`);
+  }
+
+  function useOwn(q, text) {
+    answer(q, { source: 'own', text }, `Your own version it is. Claude will follow it for ${q.traitRevealed}.`);
+  }
+
+  function guessTheRest() {
+    unanswered().forEach((q) => (state.answers[q.id] = { source: 'guess' }));
+    transport.save(state.answers);
+    goTo(questions().length, 'send');
+  }
+
+  async function send() {
+    state.phase = 'sending';
+    render();
+    try {
+      state.result = await transport.submit(state.answers);
+      state.phase = 'done';
+    } catch {
+      state.phase = 'asking';
+      state.error =
+        'Could not reach Claude. The questions may have timed out, in which case Claude has already carried on with its best guesses. You can close this tab and run /codeprint:codeprint review later to correct anything.';
+    }
+    render('title');
+  }
+
+  function restart() {
+    Object.assign(state, { phase: 'asking', index: 0, answers: {}, reveal: null, editing: false, error: null, result: null });
+    render('title');
+  }
+
+  // --- pieces of the page ------------------------------------------------------
+
+  function header() {
+    const total = questions().length;
+    const left = unanswered().length;
+    const onSummary = state.index >= total;
+    const seconds = left * SECONDS_PER_QUESTION;
+    const time = seconds <= 30 ? 'under a minute' : `about ${Math.round(seconds / 60)} minute${Math.round(seconds / 60) === 1 ? '' : 's'}`;
+
+    let status = `Question ${state.index + 1} of ${total}`;
+    if (state.phase === 'done') status = 'Sent';
+    else if (onSummary) status = `${total} of ${total} done`;
+    else if (left > 0) status += ` · ${time}`;
+
+    return h(
+      'header',
+      { class: 'head' },
+      h(
+        'div',
+        { class: 'head-top' },
+        h('span', { class: 'brand' }, 'codeprint'),
+        transport.demo && h('span', { class: 'demo-tag' }, 'Demo · example data, nothing is sent'),
+      ),
+      h('p', { class: 'feature' }, h('span', { class: 'feature-label' }, 'Building'), state.batch.feature),
+      h(
+        'div',
+        { class: 'head-bar' },
+        h(
+          'ol',
+          { class: 'steps', 'aria-label': 'Progress' },
+          questions().map((q, i) => {
+            const a = state.answers[q.id];
+            const cls = ['step', a && (a.source === 'guess' ? 'is-guess' : 'is-done'), i === state.index && 'is-current'].filter(Boolean).join(' ');
+            const what = a ? (a.source === 'guess' ? 'best guess' : 'answered') : 'not answered';
+            return h('li', { class: cls }, h('span', { class: 'sr' }, `Question ${i + 1}: ${what}`));
+          }),
+        ),
+        h('span', { class: 'status' }, status),
+        state.phase === 'asking' &&
+          left > 0 &&
+          h('button', { class: 'btn btn-quiet rest', type: 'button', onclick: guessTheRest }, 'Use best guesses for the rest'),
+      ),
+    );
+  }
+
+  function pane(q, i, differing) {
+    const option = q.options[i];
+    const a = state.answers[q.id];
+    const chosen = a && (a.source === 'pick' || a.source === 'rate') && (a.choice ?? 0) === i;
+    const isGuess = (q.guess ?? 0) === i;
+    const pickable = q.kind === 'pick';
+    const name = h('span', { class: 'pane-name' }, option.label);
+
+    return h(
+      'article',
+      {
+        class: `pane${chosen ? ' is-chosen' : ''}${pickable ? ' is-pickable' : ''}`,
+        // Clicking anywhere on a pane chooses it, unless the click ended a text selection.
+        onclick: pickable ? () => String(window.getSelection()) === '' && pick(q, i) : null,
+      },
+      h(
+        'div',
+        { class: 'pane-head' },
+        pickable
+          ? h('button', { class: 'pane-pick', type: 'button', 'aria-pressed': String(Boolean(chosen)), 'data-key': LETTERS[i] }, key(LETTERS[i]), name)
+          : name,
+        chosen && pickable && h('span', { class: 'tag tag-chosen' }, 'Your answer'),
+        isGuess && pickable && h('span', { class: 'tag tag-guess' }, 'Best guess'),
+      ),
+      codeBlock(option, differing),
+      option.note && h('p', { class: 'pane-note' }, option.note),
+    );
+  }
+
+  function ratingRow(q) {
+    const a = state.answers[q.id];
+    return h(
+      'fieldset',
+      { class: 'rating' },
+      h('legend', {}, "How close is this to what you'd write?"),
+      RATING_LABELS.map((label, i) =>
+        h(
+          'button',
+          {
+            class: `btn rate${a?.rating === i + 1 ? ' is-chosen' : ''}`,
+            type: 'button',
+            'aria-pressed': String(a?.rating === i + 1),
+            'data-key': String(i + 1),
+            onclick: () => rate(q, i + 1),
+          },
+          key(String(i + 1)),
+          label,
+        ),
+      ),
+    );
+  }
+
+  function editor(q) {
+    const a = state.answers[q.id];
+    const start = a?.source === 'own' ? a.text : guessOf(q).code.trimEnd();
+    const area = h('textarea', {
+      id: 'own-version',
+      class: 'own-text',
+      spellcheck: 'false',
+      autocapitalize: 'off',
+      autocomplete: 'off',
+      rows: String(Math.min(22, start.split('\n').length + 2)),
+    });
+    area.value = start;
+    const use = h('button', { class: 'btn btn-primary', type: 'button', onclick: () => useOwn(q, area.value) }, 'Use my version');
+    // Unchanged text would just be the best guess again, so there is nothing to send yet.
+    const sync = () => (use.disabled = area.value.trim() === '' || (a?.source !== 'own' && area.value.trim() === start.trim()));
+    area.addEventListener('input', sync);
+    area.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !use.disabled) useOwn(q, area.value);
+    });
+    sync();
+
+    return h(
+      'section',
+      { class: 'own' },
+      h('label', { for: 'own-version' }, 'Your version'),
+      h('p', { class: 'own-hint' }, 'Starts from the best guess. Change it into what you would actually write.'),
+      area,
+      h(
+        'div',
+        { class: 'actions' },
+        use,
+        h('button', { class: 'btn', type: 'button', onclick: () => goTo(state.index, 'own') }, 'Cancel'),
+        h('span', { class: 'key-hint' }, key('Ctrl'), key('Enter'), ' to use it, ', key('Esc'), ' to cancel'),
+      ),
+    );
+  }
+
+  function questionView(q) {
+    const differing = q.kind === 'pick' ? differingLines(q.options.map((o) => o.code.trimEnd())) : [];
+    const a = state.answers[q.id];
+
+    let controls;
+    if (state.reveal) {
+      controls = h(
+        'div',
+        { class: 'reveal', role: 'status' },
+        h('p', {}, state.reveal),
+        h('button', { class: 'btn btn-primary', type: 'button', 'data-focus': 'next', onclick: () => goTo(state.index + 1) }, 'Next'),
+      );
+    } else if (state.editing) {
+      controls = editor(q);
+    } else {
+      controls = h(
+        'div',
+        { class: 'actions' },
+        h(
+          'button',
+          {
+            class: 'btn',
+            type: 'button',
+            'data-focus': 'own',
+            'data-key': 'E',
+            onclick: () => {
+              state.editing = true;
+              render('editor');
+            },
+          },
+          key('E'),
+          a?.source === 'own' ? 'Edit my version' : 'Write my own',
+        ),
+        h('button', { class: 'btn', type: 'button', 'data-key': 'S', onclick: () => skip(q) }, key('S'), 'Skip, use best guess'),
+        h(
+          'button',
+          { class: 'btn btn-quiet back', type: 'button', disabled: state.index === 0, onclick: () => goTo(state.index - 1) },
+          key('←'),
+          'Back',
+        ),
+        isAnswered(q) && h('button', { class: 'btn btn-quiet', type: 'button', onclick: () => goTo(state.index + 1) }, 'Next', key('→')),
+      );
+    }
+
+    return h(
+      'main',
+      { class: 'question' },
+      h('h1', { tabindex: '-1', 'data-focus': 'title' }, q.title),
+      h(
+        'dl',
+        { class: 'context' },
+        h('dt', {}, 'Why I ask'),
+        h('dd', {}, q.why),
+        h('dt', {}, 'What it changes'),
+        h('dd', {}, q.affects),
+      ),
+      a?.source === 'own' && !state.editing && h('p', { class: 'own-saved' }, 'You wrote your own version for this one.'),
+      h(
+        'div',
+        { class: `panes panes-${q.options.length}` },
+        q.options.map((_, i) => pane(q, i, differing[i])),
+      ),
+      q.kind === 'rate' && !state.editing && !state.reveal && ratingRow(q),
+      controls,
+    );
+  }
+
+  function answerText(q) {
+    const a = state.answers[q.id];
+    if (!a || a.source === 'guess') return ['Best guess', guessOf(q).label];
+    if (a.source === 'own') return ['Your own version', `${a.text.trim().split('\n').length} lines you wrote`];
+    if (a.source === 'rate') return [`Rated ${a.rating} of 4`, `${RATING_LABELS[a.rating - 1]}: ${q.options[0].label}`];
+    return ['You chose', q.options[a.choice].label];
+  }
+
+  function summaryView() {
+    const left = questions().filter((q) => !isAnswered(q) || state.answers[q.id].source === 'guess').length;
+    const answered = questions().length - left;
+    const sending = state.phase === 'sending';
+    return h(
+      'main',
+      { class: 'summary' },
+      h('h1', { tabindex: '-1', 'data-focus': 'title' }, 'Ready to send'),
+      h(
+        'p',
+        { class: 'lede' },
+        `${answered} answered by you`,
+        left > 0 ? `, ${left} left to Claude's best guess. Guesses are listed again when the feature is done, and you can correct them then.` : '.',
+      ),
+      state.error && h('p', { class: 'error', role: 'alert' }, state.error),
+      h(
+        'ol',
+        { class: 'answers' },
+        questions().map((q, i) => {
+          const [how, what] = answerText(q);
+          const guessed = how === 'Best guess';
+          return h(
+            'li',
+            { class: guessed ? 'is-guess' : null },
+            h('span', { class: 'answer-q' }, q.title),
+            h('span', { class: 'answer-a' }, h('span', { class: `tag ${guessed ? 'tag-guess' : 'tag-chosen'}` }, how), what),
+            h('button', { class: 'btn btn-quiet', type: 'button', disabled: sending, 'aria-label': `Change answer ${i + 1}`, onclick: () => goTo(i) }, 'Change'),
+          );
+        }),
+      ),
+      h(
+        'div',
+        { class: 'actions' },
+        h('button', { class: 'btn btn-primary', type: 'button', 'data-focus': 'send', disabled: sending, onclick: send }, sending ? 'Sending…' : 'Send to Claude'),
+        h('button', { class: 'btn btn-quiet back', type: 'button', disabled: sending, onclick: () => goTo(questions().length - 1) }, key('←'), 'Back'),
+      ),
+    );
+  }
+
+  function doneView() {
+    if (!transport.demo) {
+      return h(
+        'main',
+        { class: 'done' },
+        h('h1', { tabindex: '-1', 'data-focus': 'title' }, 'Done'),
+        h('p', { class: 'lede' }, 'You can close this tab. Claude is building.'),
+      );
+    }
+    return h(
+      'main',
+      { class: 'done' },
+      h('h1', { tabindex: '-1', 'data-focus': 'title' }, 'Done'),
+      h(
+        'p',
+        { class: 'lede' },
+        'In a real session you would close this tab now and Claude would build the feature. When it finishes, it writes what it learned to a file Claude reads at the start of every later session. With your answers, that file would be:',
+      ),
+      h('p', { class: 'file-name' }, '.codeprint/conventions.md'),
+      h('pre', { class: 'code file', tabindex: '0' }, h('code', {}, state.result?.conventions ?? '')),
+      h('div', { class: 'actions' }, h('button', { class: 'btn', type: 'button', onclick: restart }, 'Start the demo again')),
+    );
+  }
+
+  /** The profile as it stood, overlaid with what has been answered in this sitting. */
+  function styleItems() {
+    const items = (state.batch.style ?? []).map((item) => ({ ...item }));
+    questions().forEach((q, i) => {
+      let item = items.find((it) => it.habitId === q.habitId);
+      if (!item) {
+        item = { habitId: q.habitId, title: q.traitRevealed[0].toUpperCase() + q.traitRevealed.slice(1), group: 'guessing', choice: null, confidence: 0, evidence: 'no examples yet' };
+        items.push(item);
+      }
+      item.current = state.phase === 'asking' && i === state.index;
+      const a = state.answers[q.id];
+      if (!a) return;
+      if (a.source === 'guess') {
+        Object.assign(item, { group: 'guessing', choice: guessOf(q).label, confidence: Math.max(item.confidence, 0.4), evidence: 'best guess, not confirmed' });
+      } else if (a.source === 'own') {
+        Object.assign(item, { group: 'confirmed', choice: 'Your own version', confidence: 0.95, evidence: 'you wrote this just now' });
+      } else if (a.source === 'rate' && a.rating <= 2) {
+        Object.assign(item, { group: a.rating === 1 ? 'confirmed' : 'guessing', choice: `Not: ${q.options[0].label}`, confidence: a.rating === 1 ? 0.8 : 0.3, evidence: 'you rated this just now' });
+      } else {
+        const close = a.source === 'rate' && a.rating === 3;
+        Object.assign(item, { group: 'confirmed', choice: q.options[a.choice ?? 0].label, confidence: close ? 0.65 : 0.8, evidence: a.source === 'rate' ? 'you rated this just now' : 'you chose this just now' });
+      }
+    });
+    return items;
+  }
+
+  function stylePanel() {
+    const items = styleItems();
+    return h(
+      'aside',
+      { class: `style${state.panelOpen ? ' is-open' : ''}`, 'aria-label': 'Your style so far' },
+      h(
+        'button',
+        {
+          class: 'style-toggle',
+          type: 'button',
+          'aria-expanded': String(state.panelOpen),
+          onclick: () => {
+            state.panelOpen = !state.panelOpen;
+            render('panel');
+          },
+          'data-focus': 'panel',
+        },
+        'Your style so far',
+        h('span', { class: 'style-count' }, `${items.length} habits`),
+      ),
+      h('h2', { class: 'style-title' }, 'Your style so far'),
+      h(
+        'div',
+        { class: 'style-body' },
+        GROUPS.map(([id, title]) => {
+          const group = items.filter((it) => it.group === id);
+          if (group.length === 0) return null;
+          return h(
+            'section',
+            { class: `group group-${id}` },
+            h('h3', {}, title, h('span', { class: 'group-count' }, String(group.length))),
+            h(
+              'ul',
+              {},
+              group.map((it) =>
+                h(
+                  'li',
+                  { class: it.current ? 'is-current' : null },
+                  h('span', { class: id === 'known' ? 'sr' : 'habit-title' }, it.title),
+                  meter(it.confidence),
+                  h('span', { class: 'habit-choice' }, it.choice ?? 'No answer yet'),
+                  h('span', { class: 'habit-evidence' }, it.current ? 'this question' : id === 'known' ? it.evidence.replace(' files', '') : it.evidence),
+                ),
+              ),
+            ),
+          );
+        }),
+      ),
+    );
+  }
+
+  // --- render ------------------------------------------------------------------
+
+  function render(focus) {
+    if (state.phase === 'loading' || state.phase === 'failed') {
+      root.replaceChildren(
+        h(
+          'div',
+          { class: 'cp' },
+          h('p', { class: state.phase === 'failed' ? 'error' : 'lede', role: 'status' }, state.phase === 'failed' ? state.error : 'Loading the questions…'),
+        ),
+      );
+      return;
+    }
+    const q = current();
+    const view = state.phase === 'done' ? doneView() : q ? questionView(q) : summaryView();
+    root.replaceChildren(h('div', { class: 'cp' }, header(), h('div', { class: 'body' }, view, stylePanel())));
+
+    const target = focus === 'editor' ? root.querySelector('#own-version') : focus && root.querySelector(`[data-focus="${focus}"]`);
+    if (target) target.focus();
+  }
+
+  function onKey(e) {
+    if (state.phase !== 'asking' || e.ctrlKey || e.metaKey || e.altKey) return;
+    const typing = e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLInputElement;
+    if (e.key === 'Escape' && state.editing) return goTo(state.index, 'own');
+    if (typing) return;
+
+    const q = current();
+    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (k === 'ArrowLeft' && state.index > 0) return goTo(state.index - 1);
+    if (!q) return;
+    if (k === 'ArrowRight' && isAnswered(q)) return goTo(state.index + 1);
+    if (state.editing) return;
+
+    const letter = LETTERS.indexOf(k.toUpperCase());
+    if (q.kind === 'pick' && letter >= 0 && q.options[letter]) pick(q, letter);
+    else if (q.kind === 'rate' && k >= '1' && k <= '4') rate(q, Number(k));
+    else if (k === 's') skip(q);
+    else if (k === 'e') {
+      state.reveal = null;
+      clearTimeout(revealTimer);
+      state.editing = true;
+      render('editor');
+    } else return;
+    e.preventDefault();
+  }
+
+  document.addEventListener('keydown', onKey);
+  render();
+  transport.load().then(
+    (batch) => {
+      Object.assign(state, { batch, phase: 'asking' });
+      render('title');
+    },
+    (error) => {
+      Object.assign(state, { phase: 'failed', error: `${error.message}. Go back to the terminal: Claude will ask there instead.` });
+      render();
+    },
+  );
+}
+
+return { mount };
+})();
+
+const batch = {"feature":"Add a saved-filters dropdown to the orders table","budget":5,"questions":[{"id":"q1","habitId":"vue.props-declaration","kind":"pick","title":"How should the new components declare their props?","why":"Your repo does both: 12 components type their props, 9 use a runtime object.","affects":"Decides how the 3 new components declare props.","traitRevealed":"declaring props","guess":0,"options":[{"label":"Props typed with a TypeScript type","value":"type-based","lang":"vue","code":"\u003cscript setup lang=\"ts\">\nimport type { SavedFilter } from '@/types/orders'\n\ninterface Props {\n  filters: SavedFilter[]\n  activeId?: string\n  disabled?: boolean\n}\n\nconst props = withDefaults(defineProps\u003cProps>(), {\n  activeId: undefined,\n  disabled: false,\n})\n\u003c/script>"},{"label":"Props as a runtime object","value":"runtime","lang":"vue","code":"\u003cscript setup lang=\"ts\">\nimport type { PropType } from 'vue'\nimport type { SavedFilter } from '@/types/orders'\n\nconst props = defineProps({\n  filters: { type: Array as PropType\u003cSavedFilter[]>, required: true },\n  activeId: { type: String, default: undefined },\n  disabled: { type: Boolean, default: false },\n})\n\u003c/script>"}]},{"id":"q2","habitId":"vue.composable-state","kind":"pick","title":"How should useSavedFilters hold its state?","why":"Your repo has only 2 composables, and they do it differently.","affects":"Decides the shape of useSavedFilters and how the dropdown reads from it.","traitRevealed":"state inside composables","guess":0,"options":[{"label":"Separate refs, returned as an object","value":"refs","lang":"ts","note":"Callers destructure: const { filters, active } = useSavedFilters(id)","code":"export function useSavedFilters(tableId: string) {\n  const filters = ref\u003cSavedFilter[]>([])\n  const activeId = ref\u003cstring | null>(null)\n\n  const active = computed(\n    () => filters.value.find((f) => f.id === activeId.value) ?? null,\n  )\n\n  function select(id: string) {\n    activeId.value = id\n  }\n\n  return { filters, activeId, active, select }\n}"},{"label":"One reactive object","value":"reactive","lang":"ts","note":"Callers keep the object whole: saved.state.filters","code":"export function useSavedFilters(tableId: string) {\n  const state = reactive({\n    filters: [] as SavedFilter[],\n    activeId: null as string | null,\n  })\n\n  const active = computed(\n    () => state.filters.find((f) => f.id === state.activeId) ?? null,\n  )\n\n  function select(id: string) {\n    state.activeId = id\n  }\n\n  return { state, active, select }\n}"}]},{"id":"q3","habitId":"vue.loading-state","kind":"pick","title":"How should loading the saved filters be tracked?","why":"Your repo has no example to copy: nothing loads a list like this yet.","affects":"Decides what the dropdown checks to show its spinner and its retry message.","traitRevealed":"tracking loading and failure","guess":0,"options":[{"label":"An isLoading flag and an error ref","value":"flags","lang":"ts","code":"const filters = ref\u003cSavedFilter[]>([])\nconst isLoading = ref(false)\nconst error = ref\u003cError | null>(null)\n\nasync function load() {\n  isLoading.value = true\n  error.value = null\n  try {\n    filters.value = await api.get(`/tables/${tableId}/filters`)\n  } catch (e) {\n    error.value = e as Error\n  } finally {\n    isLoading.value = false\n  }\n}"},{"label":"One status ref","value":"status","lang":"ts","code":"const filters = ref\u003cSavedFilter[]>([])\nconst status = ref\u003c'idle' | 'loading' | 'ready' | 'failed'>('idle')\nconst error = ref\u003cError | null>(null)\n\nasync function load() {\n  status.value = 'loading'\n  error.value = null\n  try {\n    filters.value = await api.get(`/tables/${tableId}/filters`)\n    status.value = 'ready'\n  } catch (e) {\n    error.value = e as Error\n    status.value = 'failed'\n  }\n}"}]},{"id":"q4","habitId":"vue.error-reporting","kind":"rate","title":"Is this how you would handle a save that fails?","why":"Your repo has only 2 places that save something. Both show a toast, which is thin evidence.","affects":"Decides how saving and deleting a filter report failure.","traitRevealed":"reporting a failed action","guess":0,"options":[{"label":"Catch it and show a toast","value":"toast","lang":"ts","code":"async function onSaveCurrent() {\n  const name = await promptForName()\n  if (!name) return\n\n  try {\n    const saved = await savedFilters.create(name, currentFilters.value)\n    savedFilters.select(saved.id)\n    toast.success(`Saved \"${name}\"`)\n  } catch (e) {\n    toast.error('Could not save this filter. Try again.')\n    reportError(e)\n  }\n}"}]}]};
+const profile = {"version":1,"stack":"vue","updated":"2026-11-18","scannedAt":"2026-11-18","budget":5,"claudeMdImport":"unasked","habits":[{"id":"vue.component-api","stack":"vue","title":"How components are written","options":[{"id":"script-setup","label":"\u003cscript setup>","rule":"Write components with \u003cscript setup>."},{"id":"define-component","label":"defineComponent()","rule":"Write components with defineComponent() and a setup() function."},{"id":"options-api","label":"Options API","rule":"Write components with the Options API."}],"status":"consistent","choice":"script-setup","confidence":0.9,"evidence":{"counts":{"script-setup":21,"define-component":0,"options-api":0},"examples":["src/components/orders/OrderRow.vue","src/components/orders/OrdersTable.vue","src/components/ui/DropdownMenu.vue"]},"history":[{"date":"2026-11-18","feature":null,"source":"scan","detail":"21 of 21 files use \"\u003cscript setup>\""}],"example":{"file":"src/components/orders/OrderStatusBadge.vue","lang":"vue","code":"\u003cscript setup lang=\"ts\">\nimport { computed } from 'vue'\nimport type { OrderStatus } from '@/types/orders'\n\nconst props = defineProps\u003c{ status: OrderStatus }>()\nconst tone = computed(() => (props.status === 'paid' ? 'good' : 'neutral'))\n\u003c/script>"}},{"id":"vue.script-lang","stack":"vue","title":"TypeScript or JavaScript in components","options":[{"id":"ts","label":"TypeScript","rule":"Use TypeScript in components (lang=\"ts\")."},{"id":"js","label":"JavaScript","rule":"Use plain JavaScript in components."}],"status":"consistent","choice":"ts","confidence":0.9,"evidence":{"counts":{"ts":21,"js":0},"examples":["src/components/orders/OrderRow.vue","src/components/orders/OrdersTable.vue"]},"history":[{"date":"2026-11-18","feature":null,"source":"scan","detail":"21 of 21 files use \"TypeScript\""}]},{"id":"vue.props-declaration","stack":"vue","title":"How props are declared","options":[{"id":"type-based","label":"Props typed with a TypeScript type","rule":"Declare props with a TypeScript type: defineProps\u003cProps>()."},{"id":"runtime","label":"Props as a runtime object","rule":"Declare props with a runtime object: defineProps({ ... })."}],"status":"split","choice":"type-based","confidence":0.29,"evidence":{"counts":{"type-based":12,"runtime":9},"examples":["src/components/orders/OrderRow.vue","src/components/orders/OrderStatusBadge.vue","src/components/ui/DropdownMenu.vue"]},"history":[{"date":"2026-11-18","feature":null,"source":"scan","detail":"12 of 21 files use \"Props typed with a TypeScript type\""}]},{"id":"vue.emits-declaration","stack":"vue","title":"How emitted events are declared","options":[{"id":"typed","label":"Emits typed with a TypeScript type","rule":"Declare emits with a TypeScript type: defineEmits\u003c{ ... }>()."},{"id":"runtime","label":"Emits as a list of names","rule":"Declare emits as a list of event names: defineEmits([...])."}],"status":"consistent","choice":"typed","confidence":0.77,"evidence":{"counts":{"typed":10,"runtime":1},"examples":["src/components/orders/OrderFilters.vue","src/components/ui/DropdownMenu.vue"]},"history":[{"date":"2026-11-18","feature":null,"source":"scan","detail":"10 of 11 files use \"Emits typed with a TypeScript type\""}]},{"id":"vue.v-model","stack":"vue","title":"How a component supports v-model","options":[{"id":"define-model","label":"defineModel()","rule":"Support v-model with defineModel()."},{"id":"prop-emit","label":"modelValue prop + update event","rule":"Support v-model with a modelValue prop and an update:modelValue emit."}],"status":"silent","choice":"prop-emit","confidence":0.2,"evidence":{"counts":{"define-model":0,"prop-emit":2},"examples":["src/components/ui/SearchInput.vue","src/components/ui/DateRangePicker.vue"]},"history":[{"date":"2026-11-18","feature":null,"source":"scan","detail":"2 of 2 files use \"modelValue prop + update event\""}]},{"id":"vue.object-state","stack":"vue","title":"How object state is held","options":[{"id":"ref","label":"ref() for objects too","rule":"Hold object state in ref(), not reactive()."},{"id":"reactive","label":"reactive() for objects","rule":"Hold object state in reactive()."}],"status":"consistent","choice":"ref","confidence":0.78,"evidence":{"counts":{"ref":14,"reactive":2},"examples":["src/composables/useOrderFilters.ts","src/components/orders/OrderFilters.vue"]},"history":[{"date":"2026-11-18","feature":null,"source":"scan","detail":"14 of 16 files use \"ref() for objects too\""}]},{"id":"vue.store-style","stack":"vue","title":"How Pinia stores are written","options":[{"id":"setup","label":"Setup stores (a function)","rule":"Write Pinia stores as setup stores: defineStore(id, () => { ... })."},{"id":"options","label":"Option stores (state/getters/actions)","rule":"Write Pinia stores as option stores with state, getters and actions."}],"status":"consistent","choice":"setup","confidence":0.67,"evidence":{"counts":{"setup":4,"options":0},"examples":["src/stores/orders.ts","src/stores/session.ts"]},"history":[{"date":"2026-11-18","feature":null,"source":"scan","detail":"4 of 4 files use \"Setup stores (a function)\""}]},{"id":"vue.state-library","stack":"vue","title":"Which library holds shared state","options":[{"id":"pinia","label":"Pinia","rule":"Keep shared state in Pinia stores."},{"id":"vuex","label":"Vuex","rule":"Keep shared state in the Vuex store."}],"status":"consistent","choice":"pinia","confidence":0.75,"evidence":{"counts":{"pinia":6,"vuex":0},"examples":["src/stores/orders.ts","src/stores/session.ts"]},"history":[{"date":"2026-11-18","feature":null,"source":"scan","detail":"6 of 6 files use \"Pinia\""}]},{"id":"vue.block-order","stack":"vue","title":"Order of blocks in a component file","options":[{"id":"script-first","label":"Script, then template","rule":"Order component blocks: \u003cscript>, \u003ctemplate>, \u003cstyle>."},{"id":"template-first","label":"Template, then script","rule":"Order component blocks: \u003ctemplate>, \u003cscript>, \u003cstyle>."}],"status":"consistent","choice":"script-first","confidence":0.9,"evidence":{"counts":{"script-first":21,"template-first":0},"examples":["src/components/orders/OrderRow.vue"]},"history":[{"date":"2026-11-18","feature":null,"source":"scan","detail":"21 of 21 files use \"Script, then template\""}]},{"id":"vue.styling","stack":"vue","title":"How components are styled","options":[{"id":"scoped","label":"Scoped CSS","rule":"Style components with \u003cstyle scoped>."},{"id":"modules","label":"CSS modules","rule":"Style components with CSS modules (\u003cstyle module>)."},{"id":"utility","label":"Utility classes","rule":"Style components with utility classes in the template, not \u003cstyle> blocks."}],"status":"consistent","choice":"scoped","confidence":0.89,"evidence":{"counts":{"scoped":17,"modules":0,"utility":0},"examples":["src/components/orders/OrdersTable.vue","src/components/ui/DropdownMenu.vue"]},"history":[{"date":"2026-11-18","feature":null,"source":"scan","detail":"17 of 17 files use \"Scoped CSS\""}]},{"id":"vue.handler-naming","stack":"vue","title":"How event handlers are named","options":[{"id":"on","label":"onSomething","rule":"Name event handlers onX (onSubmit, onSelect)."},{"id":"handle","label":"handleSomething","rule":"Name event handlers handleX (handleSubmit, handleSelect)."}],"status":"consistent","choice":"on","confidence":0.79,"evidence":{"counts":{"on":11,"handle":1},"examples":["src/components/orders/OrderFilters.vue","src/components/orders/OrdersTable.vue"]},"history":[{"date":"2026-11-18","feature":null,"source":"scan","detail":"11 of 12 files use \"onSomething\""}],"example":{"file":"src/components/orders/OrderFilters.vue","lang":"ts","code":"function onStatusChange(status: OrderStatus) {\n  emit('update:filters', { ...props.filters, status })\n}"}},{"id":"vue.file-naming","stack":"vue","title":"How component files are named","options":[{"id":"pascal","label":"PascalCase.vue","rule":"Name component files in PascalCase (OrderRow.vue)."},{"id":"kebab","label":"kebab-case.vue","rule":"Name component files in kebab-case (order-row.vue)."}],"status":"consistent","choice":"pascal","confidence":0.9,"evidence":{"counts":{"pascal":21,"kebab":0},"examples":["src/components/orders/OrderRow.vue"]},"history":[{"date":"2026-11-18","feature":null,"source":"scan","detail":"21 of 21 files use \"PascalCase.vue\""}]},{"id":"vue.folder-layout","stack":"vue","title":"Where components live","options":[{"id":"by-feature","label":"Grouped by feature","rule":"Put a component in its feature folder, next to the code it belongs with."},{"id":"by-type","label":"Grouped by type","rule":"Put components under components/, composables under composables/, stores under stores/."}],"status":"consistent","choice":"by-type","confidence":0.9,"evidence":{"counts":{"by-feature":0,"by-type":21},"examples":["src/components/orders/OrderRow.vue"]},"history":[{"date":"2026-11-18","feature":null,"source":"scan","detail":"21 of 21 files use \"Grouped by type\""}]},{"id":"vue.import-style","stack":"vue","title":"How files import from other folders","options":[{"id":"alias","label":"Alias imports (@/...)","rule":"Import across folders with the @/ alias, not ../ paths."},{"id":"relative","label":"Relative imports (../...)","rule":"Import across folders with relative ../ paths."}],"status":"consistent","choice":"alias","confidence":0.86,"evidence":{"counts":{"alias":30,"relative":3},"examples":["src/components/orders/OrdersTable.vue","src/stores/orders.ts"]},"history":[{"date":"2026-11-18","feature":null,"source":"scan","detail":"30 of 33 files use \"Alias imports (@/...)\""}]},{"id":"vue.async-style","stack":"vue","title":"How async code is written","options":[{"id":"async-await","label":"async / await","rule":"Write async code with async/await."},{"id":"then","label":".then() chains","rule":"Write async code with .then() chains."}],"status":"consistent","choice":"async-await","confidence":0.86,"evidence":{"counts":{"async-await":12,"then":0},"examples":["src/stores/orders.ts","src/composables/useOrderExport.ts"]},"history":[{"date":"2026-11-18","feature":null,"source":"scan","detail":"12 of 12 files use \"async / await\""}]},{"id":"vue.fetch-location","stack":"vue","title":"Where data is fetched","options":[{"id":"component","label":"In the component","rule":"Fetch data in the component that shows it."},{"id":"composable","label":"In a composable","rule":"Fetch data in a composable; components call the composable."},{"id":"store","label":"In a store","rule":"Fetch data in a store action; components read the store."},{"id":"service","label":"In an API module","rule":"Fetch data through a plain API module; components and stores call it."}],"status":"split","choice":"store","confidence":0.25,"evidence":{"counts":{"component":1,"composable":3,"store":4,"service":0},"examples":["src/stores/orders.ts","src/stores/customers.ts"]},"history":[{"date":"2026-11-18","feature":null,"source":"scan","detail":"4 of 8 files use \"In a store\""}]},{"id":"vue.vfor-key","stack":"vue","title":"What v-for uses as a key","options":[{"id":"id","label":"The item's own id","rule":"Key v-for lists by a stable id from the item, never the index."},{"id":"index","label":"The loop index","rule":"Key v-for lists by index."}],"status":"consistent","choice":"id","confidence":0.82,"evidence":{"counts":{"id":9,"index":0},"examples":["src/components/orders/OrdersTable.vue"]},"history":[{"date":"2026-11-18","feature":null,"source":"scan","detail":"9 of 9 files use \"The item's own id\""}]},{"id":"vue.test-library","stack":"vue","title":"Which library component tests use","options":[{"id":"test-utils","label":"Vue Test Utils","rule":"Test components with Vitest and Vue Test Utils."},{"id":"testing-library","label":"Testing Library","rule":"Test components with Vitest and Testing Library."}],"status":"consistent","choice":"test-utils","confidence":0.8,"evidence":{"counts":{"test-utils":8,"testing-library":0},"examples":["src/components/orders/OrderRow.spec.ts"]},"history":[{"date":"2026-11-18","feature":null,"source":"scan","detail":"8 of 8 files use \"Vue Test Utils\""}]},{"id":"vue.test-mount","stack":"vue","title":"How tests mount a component","options":[{"id":"mount","label":"mount()","rule":"Mount components fully in tests with mount()."},{"id":"shallow","label":"shallowMount()","rule":"Mount components with shallowMount() and stub children."}],"status":"consistent","choice":"mount","confidence":0.8,"evidence":{"counts":{"mount":8,"shallow":0},"examples":["src/components/orders/OrderRow.spec.ts"]},"history":[{"date":"2026-11-18","feature":null,"source":"scan","detail":"8 of 8 files use \"mount()\""}]},{"id":"vue.test-naming","stack":"vue","title":"How test cases are declared","options":[{"id":"it","label":"it('does something')","rule":"Declare test cases with it('...')."},{"id":"test","label":"test('does something')","rule":"Declare test cases with test('...')."}],"status":"consistent","choice":"it","confidence":0.8,"evidence":{"counts":{"it":8,"test":0},"examples":["src/components/orders/OrderRow.spec.ts"]},"history":[{"date":"2026-11-18","feature":null,"source":"scan","detail":"8 of 8 files use \"it('does something')\""}]},{"id":"vue.composable-state","stack":"vue","title":"How a composable holds and returns its state","options":[{"id":"refs","label":"Separate refs, returned as an object","rule":"In composables, keep state in separate refs and return them as a plain object."},{"id":"reactive","label":"One reactive object","rule":"In composables, keep state in one reactive() object and return it."}],"status":"silent","choice":"refs","confidence":0.2,"evidence":{"counts":{"refs":1,"reactive":1},"examples":["src/composables/useOrderFilters.ts","src/composables/useOrderExport.ts"]},"history":[{"date":"2026-11-18","feature":null,"source":"scan","detail":"read 2 composables: one of each"}]},{"id":"vue.loading-state","stack":"vue","title":"How loading and failure are tracked","options":[{"id":"flags","label":"An isLoading flag and an error ref","rule":"Track requests with an isLoading ref and an error ref."},{"id":"status","label":"One status ref ('idle' | 'loading' | ...)","rule":"Track requests with a single status ref ('idle' | 'loading' | 'ready' | 'failed')."}],"status":"silent","choice":null,"confidence":0,"evidence":{"counts":{"flags":0,"status":0},"examples":[]},"history":[]},{"id":"vue.error-reporting","stack":"vue","title":"What the user sees when an action fails","options":[{"id":"toast","label":"Catch it and show a toast","rule":"When a user action fails, catch the error, show a toast, and report it."},{"id":"error-state","label":"Keep it in state and show it inline","rule":"When a user action fails, keep the error in state and show it next to the control."}],"status":"silent","choice":"toast","confidence":0.2,"evidence":{"counts":{"toast":2,"error-state":0},"examples":["src/components/orders/OrderRow.vue","src/components/orders/OrderExportButton.vue"]},"history":[{"date":"2026-11-18","feature":null,"source":"scan","detail":"read 2 handlers that save something: both show a toast"}]}]};
+
+const { buildResult } = modules['batch'];
+const { applyAnswers, renderConventions, styleSummary } = modules['profile-core'];
+const { demoTransport } = modules['transport'];
+const { mount } = modules['app'];
+
+batch.style = styleSummary(profile);
+// Plays the part of Claude: turn the answers into the conventions file a real run would write.
+const finish = (answers) => {
+  const result = buildResult(batch, answers);
+  const { profile: learned } = applyAnswers(profile, result, { date: new Date().toISOString().slice(0, 10) });
+  return { conventions: renderConventions(learned) };
+};
+mount(document.getElementById('app'), demoTransport(batch, finish));
+
+})();
+</script>

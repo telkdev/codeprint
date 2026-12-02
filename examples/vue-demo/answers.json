@@ -1,0 +1,72 @@
+{
+  "feature": "Add a saved-filters dropdown to the orders table",
+  "status": "submitted",
+  "elapsedSeconds": 71,
+  "answers": [
+    {
+      "id": "q1",
+      "habitId": "vue.props-declaration",
+      "trait": "declaring props",
+      "kind": "pick",
+      "source": "pick",
+      "choice": 0,
+      "value": "type-based",
+      "label": "Props typed with a TypeScript type",
+      "guess": {
+        "choice": 0,
+        "value": "type-based",
+        "label": "Props typed with a TypeScript type"
+      }
+    },
+    {
+      "id": "q2",
+      "habitId": "vue.composable-state",
+      "trait": "state inside composables",
+      "kind": "pick",
+      "source": "pick",
+      "choice": 0,
+      "value": "refs",
+      "label": "Separate refs, returned as an object",
+      "guess": {
+        "choice": 0,
+        "value": "refs",
+        "label": "Separate refs, returned as an object"
+      }
+    },
+    {
+      "id": "q3",
+      "habitId": "vue.loading-state",
+      "trait": "tracking loading and failure",
+      "kind": "pick",
+      "source": "guess",
+      "choice": 0,
+      "value": "flags",
+      "label": "An isLoading flag and an error ref",
+      "guess": {
+        "choice": 0,
+        "value": "flags",
+        "label": "An isLoading flag and an error ref"
+      }
+    },
+    {
+      "id": "q4",
+      "habitId": "vue.error-reporting",
+      "trait": "reporting a failed action",
+      "kind": "rate",
+      "source": "rate",
+      "choice": 0,
+      "value": "toast",
+      "label": "Catch it and show a toast",
+      "guess": {
+        "choice": 0,
+        "value": "toast",
+        "label": "Catch it and show a toast"
+      },
+      "rating": 4,
+      "ratingLabel": "That's me"
+    }
+  ],
+  "guessed": [
+    "q3"
+  ]
+}

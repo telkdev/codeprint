@@ -1,0 +1,345 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, mkdirSync, readFileSync, readdirSync, copyFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import {
+  applyAnswers,
+  applyEdits,
+  editCap,
+  learnedLines,
+  mergeScan,
+  planEdits,
+  renderConventions,
+  styleSummary,
+} from '../skills/codeprint/scripts/profile-core.mjs';
+
+const DATE = '2026-11-18';
+const CLI = fileURLToPath(new URL('../skills/codeprint/scripts/profile.mjs', import.meta.url));
+const example = (name) => fileURLToPath(new URL(`../examples/vue-demo/${name}`, import.meta.url));
+const readExample = (name) => JSON.parse(readFileSync(example(name), 'utf8'));
+
+const OPTIONS = [
+  { id: 'a', label: 'Way A', rule: 'Do it way A.' },
+  { id: 'b', label: 'Way B', rule: 'Do it way B.' },
+];
+const scanOf = (counts, id = 'x.habit') => ({
+  stack: 'vue',
+  habits: [{ id, title: 'How it is done', options: OPTIONS, counts, examples: { a: ['src/A.vue'], b: ['src/B.vue'] } }],
+});
+const profileOf = (counts) => mergeScan(null, scanOf(counts), DATE);
+const habitOf = (profile, id = 'x.habit') => profile.habits.find((h) => h.id === id);
+const state = (profile) => {
+  const { status, choice, confidence } = habitOf(profile);
+  return { status, choice, confidence };
+};
+const answer = (source, value, extra = {}) => ({ id: `${source}-${value}`, habitId: 'x.habit', source, value, ...extra });
+const answered = (profile, ...answers) => applyAnswers(profile, { feature: 'Feature', answers }, { date: DATE });
+
+// --- what a scan says ---------------------------------------------------------
+
+test('scan: one clear winner is "consistent", and more files mean more confidence', () => {
+  assert.deepEqual(state(profileOf({ a: 3, b: 0 })), { status: 'consistent', choice: 'a', confidence: 0.6 });
+  assert.deepEqual(state(profileOf({ a: 12, b: 1 })), { status: 'consistent', choice: 'a', confidence: 0.8 });
+  assert.deepEqual(state(profileOf({ a: 40, b: 0 })), { status: 'consistent', choice: 'a', confidence: 0.9 });
+});
+
+test('scan: a repo that does both is "split", leaning to the majority with low confidence', () => {
+  assert.deepEqual(state(profileOf({ a: 9, b: 12 })), { status: 'split', choice: 'b', confidence: 0.29 });
+});
+
+test('scan: no examples, or fewer than three, is "silent"', () => {
+  assert.deepEqual(state(profileOf({ a: 0, b: 0 })), { status: 'silent', choice: null, confidence: 0 });
+  assert.deepEqual(state(profileOf({ a: 2, b: 0 })), { status: 'silent', choice: 'a', confidence: 0.2 });
+});
+
+test('scan: evidence keeps the counts and example files of the leading option', () => {
+  const habit = habitOf(profileOf({ a: 2, b: 7 }));
+  assert.deepEqual(habit.evidence, { counts: { a: 2, b: 7 }, examples: ['src/B.vue'] });
+  assert.deepEqual(habit.history, [{ date: DATE, feature: null, source: 'scan', detail: '7 of 9 files use "Way B"' }]);
+});
+
+test('scan: never overrides what the developer confirmed', () => {
+  const { profile } = answered(profileOf({ a: 9, b: 12 }), answer('pick', 'a'));
+  const rescanned = mergeScan(profile, scanOf({ a: 9, b: 12 }), '2026-12-01');
+  assert.deepEqual(state(rescanned), { status: 'confirmed', choice: 'a', confidence: 0.8 });
+});
+
+test('scan: new code against a confirmed habit lowers confidence, then reopens it', () => {
+  const { profile } = answered(profileOf({ a: 9, b: 12 }), answer('pick', 'a'));
+  const once = mergeScan(profile, scanOf({ a: 9, b: 14 }), '2026-12-01');
+  assert.deepEqual(state(once), { status: 'confirmed', choice: 'a', confidence: 0.65 });
+  const twice = mergeScan(once, scanOf({ a: 9, b: 17 }), '2026-12-08');
+  assert.deepEqual(state(twice), { status: 'split', choice: 'a', confidence: 0.5 });
+  assert.match(habitOf(twice).history.at(-1).detail, /3 new files go against "Way A"/);
+});
+
+test('scan: a best guess gives way once the repo is consistent', () => {
+  const { profile } = answered(profileOf({ a: 0, b: 0 }), answer('guess', 'a'));
+  assert.equal(state(profile).status, 'guessed');
+  const later = mergeScan(profile, scanOf({ a: 0, b: 8 }), '2026-12-01');
+  assert.deepEqual(state(later), { status: 'consistent', choice: 'b', confidence: 0.8 });
+});
+
+// --- what answers do ----------------------------------------------------------
+
+test('a pick confirms the habit', () => {
+  const { profile, edits } = answered(profileOf({ a: 9, b: 12 }), answer('pick', 'a'));
+  assert.deepEqual(state(profile), { status: 'confirmed', choice: 'a', confidence: 0.8 });
+  assert.deepEqual(habitOf(profile).history.at(-1), { date: DATE, feature: 'Feature', source: 'pick', detail: 'chose "Way A"' });
+  assert.equal(edits[0].op, 'replace');
+});
+
+test('an unanswered question is recorded as guessed, never as confirmed', () => {
+  const { profile, edits } = answered(profileOf({ a: 0, b: 0 }), answer('guess', 'b'));
+  assert.deepEqual(state(profile), { status: 'guessed', choice: 'b', confidence: 0.3 });
+  assert.equal(habitOf(profile).history.at(-1).source, 'guess');
+  assert.equal(edits[0].op, 'add');
+});
+
+test('a guess never touches a habit that is already settled', () => {
+  const settled = profileOf({ a: 20, b: 0 });
+  const { profile, edits } = answered(settled, answer('guess', 'b'));
+  assert.deepEqual(state(profile), state(settled));
+  assert.deepEqual(edits, []);
+});
+
+test('writing your own and correcting in review weigh most', () => {
+  const own = answered(profileOf({ a: 9, b: 12 }), { id: 'q1', habitId: 'x.habit', source: 'own', value: null, text: 'my code\n' });
+  assert.deepEqual(state(own.profile), { status: 'confirmed', choice: 'own', confidence: 0.95 });
+  assert.equal(habitOf(own.profile).history.at(-1).detail, 'my code');
+
+  const guessed = answered(profileOf({ a: 0, b: 0 }), answer('guess', 'a')).profile;
+  const review = answered(guessed, answer('review', 'b'));
+  assert.deepEqual(state(review.profile), { status: 'confirmed', choice: 'b', confidence: 0.95 });
+  assert.equal(habitOf(review.profile).history.at(-1).detail, 'corrected to "Way B"');
+});
+
+test('one contradicting answer demotes; it does not flip the choice', () => {
+  const confirmed = answered(profileOf({ a: 9, b: 12 }), answer('pick', 'a')).profile;
+  const { profile, edits } = answered(confirmed, answer('pick', 'b'));
+  assert.deepEqual(state(profile), { status: 'confirmed', choice: 'a', confidence: 0.5 });
+  assert.equal(edits.length, 1);
+  assert.equal(edits[0].op, 'demote');
+  assert.match(edits[0].reason, /chose "Way B"; goes against "Way A", confidence lowered/);
+});
+
+test('repeated contradiction reopens the habit, and only then can it flip', () => {
+  let profile = answered(profileOf({ a: 9, b: 12 }), answer('pick', 'a')).profile;
+  profile = answered(profile, answer('pick', 'b')).profile;
+  profile = answered(profile, answer('pick', 'b')).profile;
+  assert.deepEqual(state(profile), { status: 'split', choice: 'a', confidence: 0.2 });
+  profile = answered(profile, answer('pick', 'b')).profile;
+  assert.deepEqual(state(profile), { status: 'confirmed', choice: 'b', confidence: 0.8 });
+});
+
+test('agreeing again raises confidence, up to a ceiling', () => {
+  let profile = profileOf({ a: 9, b: 12 });
+  for (let i = 0; i < 6; i += 1) profile = answered(profile, answer('pick', 'a')).profile;
+  assert.equal(state(profile).confidence, 0.95);
+});
+
+test('ratings: 4 confirms, 3 confirms weakly, 2 leaves it open, 1 rejects', () => {
+  const start = profileOf({ a: 2, b: 0 });
+  const rate = (rating) => state(answered(start, answer('rate', 'a', { rating })).profile);
+  assert.deepEqual(rate(4), { status: 'confirmed', choice: 'a', confidence: 0.8 });
+  assert.deepEqual(rate(3), { status: 'confirmed', choice: 'a', confidence: 0.65 });
+  assert.deepEqual(rate(2), { status: 'split', choice: 'a', confidence: 0.2 });
+  assert.deepEqual(rate(1), { status: 'rejected', choice: 'a', confidence: 0.8 });
+  assert.equal(answered(start, answer('rate', 'a', { rating: 1 })).edits[0].op, 'delete');
+});
+
+test('an answer for a habit the profile has never seen creates it', () => {
+  const { profile, edits } = applyAnswers(
+    profileOf({ a: 5, b: 0 }),
+    { feature: 'F', answers: [{ id: 'q9', habitId: 'x.new', trait: 'naming things', source: 'pick', value: 'short', label: 'Short names' }] },
+    { date: DATE },
+  );
+  const habit = habitOf(profile, 'x.new');
+  assert.equal(habit.title, 'naming things');
+  assert.deepEqual(habit.options, [{ id: 'short', label: 'Short names' }]);
+  assert.equal(habit.status, 'confirmed');
+  assert.deepEqual([edits[0].op, edits[0].before, edits[0].title], ['add', null, 'naming things']);
+});
+
+test('applying answers does not change the profile passed in', () => {
+  const before = profileOf({ a: 9, b: 12 });
+  const copy = structuredClone(before);
+  answered(before, answer('pick', 'a'));
+  assert.deepEqual(before, copy);
+});
+
+// --- edits: small, cited, capped ----------------------------------------------
+
+test('every planned edit cites the answer that caused it and records before and after', () => {
+  const edits = planEdits(readExample('profile.json'), readExample('answers.json'));
+  assert.deepEqual(edits.map((e) => [e.op, e.habitId, e.sourceAnswerId]), [
+    ['replace', 'vue.props-declaration', 'q1'],
+    ['replace', 'vue.composable-state', 'q2'],
+    ['add', 'vue.loading-state', 'q3'],
+    ['replace', 'vue.error-reporting', 'q4'],
+  ]);
+  assert.deepEqual(edits[0].before, { status: 'split', choice: 'type-based', confidence: 0.29 });
+  assert.deepEqual(edits[0].after, { status: 'confirmed', choice: 'type-based', confidence: 0.8 });
+  for (const edit of edits) assert.ok(edit.reason.length > 0);
+});
+
+test('an edit that cites no answer is rejected, and nothing is applied', () => {
+  const profile = profileOf({ a: 9, b: 12 });
+  const result = { feature: 'F', answers: [answer('pick', 'a')] };
+  const [edit] = planEdits(profile, result);
+  for (const sourceAnswerId of [undefined, 'made-up']) {
+    assert.throws(() => applyEdits(profile, [{ ...edit, sourceAnswerId }], result, { date: DATE }), /rejected, it does not cite an answer or review correction/);
+  }
+  assert.throws(() => applyEdits(profile, [{ ...edit, reason: ' ' }], result, { date: DATE }), /rejected, it has no reason/);
+  assert.equal(state(profile).status, 'split');
+});
+
+test('the number of edits per feature is capped at answers + 2', () => {
+  const profile = profileOf({ a: 9, b: 12 });
+  const result = { feature: 'F', answers: [answer('pick', 'a')] };
+  assert.equal(editCap(result), 3);
+  const extra = (n) => ({ op: 'add', habitId: `x.extra-${n}`, before: null, after: { status: 'confirmed', choice: 'a', confidence: 0.8 }, reason: 'follows from the same answer', sourceAnswerId: 'pick-a' });
+  const edits = [...planEdits(profile, result), extra(1), extra(2)];
+  assert.equal(applyEdits(profile, edits, result, { date: DATE }).habits.length, 3);
+  assert.throws(() => applyEdits(profile, [...edits, extra(3)], result, { date: DATE }), /4 edits is over the cap of 3/);
+  assert.throws(() => applyEdits(profile, edits, result, { date: DATE, cap: 1 }), /over the cap of 1/);
+});
+
+test('an edit made against an older profile, or a demote that is not one, is rejected', () => {
+  const profile = profileOf({ a: 9, b: 12 });
+  const result = { feature: 'F', answers: [answer('pick', 'a')] };
+  const [edit] = planEdits(profile, result);
+  const stale = { ...edit, before: { ...edit.before, confidence: 0.99 } };
+  assert.throws(() => applyEdits(profile, [stale], result, { date: DATE }), /"before" does not match the profile/);
+  assert.throws(() => applyEdits(profile, [{ ...edit, op: 'demote' }], result, { date: DATE }), /a demote keeps the choice and lowers confidence/);
+  assert.throws(() => applyEdits(profile, [{ ...edit, op: 'rewrite' }], result, { date: DATE }), /op must be one of add, replace, delete, demote/);
+});
+
+test('"What I learned this time" says each change in plain words', () => {
+  const { profile, edits } = applyAnswers(readExample('profile.json'), readExample('answers.json'), { date: DATE });
+  assert.deepEqual(learnedLines(edits, profile), [
+    'Now sure: declare props with a TypeScript type: defineProps<Props>().',
+    'Now sure: in composables, keep state in separate refs and return them as a plain object.',
+    'Best guess for now: track requests with an isLoading ref and an error ref. Not confirmed.',
+    'Now sure: when a user action fails, catch the error, show a toast, and report it.',
+  ]);
+  const demoted = answered(answered(profileOf({ a: 9, b: 12 }), answer('pick', 'a')).profile, answer('pick', 'b'));
+  assert.deepEqual(learnedLines(demoted.edits, demoted.profile), ['Less sure: do it way A. Your last answer went the other way.']);
+  const dropped = answered(profileOf({ a: 2, b: 0 }), answer('rate', 'a', { rating: 1 }));
+  assert.deepEqual(learnedLines(dropped.edits, dropped.profile), ['Dropped: how it is done, not "Way A".']);
+});
+
+// --- conventions.md ------------------------------------------------------------
+
+test('render: rules, tentative guesses and rejected options land in their own sections', () => {
+  let profile = mergeScan(null, { stack: 'vue', habits: [scanOf({ a: 20, b: 0 }, 'x.known').habits[0], scanOf({ a: 0, b: 0 }, 'x.guess').habits[0], scanOf({ a: 2, b: 0 }, 'x.not').habits[0]] }, DATE);
+  profile = applyAnswers(profile, { feature: 'F', answers: [{ id: '1', habitId: 'x.guess', source: 'guess', value: 'b' }, { id: '2', habitId: 'x.not', source: 'rate', value: 'a', rating: 1 }] }, { date: DATE }).profile;
+  const text = renderConventions(profile);
+  const section = (name) => text.split(/^## /m).find((s) => s.startsWith(name));
+  assert.match(section('Rules'), /- \*\*Do it way A\.\*\* \(from your code, 20 of 20 files; high confidence\)\n {2}See `src\/A\.vue`\./);
+  assert.match(section('Tentative'), /- \*\*Do it way B\.\*\* \(best guess, not confirmed; low confidence\)/);
+  assert.match(section('Avoid'), /- \*\*How it is done: not "Way A"\.\*\*/);
+  assert.doesNotMatch(section('Rules'), /way B/);
+});
+
+test('render: a habit with an example from the developer\'s code shows it', () => {
+  const profile = profileOf({ a: 20, b: 0 });
+  habitOf(profile).example = { file: 'src/A.vue', lang: 'ts', code: 'const a = 1\n' };
+  assert.match(renderConventions(profile), / {2}From `src\/A\.vue`:\n\n {2}```ts\n {2}const a = 1\n {2}```/);
+});
+
+test('render: the same profile always gives the same text, ordered by habit id', () => {
+  const profile = readExample('profile-after.json');
+  const text = renderConventions(profile);
+  assert.equal(renderConventions(structuredClone(profile)), text);
+  const shuffled = { ...profile, habits: [...profile.habits].reverse() };
+  assert.equal(renderConventions(shuffled), text);
+  assert.ok(text.indexOf('async/await') < text.indexOf('<script setup>'), 'vue.async-style sorts before vue.component-api');
+});
+
+test('render: one edit changes only the lines of that rule', () => {
+  const before = readExample('profile-after.json');
+  const result = { feature: 'Next feature', answers: [{ id: 'review-1', habitId: 'vue.loading-state', source: 'review', value: 'status' }] };
+  const { profile: after, edits } = applyAnswers(before, result, { date: '2026-11-25' });
+  assert.equal(edits.length, 1);
+
+  const a = renderConventions(before).split('\n');
+  const b = renderConventions(after).split('\n');
+  const removed = a.filter((line) => !b.includes(line));
+  const added = b.filter((line) => !a.includes(line));
+  assert.deepEqual(removed, ['- **Track requests with an isLoading ref and an error ref.** (best guess, not confirmed; low confidence)']);
+  assert.deepEqual(added, ["- **Track requests with a single status ref ('idle' | 'loading' | 'ready' | 'failed').** (confirmed by you; high confidence)"]);
+});
+
+test('the example conventions.md and changes.json are what the code produces', () => {
+  const { profile, edits } = applyAnswers(readExample('profile.json'), readExample('answers.json'), { date: DATE });
+  assert.deepEqual(profile, readExample('profile-after.json'));
+  assert.deepEqual(readExample('changes.json').edits, edits);
+  assert.equal(renderConventions(profile), readFileSync(example('conventions.md'), 'utf8'));
+});
+
+// --- side panel ------------------------------------------------------------------
+
+test('styleSummary groups habits the way the UI shows them', () => {
+  const summary = styleSummary(readExample('profile-after.json'));
+  const find = (id) => summary.find((s) => s.habitId === id);
+  assert.deepEqual(find('vue.component-api'), { habitId: 'vue.component-api', title: 'How components are written', group: 'known', choice: '<script setup>', confidence: 0.9, evidence: '21 of 21 files' });
+  assert.deepEqual([find('vue.props-declaration').group, find('vue.props-declaration').evidence], ['confirmed', 'you chose this']);
+  assert.deepEqual([find('vue.loading-state').group, find('vue.loading-state').evidence], ['guessing', 'best guess, not confirmed']);
+  assert.equal(find('vue.fetch-location').evidence, '4 vs 3 vs 1 files');
+  assert.equal(find('vue.v-model').evidence, 'only 2 examples');
+});
+
+// --- command line ------------------------------------------------------------------
+
+test('cli: apply --write saves the profile and a cited change file, and prints what was learned', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'codeprint-'));
+  const profilePath = join(dir, '.codeprint', 'profile.json');
+  mkdirSync(join(dir, '.codeprint'));
+  copyFileSync(example('profile.json'), profilePath);
+
+  const run = () => execFileSync('node', [CLI, 'apply', '--profile', profilePath, '--answers', example('answers.json'), '--date', DATE, '--write'], { encoding: 'utf8' });
+  const out = run();
+  assert.match(out, /^What I learned this time\n- Now sure: declare props with a TypeScript type/);
+  assert.match(out, /4 edit\(s\) saved to .*changes[\\/]2026-11-18-add-a-saved-filters-dropdown-to-the-orders-table\.json/);
+  assert.deepEqual(JSON.parse(readFileSync(profilePath, 'utf8')), readExample('profile-after.json'));
+
+  const changes = JSON.parse(readFileSync(join(dir, '.codeprint', 'changes', '2026-11-18-add-a-saved-filters-dropdown-to-the-orders-table.json'), 'utf8'));
+  assert.deepEqual([changes.date, changes.cap, changes.edits.length, changes.learned.length], [DATE, 6, 4, 4]);
+
+  // A second run the same day (say, a review) must not overwrite the first change file.
+  run();
+  assert.equal(readdirSync(join(dir, '.codeprint', 'changes')).length, 2);
+
+  const rendered = execFileSync('node', [CLI, 'render', '--profile', profilePath], { encoding: 'utf8' });
+  assert.match(rendered, /^# Code conventions\n/);
+});
+
+test('cli: a hand-written edit list goes through the same checks', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'codeprint-'));
+  const editsPath = join(dir, 'edits.json');
+  const edits = planEdits(readExample('profile.json'), readExample('answers.json')).map((e) => ({ ...e, sourceAnswerId: 'nobody' }));
+  writeFileSync(editsPath, JSON.stringify(edits));
+  assert.throws(
+    () => execFileSync('node', [CLI, 'apply', '--profile', example('profile.json'), '--answers', example('answers.json'), '--edits', editsPath], { stdio: 'pipe' }),
+    /does not cite an answer or review correction/,
+  );
+});
+
+test('cli: clear messages for missing or broken input', () => {
+  const run = (...args) => {
+    try {
+      execFileSync('node', [CLI, ...args], { stdio: 'pipe' });
+      return '';
+    } catch (e) {
+      return String(e.stderr);
+    }
+  };
+  assert.match(run('render'), /--profile is required/);
+  assert.match(run('render', '--profile', 'nope.json'), /cannot read profile file: nope\.json/);
+  assert.match(run('apply', '--profile', 'nope.json', '--answers', 'x.json'), /no profile at nope\.json; run merge-scan first/);
+  assert.match(run('frobnicate', '--profile', example('profile.json')), /unknown command "frobnicate"/);
+});

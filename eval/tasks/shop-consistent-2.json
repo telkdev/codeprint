@@ -1,0 +1,13 @@
+{
+  "id": "shop-consistent-2",
+  "fixture": "shop-consistent",
+  "prompt": "Add a discount-code field to checkout that checks the code with the API and shows the new total.",
+  "touches": [
+    "vue.v-model",
+    "vue.object-state",
+    "vue.async-style",
+    "vue.fetch-location",
+    "vue.handler-naming",
+    "vue.error-reporting"
+  ]
+}

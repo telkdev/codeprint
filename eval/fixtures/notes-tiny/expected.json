@@ -1,0 +1,69 @@
+{
+  "description": "Three components and a few helpers. Enough to see <script setup>, TypeScript, block order and file naming; too little for everything else.",
+  "habits": {
+    "vue.component-api": {
+      "status": "consistent",
+      "choice": "script-setup"
+    },
+    "vue.script-lang": {
+      "status": "consistent",
+      "choice": "ts"
+    },
+    "vue.props-declaration": {
+      "status": "silent"
+    },
+    "vue.emits-declaration": {
+      "status": "silent"
+    },
+    "vue.v-model": {
+      "status": "silent"
+    },
+    "vue.object-state": {
+      "status": "silent"
+    },
+    "vue.store-style": {
+      "status": "silent"
+    },
+    "vue.state-library": {
+      "status": "silent"
+    },
+    "vue.block-order": {
+      "status": "consistent",
+      "choice": "script-first"
+    },
+    "vue.styling": {
+      "status": "silent"
+    },
+    "vue.handler-naming": {
+      "status": "silent"
+    },
+    "vue.file-naming": {
+      "status": "consistent",
+      "choice": "pascal"
+    },
+    "vue.folder-layout": {
+      "status": "silent"
+    },
+    "vue.import-style": {
+      "status": "silent"
+    },
+    "vue.async-style": {
+      "status": "silent"
+    },
+    "vue.fetch-location": {
+      "status": "silent"
+    },
+    "vue.vfor-key": {
+      "status": "silent"
+    },
+    "vue.test-library": {
+      "status": "silent"
+    },
+    "vue.test-mount": {
+      "status": "silent"
+    },
+    "vue.test-naming": {
+      "status": "silent"
+    }
+  }
+}

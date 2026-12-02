@@ -1,0 +1,13 @@
+{
+  "note": "Hand-written to show what a good run looks like: two questions, both about habits this repo does both ways, then code that follows the answers and everything the repo already settles.",
+  "handWritten": true,
+  "task": "dashboard-split-1",
+  "confirmed": {
+    "vue.props-declaration": "type-based",
+    "vue.handler-naming": "on"
+  },
+  "expect": {
+    "questions": "high",
+    "conformance": "high"
+  }
+}

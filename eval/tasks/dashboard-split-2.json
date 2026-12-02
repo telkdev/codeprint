@@ -1,0 +1,13 @@
+{
+  "id": "dashboard-split-2",
+  "fixture": "dashboard-split",
+  "prompt": "Add saved views: a composable that stores named sets of filters, and a menu to switch between them.",
+  "touches": [
+    "vue.object-state",
+    "vue.composable-state",
+    "vue.store-style",
+    "vue.async-style",
+    "vue.import-style",
+    "vue.handler-naming"
+  ]
+}

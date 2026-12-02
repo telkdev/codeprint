@@ -1,0 +1,8 @@
+{
+  "note": "Hand-written to ignore what the repo settles: Options API in plain JavaScript, a runtime props object, handleX names, an index key, ../ imports, .then() chains, shallowMount.",
+  "handWritten": true,
+  "task": "shop-consistent-1",
+  "expect": {
+    "conformance": "low"
+  }
+}

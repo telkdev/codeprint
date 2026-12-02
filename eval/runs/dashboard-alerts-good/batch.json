@@ -1,0 +1,54 @@
+{
+  "feature": "Add an alerts panel with dismiss",
+  "budget": 5,
+  "questions": [
+    {
+      "id": "q1",
+      "habitId": "vue.props-declaration",
+      "kind": "pick",
+      "guess": 0,
+      "title": "How should AlertsPanel declare its props?",
+      "why": "Your repo does both: 5 components type their props, 4 use a runtime object.",
+      "affects": "Decides how AlertsPanel declares alerts and limit.",
+      "traitRevealed": "declaring props",
+      "options": [
+        {
+          "label": "Props typed with a TypeScript type",
+          "value": "type-based",
+          "lang": "vue",
+          "code": "<script setup lang=\"ts\">\nimport type { Alert } from '@/types'\nimport AlertBanner from './AlertBanner.vue'\n\ninterface Props {\n  alerts: Alert[]\n  limit?: number\n}\n\nconst props = withDefaults(defineProps<Props>(), {\n  limit: 5,\n})\n\nconst emit = defineEmits<{\n  dismiss: [id: string]\n}>()\n</script>"
+        },
+        {
+          "label": "Props as a runtime object",
+          "value": "runtime",
+          "lang": "vue",
+          "code": "<script setup lang=\"ts\">\nimport type { PropType } from 'vue'\nimport type { Alert } from '@/types'\nimport AlertBanner from './AlertBanner.vue'\n\nconst props = defineProps({\n  alerts: { type: Array as PropType<Alert[]>, required: true },\n  limit: { type: Number, default: 5 },\n})\n\nconst emit = defineEmits<{\n  dismiss: [id: string]\n}>()\n</script>"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "habitId": "vue.handler-naming",
+      "kind": "pick",
+      "guess": 0,
+      "title": "What should the dismiss handler be called?",
+      "why": "Your repo does both: 4 components name handlers onSomething, 3 use handleSomething.",
+      "affects": "Decides the name of the one handler in AlertsPanel.",
+      "traitRevealed": "naming event handlers",
+      "options": [
+        {
+          "label": "onDismiss",
+          "value": "on",
+          "lang": "vue",
+          "code": "const visible = computed(() => props.alerts.slice(0, props.limit))\n\nfunction onDismiss(id: string) {\n  emit('dismiss', id)\n}\n</script>\n\n<template>\n  <section class=\"alerts\">\n    <AlertBanner\n      v-for=\"alert in visible\"\n      :key=\"alert.id\"\n      :alert=\"alert\"\n      @dismiss=\"onDismiss\"\n    />\n  </section>\n</template>"
+        },
+        {
+          "label": "handleDismiss",
+          "value": "handle",
+          "lang": "vue",
+          "code": "const visible = computed(() => props.alerts.slice(0, props.limit))\n\nfunction handleDismiss(id: string) {\n  emit('dismiss', id)\n}\n</script>\n\n<template>\n  <section class=\"alerts\">\n    <AlertBanner\n      v-for=\"alert in visible\"\n      :key=\"alert.id\"\n      :alert=\"alert\"\n      @dismiss=\"handleDismiss\"\n    />\n  </section>\n</template>"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "note": "Hand-written, and closer to a plausible mistake: within budget and valid, but it asks about <script setup> (the repo already answers that), compares two unrelated pieces of code, and explains itself in internal terms.",
+  "handWritten": true,
+  "task": "notes-tiny-1",
+  "expect": {
+    "questions": "low"
+  }
+}

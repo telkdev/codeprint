@@ -1,0 +1,80 @@
+{
+  "description": "Options API, JavaScript, Vuex, kebab-case files grouped by feature, .then() chains, handleX methods, index keys, shallowMount.",
+  "habits": {
+    "vue.component-api": {
+      "status": "consistent",
+      "choice": "options-api"
+    },
+    "vue.script-lang": {
+      "status": "consistent",
+      "choice": "js"
+    },
+    "vue.props-declaration": {
+      "status": "silent"
+    },
+    "vue.emits-declaration": {
+      "status": "silent"
+    },
+    "vue.v-model": {
+      "status": "consistent",
+      "choice": "prop-emit"
+    },
+    "vue.object-state": {
+      "status": "silent"
+    },
+    "vue.store-style": {
+      "status": "silent"
+    },
+    "vue.state-library": {
+      "status": "consistent",
+      "choice": "vuex"
+    },
+    "vue.block-order": {
+      "status": "consistent",
+      "choice": "template-first"
+    },
+    "vue.styling": {
+      "status": "silent"
+    },
+    "vue.handler-naming": {
+      "status": "consistent",
+      "choice": "handle"
+    },
+    "vue.file-naming": {
+      "status": "consistent",
+      "choice": "kebab"
+    },
+    "vue.folder-layout": {
+      "status": "consistent",
+      "choice": "by-feature"
+    },
+    "vue.import-style": {
+      "status": "consistent",
+      "choice": "relative"
+    },
+    "vue.async-style": {
+      "status": "consistent",
+      "choice": "then"
+    },
+    "vue.fetch-location": {
+      "status": "consistent",
+      "choice": "store"
+    },
+    "vue.vfor-key": {
+      "status": "consistent",
+      "choice": "index"
+    },
+    "vue.test-library": {
+      "status": "consistent",
+      "choice": "test-utils"
+    },
+    "vue.test-mount": {
+      "status": "consistent",
+      "choice": "shallow"
+    },
+    "vue.test-naming": {
+      "status": "consistent",
+      "choice": "test"
+    }
+  }
+}

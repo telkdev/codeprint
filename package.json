@@ -1,0 +1,18 @@
+{
+  "name": "codeprint",
+  "version": "0.1.0",
+  "description": "A Claude Code plugin that learns how you write code while it builds a real feature.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "repository": "github:telkdev/codeprint",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "eval": "node eval/score.mjs",
+    "demo": "node scripts/build-demo.mjs",
+    "try": "node skills/codeprint/scripts/scorer.mjs ask --batch examples/vue-demo/batch.json --profile examples/vue-demo/profile.json"
+  }
+}

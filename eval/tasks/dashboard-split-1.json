@@ -1,0 +1,13 @@
+{
+  "id": "dashboard-split-1",
+  "fixture": "dashboard-split",
+  "prompt": "Add an alerts panel that lists current alerts and lets the user dismiss one.",
+  "touches": [
+    "vue.props-declaration",
+    "vue.emits-declaration",
+    "vue.handler-naming",
+    "vue.vfor-key",
+    "vue.fetch-location",
+    "vue.styling"
+  ]
+}

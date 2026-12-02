@@ -1,0 +1,14 @@
+{
+  "id": "admin-legacy-1",
+  "fixture": "admin-legacy",
+  "prompt": "Add an audit-log page that shows one user's recent actions.",
+  "touches": [
+    "vue.component-api",
+    "vue.handler-naming",
+    "vue.vfor-key",
+    "vue.fetch-location",
+    "vue.folder-layout",
+    "vue.file-naming",
+    "vue.async-style"
+  ]
+}

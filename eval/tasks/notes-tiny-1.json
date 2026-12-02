@@ -1,0 +1,13 @@
+{
+  "id": "notes-tiny-1",
+  "fixture": "notes-tiny",
+  "prompt": "Add tags to notes, with a tag filter above the list.",
+  "touches": [
+    "vue.props-declaration",
+    "vue.emits-declaration",
+    "vue.handler-naming",
+    "vue.vfor-key",
+    "vue.v-model",
+    "vue.object-state"
+  ]
+}

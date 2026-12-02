@@ -1,0 +1,8 @@
+{
+  "note": "Hand-written to be wrong in the ways the rules forbid: over budget, asks what the repo already answers and what the feature does not touch, repeats itself, gives no evidence, toy code that differs everywhere, internal jargon.",
+  "handWritten": true,
+  "task": "dashboard-split-1",
+  "expect": {
+    "questions": "low"
+  }
+}

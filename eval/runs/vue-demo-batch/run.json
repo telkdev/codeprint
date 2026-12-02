@@ -1,0 +1,15 @@
+{
+  "note": "The example batch from examples/vue-demo, graded against the example profile.",
+  "handWritten": true,
+  "profile": "../../../examples/vue-demo/profile.json",
+  "batch": "../../../examples/vue-demo/batch.json",
+  "touches": [
+    "vue.props-declaration",
+    "vue.composable-state",
+    "vue.loading-state",
+    "vue.error-reporting"
+  ],
+  "expect": {
+    "questions": "high"
+  }
+}

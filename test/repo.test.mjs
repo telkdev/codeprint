@@ -1,0 +1,139 @@
+// Checks that the things people read (docs, manifests, the built demo) agree with the code.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { dirname, join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { buildDemo } from '../scripts/build-demo.mjs';
+import { scanVue } from '../skills/codeprint/scripts/scan-vue.mjs';
+
+const ROOT = fileURLToPath(new URL('../', import.meta.url));
+const read = (path) => readFileSync(join(ROOT, path), 'utf8');
+const json = (path) => JSON.parse(read(path));
+
+function markdownFiles(dir = ROOT) {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) return ['.git', 'node_modules', 'fixtures', 'runs'].includes(entry.name) ? [] : markdownFiles(full);
+    return entry.name.endsWith('.md') ? [full] : [];
+  });
+}
+
+test('every relative link and image in the docs points at a file in the repo', () => {
+  const broken = [];
+  for (const file of markdownFiles()) {
+    const text = readFileSync(file, 'utf8');
+    const targets = [
+      ...[...text.matchAll(/\]\(([^)\s]+)\)/g)].map((m) => m[1]),
+      ...[...text.matchAll(/(?:src|srcset)="([^"]+)"/g)].map((m) => m[1]),
+    ];
+    for (const target of targets) {
+      if (/^(https?:|mailto:|#)/.test(target)) continue;
+      const path = join(dirname(file), target.split('#')[0]);
+      if (!existsSync(path)) broken.push(`${relative(ROOT, file)} -> ${target}`);
+    }
+  }
+  assert.deepEqual(broken, []);
+});
+
+test('the plugin and marketplace manifests agree with each other and with the README', () => {
+  const plugin = json('.claude-plugin/plugin.json');
+  const marketplace = json('.claude-plugin/marketplace.json');
+  const [entry] = marketplace.plugins;
+  assert.equal(entry.name, plugin.name);
+  assert.equal(entry.source, './');
+  assert.equal(plugin.version, json('package.json').version);
+  assert.equal(plugin.author.name, 'codeprint contributors');
+  assert.equal(plugin.repository, 'https://github.com/telkdev/codeprint');
+
+  const readme = read('README.md');
+  assert.ok(readme.includes('/plugin marketplace add telkdev/codeprint'));
+  assert.ok(readme.includes(`/plugin install ${plugin.name}@${marketplace.name}`));
+  assert.match(readme, /\]\(https:\/\/claude\.ai\/artifact\/[A-Za-z0-9]+\)/, 'README links the live demo');
+  assert.match(read('LICENSE'), /^MIT License\n\nCopyright \(c\) \d{4} codeprint contributors\n/);
+});
+
+test('SKILL.md is lean, has its frontmatter, and names the skill the way the README invokes it', () => {
+  const skill = read('skills/codeprint/SKILL.md');
+  const frontmatter = skill.match(/^---\n([\s\S]*?)\n---\n/)[1];
+  assert.match(frontmatter, /^name: codeprint$/m);
+  assert.match(frontmatter, /^description: .{80,}$/m);
+  assert.ok(skill.split('\n').length < 150, 'details belong in reference/');
+  for (const script of ['scan-vue.mjs', 'scorer.mjs', 'profile.mjs']) {
+    assert.ok(skill.includes(`"\${CLAUDE_SKILL_DIR}/scripts/${script}"`), `${script} is run from the skill folder`);
+  }
+  assert.ok(read('README.md').includes(`/${json('.claude-plugin/plugin.json').name}:codeprint `));
+});
+
+test('the Vue catalog covers every habit the scanner counts, and at least 18 in all', () => {
+  const catalog = read('skills/codeprint/stacks/vue.md');
+  const entries = [...catalog.matchAll(/^### \d+\. `(vue\.[a-z-]+)`: (.+)$/gm)].map((m) => m[1]);
+  assert.ok(entries.length >= 18, `${entries.length} habits`);
+  assert.equal(new Set(entries).size, entries.length, 'no habit is listed twice');
+
+  const scanned = scanVue(join(ROOT, 'test/fixtures/vue-app')).habits;
+  for (const habit of scanned) {
+    assert.ok(entries.includes(habit.id), `${habit.id} is in the catalog`);
+    const section = catalog.slice(catalog.indexOf(`\`${habit.id}\`: `)).split('\n### ')[0];
+    for (const option of habit.options) assert.ok(new RegExp(`(\`|// |<!-- )${option.id}\\b`).test(section), `${habit.id} lists option ${option.id}`);
+  }
+
+  const indexRows = [...catalog.matchAll(/^\| \d+ \| `(vue\.[a-z-]+)` \|/gm)].map((m) => m[1]);
+  assert.deepEqual([...indexRows].sort(), [...entries].sort(), 'the index table matches the entries');
+  const readmeRows = read('README.md').split('## The Vue habits it knows')[1].split('\n## ')[0].match(/^\| .+ \| .+ \| (counted|read) \|$/gm);
+  assert.equal(readmeRows.length, entries.length, 'the README table has one row per habit');
+});
+
+test('the Node.js stack is clearly marked as not usable yet', () => {
+  assert.match(read('skills/codeprint/stacks/node.md'), /\*\*Status: planned\. Not usable yet\.\*\*/);
+});
+
+test('demo/ is up to date with the sources (run `npm run demo`)', () => {
+  const built = buildDemo();
+  assert.equal(read('demo/artifact.html'), built.artifact);
+  assert.equal(read('demo/index.html'), built.index);
+});
+
+test('demo/artifact.html follows the page contract: content only, self-contained, three-state theme', () => {
+  const page = read('demo/artifact.html');
+  assert.ok(page.startsWith('<title>codeprint</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n<style>\n'));
+  assert.doesNotMatch(page, /<!doctype|<html[\s>]|<head[\s>]|<body[\s>]/i);
+  assert.doesNotMatch(page, /https?:\/\//, 'no outside URLs at all');
+  assert.doesNotMatch(page, /\b(alert|confirm|prompt)\s*\(/);
+  assert.doesNotMatch(page, /localStorage|sessionStorage|innerHTML|document\.write/);
+  assert.equal(page.match(/<script/g).length, 1);
+
+  assert.match(page, /padding-left: max\(16px, env\(safe-area-inset-left, 0px\)\);\n\s*padding-right: max\(16px, env\(safe-area-inset-right, 0px\)\);/);
+  assert.match(page, /\nbody \{\n\s*margin: 0;\n\s*background: var\(--bg\)/);
+
+  // Every colour token is defined on bare :root, and both dark blocks redefine the same set.
+  const tokens = (block) => [...block.matchAll(/^\s*(--[a-z0-9-]+):/gm)].map((m) => m[1]);
+  const base = page.match(/\n:root \{\n([\s\S]*?)\n\}/)[1];
+  const media = page.match(/@media \(prefers-color-scheme: dark\) \{\n\s*:root:not\(\[data-theme='light'\]\) \{\n([\s\S]*?)\n\s*\}\n\}/)[1];
+  const explicit = page.match(/\n:root\[data-theme='dark'\] \{\n([\s\S]*?)\n\}/)[1];
+  assert.deepEqual(tokens(media), tokens(explicit));
+  assert.ok(tokens(media).length > 10);
+  for (const token of tokens(media)) assert.ok(tokens(base).includes(token), `${token} has a light value`);
+  assert.match(media, /color-scheme: dark/);
+  assert.match(explicit, /color-scheme: dark/);
+});
+
+test('the UI source never puts code into the page as markup and makes no outside requests', () => {
+  for (const file of ['app.js', 'highlight.js', 'transport.js', 'main.js', 'index.html', 'styles.css']) {
+    const source = read(`skills/codeprint/ui/${file}`);
+    assert.doesNotMatch(source, /innerHTML|outerHTML|insertAdjacentHTML|document\.write/, file);
+    assert.doesNotMatch(source, /https?:\/\//, file);
+  }
+});
+
+test('words that belong to the insides stay out of what the developer reads', () => {
+  const strings = [...read('skills/codeprint/ui/app.js').matchAll(/'([^'\n]{12,})'|`([^`\n]{12,})`/g)].map((m) => m[1] ?? m[2]);
+  const shown = strings.filter((s) => /\s/.test(s) && !s.startsWith('.') && !/^[a-z-]+( [a-z-]+)*$/.test(s));
+  assert.ok(shown.length > 15, 'found the UI copy');
+  for (const text of shown) assert.doesNotMatch(text, /hypothes|dimension|heuristic|\bprofile\b|\bbatch\b|\btrait\b/i, text);
+});
+
+test('the repo carries no personal names or email addresses', () => {
+  const files = ['README.md', 'CONTRIBUTING.md', 'package.json', '.claude-plugin/plugin.json', '.claude-plugin/marketplace.json', 'LICENSE'];
+  for (const file of files) assert.doesNotMatch(read(file), /[\w.+-]+@[\w-]+\.[a-z]{2,}/i, file);
+});

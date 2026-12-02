@@ -1,0 +1,12 @@
+{
+  "id": "notes-tiny-2",
+  "fixture": "notes-tiny",
+  "prompt": "Sync notes to a server and show whether the last save worked.",
+  "touches": [
+    "vue.fetch-location",
+    "vue.async-style",
+    "vue.state-library",
+    "vue.loading-state",
+    "vue.error-reporting"
+  ]
+}

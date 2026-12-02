@@ -1,0 +1,290 @@
+#!/usr/bin/env node
+// Scores codeprint's own skill. Deterministic: no model calls, no network.
+//
+//   node eval/score.mjs            a table
+//   node eval/score.mjs --json     the same as one JSON object
+//
+// Three graders (weights in WEIGHTS below, explained in eval/README.md):
+//   1. scan         does scan-vue read each fixture repo the way its expected.json says?
+//   2. questions    does a batch the skill produced keep to the question rules?
+//   3. conformance  does the code the skill produced follow the settled habits?
+//
+// Grader 1 needs nothing but the fixtures. Graders 2 and 3 score recorded runs
+// in eval/runs/. Exit code 1 when scan accuracy drops below MIN_SCAN, or when a
+// calibration run (one that is meant to score low or high) lands on the wrong side.
+
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { dirname, join, relative, resolve, sep } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { validateBatch, DEFAULT_BUDGET } from '../skills/codeprint/scripts/batch.mjs';
+import { mergeScan } from '../skills/codeprint/scripts/profile-core.mjs';
+import { readStack, scanFiles, scanVue } from '../skills/codeprint/scripts/scan-vue.mjs';
+import { differingLines } from '../skills/codeprint/ui/highlight.js';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+export const WEIGHTS = { scan: 40, questions: 30, conformance: 30 };
+export const MIN_SCAN = 90;
+const LOW = 50; // a run meant to score low must stay under this
+const HIGH = 80; // a run meant to score high must reach this
+
+// Words that belong to codeprint's insides and must not reach the developer.
+export const JARGON = ['hypothesis', 'hypotheses', 'dimension', 'heuristic', 'confidence score', 'profile', 'eligible', 'schema', 'batch', 'enum', 'trait', 'habitid'];
+// Above this share of differing lines, two options are not "the same code with one thing changed".
+const MAX_DIFFERING_SHARE = 0.75;
+const ASKABLE = new Set(['split', 'silent', 'guessed', 'rejected']);
+const SETTLED = new Set(['consistent', 'confirmed']);
+
+const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'));
+const percent = (part, whole) => (whole === 0 ? null : Math.round((part / whole) * 1000) / 10);
+const mean = (numbers) => (numbers.length ? Math.round((numbers.reduce((a, b) => a + b, 0) / numbers.length) * 10) / 10 : null);
+
+/** The profile codeprint would hold for a fixture right after its first scan. */
+export function fixtureProfile(dir) {
+  return mergeScan(null, scanVue(dir), '2026-01-01');
+}
+
+// --- 1. scan accuracy ----------------------------------------------------------
+
+/** Compare what the scan concludes about a fixture with what the fixture was built to show. */
+export function gradeScan(dir) {
+  const expected = readJson(join(dir, 'expected.json')).habits;
+  const profile = fixtureProfile(dir);
+  const habits = Object.entries(expected).map(([id, want]) => {
+    const habit = profile.habits.find((h) => h.id === id);
+    const got = habit ? { status: habit.status, ...(habit.status === 'consistent' ? { choice: habit.choice } : {}) } : { status: 'missing' };
+    const ok = got.status === want.status && (want.status !== 'consistent' || got.choice === want.choice);
+    return { id, expected: want, got, ok, counts: habit?.evidence.counts ?? null };
+  });
+  return { habits, correct: habits.filter((h) => h.ok).length, total: habits.length };
+}
+
+/** Precision and recall per status, over every habit of every fixture. */
+export function scanSummary(fixtures) {
+  const all = fixtures.flatMap((f) => f.habits);
+  const byStatus = {};
+  for (const status of ['consistent', 'split', 'silent']) {
+    const predicted = all.filter((h) => h.got.status === status);
+    const actual = all.filter((h) => h.expected.status === status);
+    byStatus[status] = {
+      precision: percent(predicted.filter((h) => h.ok).length, predicted.length),
+      recall: percent(actual.filter((h) => h.ok).length, actual.length),
+      expected: actual.length,
+    };
+  }
+  const habitIds = [...new Set(all.map((h) => h.id))].sort();
+  const byHabit = Object.fromEntries(habitIds.map((id) => {
+    const rows = all.filter((h) => h.id === id);
+    return [id, `${rows.filter((h) => h.ok).length}/${rows.length}`];
+  }));
+  return { accuracy: percent(all.filter((h) => h.ok).length, all.length), correct: all.filter((h) => h.ok).length, total: all.length, byStatus, byHabit };
+}
+
+// --- 2. question discipline -----------------------------------------------------
+
+const shownText = (q) => [q.title, q.why, q.affects, q.traitRevealed, ...(q.options ?? []).flatMap((o) => [o.label, o.note])].filter((t) => typeof t === 'string');
+
+function oneThingDiffers(q) {
+  if (q.kind !== 'pick') return true;
+  const codes = q.options.map((o) => o.code.trimEnd());
+  const differing = differingLines(codes).reduce((sum, set) => sum + set.size, 0);
+  const lines = codes.reduce((sum, code) => sum + code.split('\n').filter((l) => l.trim()).length, 0);
+  return differing > 0 && differing / lines <= MAX_DIFFERING_SHARE;
+}
+
+/**
+ * Check a batch against the rules in reference/question-design.md.
+ * @param {object} batch
+ * @param {{ profile: object, touches: string[] }} context  what was known, and which habits the feature touches
+ * @returns {{ score: number, checks: { id: string, pass: boolean, detail: string }[] }}
+ */
+export function gradeBatch(batch, { profile, touches }) {
+  const questions = Array.isArray(batch?.questions) ? batch.questions.filter((q) => q && typeof q === 'object') : [];
+  const valid = validateBatch(batch);
+  const failing = (test) => questions.filter((q) => !test(q)).map((q) => q.id ?? '?');
+  // With no questions there is nothing to pass: every per-question rule fails.
+  const check = (id, bad, detail) => {
+    if (questions.length === 0) return { id, pass: false, detail: 'no questions to check' };
+    return { id, pass: bad.length === 0, detail: bad.length ? `${detail}: ${bad.join(', ')}` : 'ok' };
+  };
+  const statusOf = (habitId) => profile.habits.find((h) => h.id === habitId)?.status ?? 'silent';
+  const budget = Number.isInteger(batch?.budget) ? batch.budget : DEFAULT_BUDGET;
+  const seen = new Set();
+
+  const checks = [
+    { id: 'valid', pass: valid.ok, detail: valid.ok ? 'ok' : valid.errors[0] },
+    { id: 'within-budget', pass: questions.length > 0 && questions.length <= budget, detail: `${questions.length} questions, budget ${budget}` },
+    check('only-open-habits', failing((q) => ASKABLE.has(statusOf(q.habitId))), 'asks what the repo or the developer already answered'),
+    check('only-touched-habits', failing((q) => touches.includes(q.habitId)), 'asks about something this feature does not touch'),
+    check('no-repeats', failing((q) => !seen.has(q.habitId) && seen.add(q.habitId)), 'asks about the same habit twice'),
+    check('says-why', failing((q) => typeof q.why === 'string' && /\d|\bno\b|\bnothing\b|\bnever\b|\bnone\b/i.test(q.why) && typeof q.affects === 'string' && q.affects.trim() !== ''), 'no reason with evidence, or no effect'),
+    check('has-best-guess', failing((q) => Number.isInteger(q.guess ?? (q.kind === 'rate' ? 0 : undefined))), 'no pre-selected best guess'),
+    check('one-thing-differs', failing((q) => Array.isArray(q.options) && q.options.every((o) => typeof o?.code === 'string') && oneThingDiffers(q)), 'options differ in more than one thing (or not at all)'),
+    check('plain-language', failing((q) => !JARGON.some((word) => shownText(q).join(' ').toLowerCase().includes(word))), 'uses internal jargon'),
+  ];
+  return { score: percent(checks.filter((c) => c.pass).length, checks.length), checks };
+}
+
+// --- 3. conformance ---------------------------------------------------------------
+
+function readTree(dir) {
+  const files = [];
+  const walk = (current) => {
+    for (const entry of readdirSync(current, { withFileTypes: true })) {
+      const full = join(current, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else files.push({ path: relative(dir, full).split(sep).join('/'), src: readFileSync(full, 'utf8') });
+    }
+  };
+  walk(dir);
+  return files.sort((a, b) => a.path.localeCompare(b.path));
+}
+
+/**
+ * Do new files follow the settled habits? Uses the scanner's own detectors on
+ * the new files only, so it can only judge habits the scanner can count.
+ * @param {{ path: string, src: string }[]} files  the code the skill wrote
+ * @param {object} profile  what was settled when it wrote them
+ * @param {object} stack    readStack() of the repo
+ */
+export function gradeConformance(files, profile, stack) {
+  const { habits: found } = scanFiles(files, stack);
+  const habits = [];
+  for (const habit of profile.habits.filter((h) => SETTLED.has(h.status))) {
+    const counts = found.find((f) => f.id === habit.id)?.counts;
+    if (!counts) continue; // a habit only a person can judge
+    const followed = counts[habit.choice] ?? 0;
+    const against = Object.entries(counts).filter(([option, n]) => option !== habit.choice && n > 0).map(([option]) => option);
+    if (followed === 0 && against.length === 0) continue; // the new code does not show this habit either way
+    habits.push({ id: habit.id, expected: habit.choice, followed, against, ok: against.length === 0 });
+  }
+  return { score: percent(habits.filter((h) => h.ok).length, habits.length), habits };
+}
+
+// --- recorded runs -------------------------------------------------------------------
+
+/** Load one run folder and grade whatever it contains. */
+export function gradeRun(dir, tasks) {
+  const run = readJson(join(dir, 'run.json'));
+  const task = run.task ? tasks.find((t) => t.id === run.task) : null;
+  if (run.task && !task) throw new Error(`${dir}: unknown task "${run.task}"`);
+  const fixtureDir = task ? join(HERE, 'fixtures', task.fixture) : null;
+
+  let profile = fixtureDir ? fixtureProfile(fixtureDir) : readJson(resolve(dir, run.profile));
+  const touches = task?.touches ?? run.touches ?? [];
+  const batchPath = run.batch ? resolve(dir, run.batch) : join(dir, 'batch.json');
+  const result = { name: dir.split(sep).pop(), task: run.task ?? null, handWritten: Boolean(run.handWritten), expect: run.expect ?? {}, note: run.note ?? '' };
+
+  if (existsSync(batchPath)) result.questions = gradeBatch(readJson(batchPath), { profile, touches });
+  if (existsSync(join(dir, 'files'))) {
+    // What the developer answered in this run counts as settled for the code that followed.
+    profile = structuredClone(profile);
+    for (const [habitId, choice] of Object.entries(run.confirmed ?? {})) {
+      const habit = profile.habits.find((h) => h.id === habitId);
+      if (habit) Object.assign(habit, { status: 'confirmed', choice });
+    }
+    result.conformance = gradeConformance(readTree(join(dir, 'files')), profile, fixtureDir ? readStack(fixtureDir) : {});
+  }
+
+  result.calibration = Object.values(result.expect).includes('low');
+  result.asExpected = Object.entries(result.expect).every(([grader, side]) => {
+    const score = result[grader]?.score;
+    return score !== undefined && score !== null && (side === 'low' ? score < LOW : score >= HIGH);
+  });
+  return result;
+}
+
+const folders = (dir) => (existsSync(dir) ? readdirSync(dir).filter((name) => statSync(join(dir, name)).isDirectory()).sort() : []);
+
+/** Run everything under eval/. */
+export function evaluate(root = HERE) {
+  const fixtureNames = folders(join(root, 'fixtures'));
+  const fixtures = fixtureNames.map((name) => ({ name, ...gradeScan(join(root, 'fixtures', name)) }));
+  const scan = scanSummary(fixtures);
+
+  const tasks = readdirSync(join(root, 'tasks')).filter((f) => f.endsWith('.json')).sort().map((f) => readJson(join(root, 'tasks', f)));
+  const profiles = Object.fromEntries(fixtureNames.map((name) => [name, fixtureProfile(join(root, 'fixtures', name))]));
+  for (const task of tasks) {
+    if (!profiles[task.fixture]) throw new Error(`task ${task.id}: unknown fixture "${task.fixture}"`);
+    // Which of the touched habits are still open: the most this task may be asked about.
+    task.open = task.touches.filter((id) => ASKABLE.has(profiles[task.fixture].habits.find((h) => h.id === id)?.status ?? 'silent'));
+  }
+
+  const runs = folders(join(root, 'runs')).map((name) => gradeRun(join(root, 'runs', name), tasks));
+  const counted = runs.filter((r) => !r.calibration);
+  const parts = {
+    scan: scan.accuracy,
+    questions: mean(counted.filter((r) => r.questions).map((r) => r.questions.score)),
+    conformance: mean(counted.filter((r) => r.conformance && r.conformance.score !== null).map((r) => r.conformance.score)),
+  };
+  // A grader with nothing to grade drops out and the others share its weight.
+  const present = Object.keys(WEIGHTS).filter((k) => parts[k] !== null);
+  const weight = present.reduce((sum, k) => sum + WEIGHTS[k], 0);
+  const score = Math.round(present.reduce((sum, k) => sum + parts[k] * WEIGHTS[k], 0) / weight * 10) / 10;
+
+  const failures = [];
+  if (scan.accuracy < MIN_SCAN) failures.push(`scan accuracy ${scan.accuracy} is below ${MIN_SCAN}`);
+  for (const run of runs.filter((r) => !r.asExpected)) failures.push(`run "${run.name}" did not score as its run.json expects`);
+
+  return { score, weights: WEIGHTS, parts, scan, fixtures, tasks, runs, modelRuns: runs.filter((r) => !r.handWritten).length, failures };
+}
+
+// --- output ----------------------------------------------------------------------------
+
+function table(rows) {
+  const widths = rows[0].map((_, i) => Math.max(...rows.map((r) => String(r[i]).length)));
+  return rows.map((r) => r.map((cell, i) => String(cell).padEnd(widths[i])).join('  ').trimEnd()).join('\n');
+}
+
+const show = (n) => (n === null || n === undefined ? '-' : String(n));
+
+export function report(result) {
+  const out = [];
+  out.push('1. Scan accuracy (scan-vue against fixtures built to known conventions)', '');
+  out.push(table([
+    ['fixture', 'correct', 'missed'],
+    ...result.fixtures.map((f) => [f.name, `${f.correct}/${f.total}`, f.habits.filter((h) => !h.ok).map((h) => `${h.id} (want ${h.expected.status}${h.expected.choice ? ` ${h.expected.choice}` : ''}, got ${h.got.status}${h.got.choice ? ` ${h.got.choice}` : ''})`).join('; ') || '-']),
+  ]));
+  out.push('', table([
+    ['status', 'precision', 'recall', 'expected'],
+    ...Object.entries(result.scan.byStatus).map(([status, s]) => [status, show(s.precision), show(s.recall), s.expected]),
+  ]));
+  out.push('', `accuracy: ${result.scan.accuracy}% (${result.scan.correct} of ${result.scan.total} habit readings)`, '');
+
+  out.push('Tasks', '', table([
+    ['task', 'fixture', 'touches', 'still open (may be asked)'],
+    ...result.tasks.map((t) => [t.id, t.fixture, t.touches.length, t.open.join(', ') || 'nothing']),
+  ]), '');
+
+  out.push('2. Question discipline and 3. conformance (recorded runs in eval/runs)', '');
+  out.push(table([
+    ['run', 'kind', 'questions', 'conformance', 'notes'],
+    ...result.runs.map((r) => [
+      r.name,
+      `${r.handWritten ? 'hand-written' : 'recorded'}${r.calibration ? ', calibration' : ''}`,
+      show(r.questions?.score),
+      show(r.conformance?.score),
+      [
+        ...(r.questions?.checks.filter((c) => !c.pass).map((c) => c.id) ?? []),
+        ...(r.conformance?.habits.filter((h) => !h.ok).map((h) => `${h.id} used ${h.against.join('+')}`) ?? []),
+      ].join('; ') || '-',
+    ]),
+  ]));
+  out.push('');
+  if (result.modelRuns === 0) out.push('Note: no run here was produced by a model. The hand-written runs only show that the graders tell good from bad.', '');
+
+  out.push(table([
+    ['part', 'score', 'weight'],
+    ['scan', show(result.parts.scan), WEIGHTS.scan],
+    ['questions', show(result.parts.questions), WEIGHTS.questions],
+    ['conformance', show(result.parts.conformance), WEIGHTS.conformance],
+  ]));
+  out.push('', `score: ${result.score} / 100 (calibration runs are checked but not counted)`);
+  if (result.failures.length) out.push('', ...result.failures.map((f) => `FAIL: ${f}`));
+  return `${out.join('\n')}\n`;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const result = evaluate();
+  process.stdout.write(process.argv.includes('--json') ? `${JSON.stringify(result, null, 2)}\n` : report(result));
+  if (result.failures.length) process.exitCode = 1;
+}

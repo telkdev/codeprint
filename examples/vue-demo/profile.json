@@ -1,0 +1,903 @@
+{
+  "version": 1,
+  "stack": "vue",
+  "updated": "2026-11-18",
+  "scannedAt": "2026-11-18",
+  "budget": 5,
+  "claudeMdImport": "unasked",
+  "habits": [
+    {
+      "id": "vue.component-api",
+      "stack": "vue",
+      "title": "How components are written",
+      "options": [
+        {
+          "id": "script-setup",
+          "label": "<script setup>",
+          "rule": "Write components with <script setup>."
+        },
+        {
+          "id": "define-component",
+          "label": "defineComponent()",
+          "rule": "Write components with defineComponent() and a setup() function."
+        },
+        {
+          "id": "options-api",
+          "label": "Options API",
+          "rule": "Write components with the Options API."
+        }
+      ],
+      "status": "consistent",
+      "choice": "script-setup",
+      "confidence": 0.9,
+      "evidence": {
+        "counts": {
+          "script-setup": 21,
+          "define-component": 0,
+          "options-api": 0
+        },
+        "examples": [
+          "src/components/orders/OrderRow.vue",
+          "src/components/orders/OrdersTable.vue",
+          "src/components/ui/DropdownMenu.vue"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-11-18",
+          "feature": null,
+          "source": "scan",
+          "detail": "21 of 21 files use \"<script setup>\""
+        }
+      ],
+      "example": {
+        "file": "src/components/orders/OrderStatusBadge.vue",
+        "lang": "vue",
+        "code": "<script setup lang=\"ts\">\nimport { computed } from 'vue'\nimport type { OrderStatus } from '@/types/orders'\n\nconst props = defineProps<{ status: OrderStatus }>()\nconst tone = computed(() => (props.status === 'paid' ? 'good' : 'neutral'))\n</script>"
+      }
+    },
+    {
+      "id": "vue.script-lang",
+      "stack": "vue",
+      "title": "TypeScript or JavaScript in components",
+      "options": [
+        {
+          "id": "ts",
+          "label": "TypeScript",
+          "rule": "Use TypeScript in components (lang=\"ts\")."
+        },
+        {
+          "id": "js",
+          "label": "JavaScript",
+          "rule": "Use plain JavaScript in components."
+        }
+      ],
+      "status": "consistent",
+      "choice": "ts",
+      "confidence": 0.9,
+      "evidence": {
+        "counts": {
+          "ts": 21,
+          "js": 0
+        },
+        "examples": [
+          "src/components/orders/OrderRow.vue",
+          "src/components/orders/OrdersTable.vue"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-11-18",
+          "feature": null,
+          "source": "scan",
+          "detail": "21 of 21 files use \"TypeScript\""
+        }
+      ]
+    },
+    {
+      "id": "vue.props-declaration",
+      "stack": "vue",
+      "title": "How props are declared",
+      "options": [
+        {
+          "id": "type-based",
+          "label": "Props typed with a TypeScript type",
+          "rule": "Declare props with a TypeScript type: defineProps<Props>()."
+        },
+        {
+          "id": "runtime",
+          "label": "Props as a runtime object",
+          "rule": "Declare props with a runtime object: defineProps({ ... })."
+        }
+      ],
+      "status": "split",
+      "choice": "type-based",
+      "confidence": 0.29,
+      "evidence": {
+        "counts": {
+          "type-based": 12,
+          "runtime": 9
+        },
+        "examples": [
+          "src/components/orders/OrderRow.vue",
+          "src/components/orders/OrderStatusBadge.vue",
+          "src/components/ui/DropdownMenu.vue"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-11-18",
+          "feature": null,
+          "source": "scan",
+          "detail": "12 of 21 files use \"Props typed with a TypeScript type\""
+        }
+      ]
+    },
+    {
+      "id": "vue.emits-declaration",
+      "stack": "vue",
+      "title": "How emitted events are declared",
+      "options": [
+        {
+          "id": "typed",
+          "label": "Emits typed with a TypeScript type",
+          "rule": "Declare emits with a TypeScript type: defineEmits<{ ... }>()."
+        },
+        {
+          "id": "runtime",
+          "label": "Emits as a list of names",
+          "rule": "Declare emits as a list of event names: defineEmits([...])."
+        }
+      ],
+      "status": "consistent",
+      "choice": "typed",
+      "confidence": 0.77,
+      "evidence": {
+        "counts": {
+          "typed": 10,
+          "runtime": 1
+        },
+        "examples": [
+          "src/components/orders/OrderFilters.vue",
+          "src/components/ui/DropdownMenu.vue"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-11-18",
+          "feature": null,
+          "source": "scan",
+          "detail": "10 of 11 files use \"Emits typed with a TypeScript type\""
+        }
+      ]
+    },
+    {
+      "id": "vue.v-model",
+      "stack": "vue",
+      "title": "How a component supports v-model",
+      "options": [
+        {
+          "id": "define-model",
+          "label": "defineModel()",
+          "rule": "Support v-model with defineModel()."
+        },
+        {
+          "id": "prop-emit",
+          "label": "modelValue prop + update event",
+          "rule": "Support v-model with a modelValue prop and an update:modelValue emit."
+        }
+      ],
+      "status": "silent",
+      "choice": "prop-emit",
+      "confidence": 0.2,
+      "evidence": {
+        "counts": {
+          "define-model": 0,
+          "prop-emit": 2
+        },
+        "examples": [
+          "src/components/ui/SearchInput.vue",
+          "src/components/ui/DateRangePicker.vue"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-11-18",
+          "feature": null,
+          "source": "scan",
+          "detail": "2 of 2 files use \"modelValue prop + update event\""
+        }
+      ]
+    },
+    {
+      "id": "vue.object-state",
+      "stack": "vue",
+      "title": "How object state is held",
+      "options": [
+        {
+          "id": "ref",
+          "label": "ref() for objects too",
+          "rule": "Hold object state in ref(), not reactive()."
+        },
+        {
+          "id": "reactive",
+          "label": "reactive() for objects",
+          "rule": "Hold object state in reactive()."
+        }
+      ],
+      "status": "consistent",
+      "choice": "ref",
+      "confidence": 0.78,
+      "evidence": {
+        "counts": {
+          "ref": 14,
+          "reactive": 2
+        },
+        "examples": [
+          "src/composables/useOrderFilters.ts",
+          "src/components/orders/OrderFilters.vue"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-11-18",
+          "feature": null,
+          "source": "scan",
+          "detail": "14 of 16 files use \"ref() for objects too\""
+        }
+      ]
+    },
+    {
+      "id": "vue.store-style",
+      "stack": "vue",
+      "title": "How Pinia stores are written",
+      "options": [
+        {
+          "id": "setup",
+          "label": "Setup stores (a function)",
+          "rule": "Write Pinia stores as setup stores: defineStore(id, () => { ... })."
+        },
+        {
+          "id": "options",
+          "label": "Option stores (state/getters/actions)",
+          "rule": "Write Pinia stores as option stores with state, getters and actions."
+        }
+      ],
+      "status": "consistent",
+      "choice": "setup",
+      "confidence": 0.67,
+      "evidence": {
+        "counts": {
+          "setup": 4,
+          "options": 0
+        },
+        "examples": [
+          "src/stores/orders.ts",
+          "src/stores/session.ts"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-11-18",
+          "feature": null,
+          "source": "scan",
+          "detail": "4 of 4 files use \"Setup stores (a function)\""
+        }
+      ]
+    },
+    {
+      "id": "vue.state-library",
+      "stack": "vue",
+      "title": "Which library holds shared state",
+      "options": [
+        {
+          "id": "pinia",
+          "label": "Pinia",
+          "rule": "Keep shared state in Pinia stores."
+        },
+        {
+          "id": "vuex",
+          "label": "Vuex",
+          "rule": "Keep shared state in the Vuex store."
+        }
+      ],
+      "status": "consistent",
+      "choice": "pinia",
+      "confidence": 0.75,
+      "evidence": {
+        "counts": {
+          "pinia": 6,
+          "vuex": 0
+        },
+        "examples": [
+          "src/stores/orders.ts",
+          "src/stores/session.ts"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-11-18",
+          "feature": null,
+          "source": "scan",
+          "detail": "6 of 6 files use \"Pinia\""
+        }
+      ]
+    },
+    {
+      "id": "vue.block-order",
+      "stack": "vue",
+      "title": "Order of blocks in a component file",
+      "options": [
+        {
+          "id": "script-first",
+          "label": "Script, then template",
+          "rule": "Order component blocks: <script>, <template>, <style>."
+        },
+        {
+          "id": "template-first",
+          "label": "Template, then script",
+          "rule": "Order component blocks: <template>, <script>, <style>."
+        }
+      ],
+      "status": "consistent",
+      "choice": "script-first",
+      "confidence": 0.9,
+      "evidence": {
+        "counts": {
+          "script-first": 21,
+          "template-first": 0
+        },
+        "examples": [
+          "src/components/orders/OrderRow.vue"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-11-18",
+          "feature": null,
+          "source": "scan",
+          "detail": "21 of 21 files use \"Script, then template\""
+        }
+      ]
+    },
+    {
+      "id": "vue.styling",
+      "stack": "vue",
+      "title": "How components are styled",
+      "options": [
+        {
+          "id": "scoped",
+          "label": "Scoped CSS",
+          "rule": "Style components with <style scoped>."
+        },
+        {
+          "id": "modules",
+          "label": "CSS modules",
+          "rule": "Style components with CSS modules (<style module>)."
+        },
+        {
+          "id": "utility",
+          "label": "Utility classes",
+          "rule": "Style components with utility classes in the template, not <style> blocks."
+        }
+      ],
+      "status": "consistent",
+      "choice": "scoped",
+      "confidence": 0.89,
+      "evidence": {
+        "counts": {
+          "scoped": 17,
+          "modules": 0,
+          "utility": 0
+        },
+        "examples": [
+          "src/components/orders/OrdersTable.vue",
+          "src/components/ui/DropdownMenu.vue"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-11-18",
+          "feature": null,
+          "source": "scan",
+          "detail": "17 of 17 files use \"Scoped CSS\""
+        }
+      ]
+    },
+    {
+      "id": "vue.handler-naming",
+      "stack": "vue",
+      "title": "How event handlers are named",
+      "options": [
+        {
+          "id": "on",
+          "label": "onSomething",
+          "rule": "Name event handlers onX (onSubmit, onSelect)."
+        },
+        {
+          "id": "handle",
+          "label": "handleSomething",
+          "rule": "Name event handlers handleX (handleSubmit, handleSelect)."
+        }
+      ],
+      "status": "consistent",
+      "choice": "on",
+      "confidence": 0.79,
+      "evidence": {
+        "counts": {
+          "on": 11,
+          "handle": 1
+        },
+        "examples": [
+          "src/components/orders/OrderFilters.vue",
+          "src/components/orders/OrdersTable.vue"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-11-18",
+          "feature": null,
+          "source": "scan",
+          "detail": "11 of 12 files use \"onSomething\""
+        }
+      ],
+      "example": {
+        "file": "src/components/orders/OrderFilters.vue",
+        "lang": "ts",
+        "code": "function onStatusChange(status: OrderStatus) {\n  emit('update:filters', { ...props.filters, status })\n}"
+      }
+    },
+    {
+      "id": "vue.file-naming",
+      "stack": "vue",
+      "title": "How component files are named",
+      "options": [
+        {
+          "id": "pascal",
+          "label": "PascalCase.vue",
+          "rule": "Name component files in PascalCase (OrderRow.vue)."
+        },
+        {
+          "id": "kebab",
+          "label": "kebab-case.vue",
+          "rule": "Name component files in kebab-case (order-row.vue)."
+        }
+      ],
+      "status": "consistent",
+      "choice": "pascal",
+      "confidence": 0.9,
+      "evidence": {
+        "counts": {
+          "pascal": 21,
+          "kebab": 0
+        },
+        "examples": [
+          "src/components/orders/OrderRow.vue"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-11-18",
+          "feature": null,
+          "source": "scan",
+          "detail": "21 of 21 files use \"PascalCase.vue\""
+        }
+      ]
+    },
+    {
+      "id": "vue.folder-layout",
+      "stack": "vue",
+      "title": "Where components live",
+      "options": [
+        {
+          "id": "by-feature",
+          "label": "Grouped by feature",
+          "rule": "Put a component in its feature folder, next to the code it belongs with."
+        },
+        {
+          "id": "by-type",
+          "label": "Grouped by type",
+          "rule": "Put components under components/, composables under composables/, stores under stores/."
+        }
+      ],
+      "status": "consistent",
+      "choice": "by-type",
+      "confidence": 0.9,
+      "evidence": {
+        "counts": {
+          "by-feature": 0,
+          "by-type": 21
+        },
+        "examples": [
+          "src/components/orders/OrderRow.vue"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-11-18",
+          "feature": null,
+          "source": "scan",
+          "detail": "21 of 21 files use \"Grouped by type\""
+        }
+      ]
+    },
+    {
+      "id": "vue.import-style",
+      "stack": "vue",
+      "title": "How files import from other folders",
+      "options": [
+        {
+          "id": "alias",
+          "label": "Alias imports (@/...)",
+          "rule": "Import across folders with the @/ alias, not ../ paths."
+        },
+        {
+          "id": "relative",
+          "label": "Relative imports (../...)",
+          "rule": "Import across folders with relative ../ paths."
+        }
+      ],
+      "status": "consistent",
+      "choice": "alias",
+      "confidence": 0.86,
+      "evidence": {
+        "counts": {
+          "alias": 30,
+          "relative": 3
+        },
+        "examples": [
+          "src/components/orders/OrdersTable.vue",
+          "src/stores/orders.ts"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-11-18",
+          "feature": null,
+          "source": "scan",
+          "detail": "30 of 33 files use \"Alias imports (@/...)\""
+        }
+      ]
+    },
+    {
+      "id": "vue.async-style",
+      "stack": "vue",
+      "title": "How async code is written",
+      "options": [
+        {
+          "id": "async-await",
+          "label": "async / await",
+          "rule": "Write async code with async/await."
+        },
+        {
+          "id": "then",
+          "label": ".then() chains",
+          "rule": "Write async code with .then() chains."
+        }
+      ],
+      "status": "consistent",
+      "choice": "async-await",
+      "confidence": 0.86,
+      "evidence": {
+        "counts": {
+          "async-await": 12,
+          "then": 0
+        },
+        "examples": [
+          "src/stores/orders.ts",
+          "src/composables/useOrderExport.ts"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-11-18",
+          "feature": null,
+          "source": "scan",
+          "detail": "12 of 12 files use \"async / await\""
+        }
+      ]
+    },
+    {
+      "id": "vue.fetch-location",
+      "stack": "vue",
+      "title": "Where data is fetched",
+      "options": [
+        {
+          "id": "component",
+          "label": "In the component",
+          "rule": "Fetch data in the component that shows it."
+        },
+        {
+          "id": "composable",
+          "label": "In a composable",
+          "rule": "Fetch data in a composable; components call the composable."
+        },
+        {
+          "id": "store",
+          "label": "In a store",
+          "rule": "Fetch data in a store action; components read the store."
+        },
+        {
+          "id": "service",
+          "label": "In an API module",
+          "rule": "Fetch data through a plain API module; components and stores call it."
+        }
+      ],
+      "status": "split",
+      "choice": "store",
+      "confidence": 0.25,
+      "evidence": {
+        "counts": {
+          "component": 1,
+          "composable": 3,
+          "store": 4,
+          "service": 0
+        },
+        "examples": [
+          "src/stores/orders.ts",
+          "src/stores/customers.ts"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-11-18",
+          "feature": null,
+          "source": "scan",
+          "detail": "4 of 8 files use \"In a store\""
+        }
+      ]
+    },
+    {
+      "id": "vue.vfor-key",
+      "stack": "vue",
+      "title": "What v-for uses as a key",
+      "options": [
+        {
+          "id": "id",
+          "label": "The item's own id",
+          "rule": "Key v-for lists by a stable id from the item, never the index."
+        },
+        {
+          "id": "index",
+          "label": "The loop index",
+          "rule": "Key v-for lists by index."
+        }
+      ],
+      "status": "consistent",
+      "choice": "id",
+      "confidence": 0.82,
+      "evidence": {
+        "counts": {
+          "id": 9,
+          "index": 0
+        },
+        "examples": [
+          "src/components/orders/OrdersTable.vue"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-11-18",
+          "feature": null,
+          "source": "scan",
+          "detail": "9 of 9 files use \"The item's own id\""
+        }
+      ]
+    },
+    {
+      "id": "vue.test-library",
+      "stack": "vue",
+      "title": "Which library component tests use",
+      "options": [
+        {
+          "id": "test-utils",
+          "label": "Vue Test Utils",
+          "rule": "Test components with Vitest and Vue Test Utils."
+        },
+        {
+          "id": "testing-library",
+          "label": "Testing Library",
+          "rule": "Test components with Vitest and Testing Library."
+        }
+      ],
+      "status": "consistent",
+      "choice": "test-utils",
+      "confidence": 0.8,
+      "evidence": {
+        "counts": {
+          "test-utils": 8,
+          "testing-library": 0
+        },
+        "examples": [
+          "src/components/orders/OrderRow.spec.ts"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-11-18",
+          "feature": null,
+          "source": "scan",
+          "detail": "8 of 8 files use \"Vue Test Utils\""
+        }
+      ]
+    },
+    {
+      "id": "vue.test-mount",
+      "stack": "vue",
+      "title": "How tests mount a component",
+      "options": [
+        {
+          "id": "mount",
+          "label": "mount()",
+          "rule": "Mount components fully in tests with mount()."
+        },
+        {
+          "id": "shallow",
+          "label": "shallowMount()",
+          "rule": "Mount components with shallowMount() and stub children."
+        }
+      ],
+      "status": "consistent",
+      "choice": "mount",
+      "confidence": 0.8,
+      "evidence": {
+        "counts": {
+          "mount": 8,
+          "shallow": 0
+        },
+        "examples": [
+          "src/components/orders/OrderRow.spec.ts"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-11-18",
+          "feature": null,
+          "source": "scan",
+          "detail": "8 of 8 files use \"mount()\""
+        }
+      ]
+    },
+    {
+      "id": "vue.test-naming",
+      "stack": "vue",
+      "title": "How test cases are declared",
+      "options": [
+        {
+          "id": "it",
+          "label": "it('does something')",
+          "rule": "Declare test cases with it('...')."
+        },
+        {
+          "id": "test",
+          "label": "test('does something')",
+          "rule": "Declare test cases with test('...')."
+        }
+      ],
+      "status": "consistent",
+      "choice": "it",
+      "confidence": 0.8,
+      "evidence": {
+        "counts": {
+          "it": 8,
+          "test": 0
+        },
+        "examples": [
+          "src/components/orders/OrderRow.spec.ts"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-11-18",
+          "feature": null,
+          "source": "scan",
+          "detail": "8 of 8 files use \"it('does something')\""
+        }
+      ]
+    },
+    {
+      "id": "vue.composable-state",
+      "stack": "vue",
+      "title": "How a composable holds and returns its state",
+      "options": [
+        {
+          "id": "refs",
+          "label": "Separate refs, returned as an object",
+          "rule": "In composables, keep state in separate refs and return them as a plain object."
+        },
+        {
+          "id": "reactive",
+          "label": "One reactive object",
+          "rule": "In composables, keep state in one reactive() object and return it."
+        }
+      ],
+      "status": "silent",
+      "choice": "refs",
+      "confidence": 0.2,
+      "evidence": {
+        "counts": {
+          "refs": 1,
+          "reactive": 1
+        },
+        "examples": [
+          "src/composables/useOrderFilters.ts",
+          "src/composables/useOrderExport.ts"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-11-18",
+          "feature": null,
+          "source": "scan",
+          "detail": "read 2 composables: one of each"
+        }
+      ]
+    },
+    {
+      "id": "vue.loading-state",
+      "stack": "vue",
+      "title": "How loading and failure are tracked",
+      "options": [
+        {
+          "id": "flags",
+          "label": "An isLoading flag and an error ref",
+          "rule": "Track requests with an isLoading ref and an error ref."
+        },
+        {
+          "id": "status",
+          "label": "One status ref ('idle' | 'loading' | ...)",
+          "rule": "Track requests with a single status ref ('idle' | 'loading' | 'ready' | 'failed')."
+        }
+      ],
+      "status": "silent",
+      "choice": null,
+      "confidence": 0,
+      "evidence": {
+        "counts": {
+          "flags": 0,
+          "status": 0
+        },
+        "examples": []
+      },
+      "history": []
+    },
+    {
+      "id": "vue.error-reporting",
+      "stack": "vue",
+      "title": "What the user sees when an action fails",
+      "options": [
+        {
+          "id": "toast",
+          "label": "Catch it and show a toast",
+          "rule": "When a user action fails, catch the error, show a toast, and report it."
+        },
+        {
+          "id": "error-state",
+          "label": "Keep it in state and show it inline",
+          "rule": "When a user action fails, keep the error in state and show it next to the control."
+        }
+      ],
+      "status": "silent",
+      "choice": "toast",
+      "confidence": 0.2,
+      "evidence": {
+        "counts": {
+          "toast": 2,
+          "error-state": 0
+        },
+        "examples": [
+          "src/components/orders/OrderRow.vue",
+          "src/components/orders/OrderExportButton.vue"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-11-18",
+          "feature": null,
+          "source": "scan",
+          "detail": "read 2 handlers that save something: both show a toast"
+        }
+      ]
+    }
+  ]
+}

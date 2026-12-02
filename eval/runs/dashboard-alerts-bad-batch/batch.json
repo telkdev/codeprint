@@ -1,0 +1,137 @@
+{
+  "feature": "Add an alerts panel with dismiss",
+  "budget": 5,
+  "questions": [
+    {
+      "id": "q1",
+      "habitId": "vue.component-api",
+      "kind": "pick",
+      "guess": 0,
+      "title": "Which variant of this dimension matches your profile?",
+      "why": "The hypothesis for this trait is uncertain.",
+      "affects": "Updates the confidence score.",
+      "traitRevealed": "trait",
+      "options": [
+        {
+          "label": "Variant A",
+          "lang": "ts",
+          "code": "const valuea0 = computea(0)\nconst valuea1 = computea(1)\nconst valuea2 = computea(2)\nconst valuea3 = computea(3)\nconst valuea4 = computea(4)\nconst valuea5 = computea(5)"
+        },
+        {
+          "label": "Variant B",
+          "lang": "ts",
+          "code": "const valueb0 = computeb(0)\nconst valueb1 = computeb(1)\nconst valueb2 = computeb(2)\nconst valueb3 = computeb(3)\nconst valueb4 = computeb(4)\nconst valueb5 = computeb(5)"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "habitId": "vue.script-lang",
+      "kind": "pick",
+      "guess": 0,
+      "title": "Which variant of this dimension matches your profile?",
+      "why": "The hypothesis for this trait is uncertain.",
+      "affects": "Updates the confidence score.",
+      "traitRevealed": "trait",
+      "options": [
+        {
+          "label": "Variant A",
+          "lang": "ts",
+          "code": "const valuea0 = computea(0)\nconst valuea1 = computea(1)\nconst valuea2 = computea(2)\nconst valuea3 = computea(3)\nconst valuea4 = computea(4)\nconst valuea5 = computea(5)"
+        },
+        {
+          "label": "Variant B",
+          "lang": "ts",
+          "code": "const valueb0 = computeb(0)\nconst valueb1 = computeb(1)\nconst valueb2 = computeb(2)\nconst valueb3 = computeb(3)\nconst valueb4 = computeb(4)\nconst valueb5 = computeb(5)"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "habitId": "vue.block-order",
+      "kind": "pick",
+      "guess": 0,
+      "title": "Which variant of this dimension matches your profile?",
+      "why": "The hypothesis for this trait is uncertain.",
+      "affects": "Updates the confidence score.",
+      "traitRevealed": "trait",
+      "options": [
+        {
+          "label": "Variant A",
+          "lang": "ts",
+          "code": "const valuea0 = computea(0)\nconst valuea1 = computea(1)\nconst valuea2 = computea(2)\nconst valuea3 = computea(3)\nconst valuea4 = computea(4)\nconst valuea5 = computea(5)"
+        },
+        {
+          "label": "Variant B",
+          "lang": "ts",
+          "code": "const valueb0 = computeb(0)\nconst valueb1 = computeb(1)\nconst valueb2 = computeb(2)\nconst valueb3 = computeb(3)\nconst valueb4 = computeb(4)\nconst valueb5 = computeb(5)"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "habitId": "vue.props-declaration",
+      "kind": "pick",
+      "guess": 0,
+      "title": "Which variant of this dimension matches your profile?",
+      "why": "The hypothesis for this trait is uncertain.",
+      "affects": "Updates the confidence score.",
+      "traitRevealed": "trait",
+      "options": [
+        {
+          "label": "Variant A",
+          "lang": "ts",
+          "code": "const valuea0 = computea(0)\nconst valuea1 = computea(1)\nconst valuea2 = computea(2)\nconst valuea3 = computea(3)\nconst valuea4 = computea(4)\nconst valuea5 = computea(5)"
+        },
+        {
+          "label": "Variant B",
+          "lang": "ts",
+          "code": "const valueb0 = computeb(0)\nconst valueb1 = computeb(1)\nconst valueb2 = computeb(2)\nconst valueb3 = computeb(3)\nconst valueb4 = computeb(4)\nconst valueb5 = computeb(5)"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "habitId": "vue.props-declaration",
+      "kind": "pick",
+      "guess": 0,
+      "title": "Which variant of this dimension matches your profile?",
+      "why": "The hypothesis for this trait is uncertain.",
+      "affects": "Updates the confidence score.",
+      "traitRevealed": "trait",
+      "options": [
+        {
+          "label": "Variant A",
+          "lang": "ts",
+          "code": "const valuea0 = computea(0)\nconst valuea1 = computea(1)\nconst valuea2 = computea(2)\nconst valuea3 = computea(3)\nconst valuea4 = computea(4)\nconst valuea5 = computea(5)"
+        },
+        {
+          "label": "Variant B",
+          "lang": "ts",
+          "code": "const valueb0 = computeb(0)\nconst valueb1 = computeb(1)\nconst valueb2 = computeb(2)\nconst valueb3 = computeb(3)\nconst valueb4 = computeb(4)\nconst valueb5 = computeb(5)"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "habitId": "vue.test-naming",
+      "kind": "pick",
+      "title": "Which variant of this dimension matches your profile?",
+      "why": "The hypothesis for this trait is uncertain.",
+      "affects": "Updates the confidence score.",
+      "traitRevealed": "trait",
+      "options": [
+        {
+          "label": "Variant A",
+          "lang": "ts",
+          "code": "const valuea0 = computea(0)\nconst valuea1 = computea(1)\nconst valuea2 = computea(2)\nconst valuea3 = computea(3)\nconst valuea4 = computea(4)\nconst valuea5 = computea(5)"
+        },
+        {
+          "label": "Variant B",
+          "lang": "ts",
+          "code": "const valueb0 = computeb(0)\nconst valueb1 = computeb(1)\nconst valueb2 = computeb(2)\nconst valueb3 = computeb(3)\nconst valueb4 = computeb(4)\nconst valueb5 = computeb(5)"
+        }
+      ]
+    }
+  ]
+}

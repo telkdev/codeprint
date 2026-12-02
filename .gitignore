@@ -1,0 +1,5 @@
+node_modules/
+.DS_Store
+*.log
+# codeprint's own output when the plugin is tried inside this repo
+/.codeprint/

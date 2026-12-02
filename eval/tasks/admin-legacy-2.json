@@ -1,0 +1,12 @@
+{
+  "id": "admin-legacy-2",
+  "fixture": "admin-legacy",
+  "prompt": "Add a confirm dialog and use it before an invoice is paid.",
+  "touches": [
+    "vue.v-model",
+    "vue.handler-naming",
+    "vue.styling",
+    "vue.props-declaration",
+    "vue.test-mount"
+  ]
+}

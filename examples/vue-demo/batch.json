@@ -1,0 +1,98 @@
+{
+  "feature": "Add a saved-filters dropdown to the orders table",
+  "budget": 5,
+  "questions": [
+    {
+      "id": "q1",
+      "habitId": "vue.props-declaration",
+      "kind": "pick",
+      "title": "How should the new components declare their props?",
+      "why": "Your repo does both: 12 components type their props, 9 use a runtime object.",
+      "affects": "Decides how the 3 new components declare props.",
+      "traitRevealed": "declaring props",
+      "guess": 0,
+      "options": [
+        {
+          "label": "Props typed with a TypeScript type",
+          "value": "type-based",
+          "lang": "vue",
+          "code": "<script setup lang=\"ts\">\nimport type { SavedFilter } from '@/types/orders'\n\ninterface Props {\n  filters: SavedFilter[]\n  activeId?: string\n  disabled?: boolean\n}\n\nconst props = withDefaults(defineProps<Props>(), {\n  activeId: undefined,\n  disabled: false,\n})\n</script>"
+        },
+        {
+          "label": "Props as a runtime object",
+          "value": "runtime",
+          "lang": "vue",
+          "code": "<script setup lang=\"ts\">\nimport type { PropType } from 'vue'\nimport type { SavedFilter } from '@/types/orders'\n\nconst props = defineProps({\n  filters: { type: Array as PropType<SavedFilter[]>, required: true },\n  activeId: { type: String, default: undefined },\n  disabled: { type: Boolean, default: false },\n})\n</script>"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "habitId": "vue.composable-state",
+      "kind": "pick",
+      "title": "How should useSavedFilters hold its state?",
+      "why": "Your repo has only 2 composables, and they do it differently.",
+      "affects": "Decides the shape of useSavedFilters and how the dropdown reads from it.",
+      "traitRevealed": "state inside composables",
+      "guess": 0,
+      "options": [
+        {
+          "label": "Separate refs, returned as an object",
+          "value": "refs",
+          "lang": "ts",
+          "note": "Callers destructure: const { filters, active } = useSavedFilters(id)",
+          "code": "export function useSavedFilters(tableId: string) {\n  const filters = ref<SavedFilter[]>([])\n  const activeId = ref<string | null>(null)\n\n  const active = computed(\n    () => filters.value.find((f) => f.id === activeId.value) ?? null,\n  )\n\n  function select(id: string) {\n    activeId.value = id\n  }\n\n  return { filters, activeId, active, select }\n}"
+        },
+        {
+          "label": "One reactive object",
+          "value": "reactive",
+          "lang": "ts",
+          "note": "Callers keep the object whole: saved.state.filters",
+          "code": "export function useSavedFilters(tableId: string) {\n  const state = reactive({\n    filters: [] as SavedFilter[],\n    activeId: null as string | null,\n  })\n\n  const active = computed(\n    () => state.filters.find((f) => f.id === state.activeId) ?? null,\n  )\n\n  function select(id: string) {\n    state.activeId = id\n  }\n\n  return { state, active, select }\n}"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "habitId": "vue.loading-state",
+      "kind": "pick",
+      "title": "How should loading the saved filters be tracked?",
+      "why": "Your repo has no example to copy: nothing loads a list like this yet.",
+      "affects": "Decides what the dropdown checks to show its spinner and its retry message.",
+      "traitRevealed": "tracking loading and failure",
+      "guess": 0,
+      "options": [
+        {
+          "label": "An isLoading flag and an error ref",
+          "value": "flags",
+          "lang": "ts",
+          "code": "const filters = ref<SavedFilter[]>([])\nconst isLoading = ref(false)\nconst error = ref<Error | null>(null)\n\nasync function load() {\n  isLoading.value = true\n  error.value = null\n  try {\n    filters.value = await api.get(`/tables/${tableId}/filters`)\n  } catch (e) {\n    error.value = e as Error\n  } finally {\n    isLoading.value = false\n  }\n}"
+        },
+        {
+          "label": "One status ref",
+          "value": "status",
+          "lang": "ts",
+          "code": "const filters = ref<SavedFilter[]>([])\nconst status = ref<'idle' | 'loading' | 'ready' | 'failed'>('idle')\nconst error = ref<Error | null>(null)\n\nasync function load() {\n  status.value = 'loading'\n  error.value = null\n  try {\n    filters.value = await api.get(`/tables/${tableId}/filters`)\n    status.value = 'ready'\n  } catch (e) {\n    error.value = e as Error\n    status.value = 'failed'\n  }\n}"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "habitId": "vue.error-reporting",
+      "kind": "rate",
+      "title": "Is this how you would handle a save that fails?",
+      "why": "Your repo has only 2 places that save something. Both show a toast, which is thin evidence.",
+      "affects": "Decides how saving and deleting a filter report failure.",
+      "traitRevealed": "reporting a failed action",
+      "guess": 0,
+      "options": [
+        {
+          "label": "Catch it and show a toast",
+          "value": "toast",
+          "lang": "ts",
+          "code": "async function onSaveCurrent() {\n  const name = await promptForName()\n  if (!name) return\n\n  try {\n    const saved = await savedFilters.create(name, currentFilters.value)\n    savedFilters.select(saved.id)\n    toast.success(`Saved \"${name}\"`)\n  } catch (e) {\n    toast.error('Could not save this filter. Try again.')\n    reportError(e)\n  }\n}"
+        }
+      ]
+    }
+  ]
+}

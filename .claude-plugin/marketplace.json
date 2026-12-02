@@ -1,0 +1,17 @@
+{
+  "name": "codeprint",
+  "description": "codeprint: a Claude Code skill that learns your coding conventions while it builds features.",
+  "owner": {
+    "name": "codeprint contributors",
+    "url": "https://github.com/telkdev/codeprint"
+  },
+  "plugins": [
+    {
+      "name": "codeprint",
+      "source": "./",
+      "description": "Learns how you write code while Claude builds a real feature. Vue 3 supported; Node.js planned.",
+      "category": "development",
+      "tags": ["conventions", "code-style", "vue"]
+    }
+  ]
+}

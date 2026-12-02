@@ -1,0 +1,77 @@
+{
+  "date": "2026-11-18",
+  "feature": "Add a saved-filters dropdown to the orders table",
+  "cap": 6,
+  "edits": [
+    {
+      "op": "replace",
+      "habitId": "vue.props-declaration",
+      "before": {
+        "status": "split",
+        "choice": "type-based",
+        "confidence": 0.29
+      },
+      "after": {
+        "status": "confirmed",
+        "choice": "type-based",
+        "confidence": 0.8
+      },
+      "reason": "chose \"Props typed with a TypeScript type\"",
+      "sourceAnswerId": "q1"
+    },
+    {
+      "op": "replace",
+      "habitId": "vue.composable-state",
+      "before": {
+        "status": "silent",
+        "choice": "refs",
+        "confidence": 0.2
+      },
+      "after": {
+        "status": "confirmed",
+        "choice": "refs",
+        "confidence": 0.8
+      },
+      "reason": "chose \"Separate refs, returned as an object\"",
+      "sourceAnswerId": "q2"
+    },
+    {
+      "op": "add",
+      "habitId": "vue.loading-state",
+      "before": {
+        "status": "silent",
+        "choice": null,
+        "confidence": 0
+      },
+      "after": {
+        "status": "guessed",
+        "choice": "flags",
+        "confidence": 0.3
+      },
+      "reason": "not answered; went with best guess \"An isLoading flag and an error ref\"",
+      "sourceAnswerId": "q3"
+    },
+    {
+      "op": "replace",
+      "habitId": "vue.error-reporting",
+      "before": {
+        "status": "silent",
+        "choice": "toast",
+        "confidence": 0.2
+      },
+      "after": {
+        "status": "confirmed",
+        "choice": "toast",
+        "confidence": 0.8
+      },
+      "reason": "rated \"Catch it and show a toast\" 4 of 4 (That's me)",
+      "sourceAnswerId": "q4"
+    }
+  ],
+  "learned": [
+    "Now sure: declare props with a TypeScript type: defineProps<Props>().",
+    "Now sure: in composables, keep state in separate refs and return them as a plain object.",
+    "Best guess for now: track requests with an isLoading ref and an error ref. Not confirmed.",
+    "Now sure: when a user action fails, catch the error, show a toast, and report it."
+  ]
+}

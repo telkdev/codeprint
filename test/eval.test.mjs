@@ -1,0 +1,125 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { evaluate, gradeBatch, gradeConformance, gradeScan, report, JARGON, MIN_SCAN, WEIGHTS } from '../eval/score.mjs';
+import { mergeScan } from '../skills/codeprint/scripts/profile-core.mjs';
+import { scanVue } from '../skills/codeprint/scripts/scan-vue.mjs';
+
+const EVAL = fileURLToPath(new URL('../eval/', import.meta.url));
+const readJson = (...parts) => JSON.parse(readFileSync(join(EVAL, ...parts), 'utf8'));
+const result = evaluate();
+const run = (name) => result.runs.find((r) => r.name === name);
+
+const countFiles = (dir) => readdirSync(dir, { withFileTypes: true }).reduce((n, e) => n + (e.isDirectory() ? countFiles(join(dir, e.name)) : 1), 0);
+
+test('fixtures: four small repos, each with its expected readings and two tasks', () => {
+  assert.deepEqual(result.fixtures.map((f) => f.name), ['admin-legacy', 'dashboard-split', 'notes-tiny', 'shop-consistent']);
+  for (const { name } of result.fixtures) {
+    const files = countFiles(join(EVAL, 'fixtures', name));
+    assert.ok(files >= 10 && files <= 25, `${name} has ${files} files`);
+    assert.equal(result.tasks.filter((t) => t.fixture === name).length, 2, `${name} has two tasks`);
+  }
+  for (const task of result.tasks) assert.ok(task.prompt.length > 20 && task.touches.length >= 3, task.id);
+});
+
+test('fixtures: the split repo is split exactly where it was built to be', () => {
+  const { habits } = readJson('fixtures', 'dashboard-split', 'expected.json');
+  const split = Object.keys(habits).filter((id) => habits[id].status === 'split');
+  assert.deepEqual(split, ['vue.props-declaration', 'vue.object-state', 'vue.handler-naming']);
+  const counts = Object.fromEntries(gradeScan(join(EVAL, 'fixtures', 'dashboard-split')).habits.map((h) => [h.id, h.counts]));
+  assert.deepEqual(counts['vue.props-declaration'], { 'type-based': 5, runtime: 4 });
+  assert.deepEqual(counts['vue.handler-naming'], { on: 4, handle: 3 });
+  assert.deepEqual(counts['vue.object-state'], { ref: 3, reactive: 3 });
+});
+
+test('scan accuracy stays above the floor on every fixture', () => {
+  assert.ok(result.scan.accuracy >= MIN_SCAN, `scan accuracy is ${result.scan.accuracy}`);
+  for (const fixture of result.fixtures) {
+    const missed = fixture.habits.filter((h) => !h.ok).map((h) => h.id);
+    assert.deepEqual(missed, [], `${fixture.name} misread`);
+  }
+});
+
+test('a task about settled habits leaves nothing to ask', () => {
+  assert.deepEqual(result.tasks.find((t) => t.id === 'admin-legacy-1').open, []);
+  assert.deepEqual(result.tasks.find((t) => t.id === 'dashboard-split-1').open, ['vue.props-declaration', 'vue.handler-naming']);
+});
+
+test('question grader: the good batches pass every check, the bad ones score low', () => {
+  assert.equal(run('vue-demo-batch').questions.score, 100);
+  assert.equal(run('dashboard-alerts-good').questions.score, 100);
+  assert.equal(run('dashboard-alerts-bad-batch').questions.score, 0);
+  assert.ok(run('notes-tags-bad-batch').questions.score < 50);
+});
+
+test('question grader: each rule fails on its own', () => {
+  const dir = join(EVAL, 'fixtures', 'dashboard-split');
+  const profile = mergeScan(null, scanVue(dir), '2026-01-01');
+  const touches = readJson('tasks', 'dashboard-split-1.json').touches;
+  const good = () => readJson('runs', 'dashboard-alerts-good', 'batch.json');
+  const failed = (change) => {
+    const batch = good();
+    change(batch);
+    return gradeBatch(batch, { profile, touches }).checks.filter((c) => !c.pass).map((c) => c.id);
+  };
+
+  assert.deepEqual(failed(() => {}), []);
+  assert.deepEqual(failed((b) => (b.budget = 1)), ['valid', 'within-budget']);
+  assert.deepEqual(failed((b) => (b.questions[0].habitId = 'vue.vfor-key')), ['only-open-habits']);
+  assert.deepEqual(failed((b) => (b.questions[0].habitId = 'vue.object-state')), ['only-touched-habits']);
+  assert.deepEqual(failed((b) => (b.questions[1].habitId = 'vue.props-declaration')), ['no-repeats']);
+  assert.deepEqual(failed((b) => (b.questions[0].why = 'I was not sure about this one.')), ['says-why']);
+  assert.deepEqual(failed((b) => delete b.questions[0].guess), ['valid', 'has-best-guess']);
+  assert.deepEqual(failed((b) => (b.questions[0].options[1].code = b.questions[0].options[0].code)), ['one-thing-differs']);
+  assert.deepEqual(failed((b) => (b.questions[0].options[1].code = 'export default {\n  data() {\n    return { open: false }\n  },\n  methods: {},\n}')), ['one-thing-differs']);
+  for (const word of JARGON) {
+    assert.deepEqual(failed((b) => (b.questions[1].title = `About this ${word}`)), ['plain-language'], word);
+  }
+});
+
+test('question grader: a batch that is not even a batch scores zero without throwing', () => {
+  const profile = { habits: [] };
+  for (const broken of [null, {}, { questions: 'no' }, { feature: 'x', questions: [null, 3] }]) {
+    assert.equal(gradeBatch(broken, { profile, touches: [] }).score, 0);
+  }
+});
+
+test('conformance grader: code that follows the settled habits passes, code that ignores them does not', () => {
+  const good = run('dashboard-alerts-good').conformance;
+  assert.equal(good.score, 100);
+  assert.ok(good.habits.length >= 10, 'the good sample shows enough habits to mean something');
+  // What the developer answered in the run is held to as well.
+  assert.deepEqual(good.habits.find((h) => h.id === 'vue.handler-naming'), { id: 'vue.handler-naming', expected: 'on', followed: 1, against: [], ok: true });
+
+  const bad = run('shop-wishlist-bad-code').conformance;
+  assert.ok(bad.score < 50, `bad code scored ${bad.score}`);
+  const broke = bad.habits.filter((h) => !h.ok).map((h) => h.id);
+  for (const id of ['vue.component-api', 'vue.props-declaration', 'vue.handler-naming', 'vue.import-style', 'vue.async-style', 'vue.vfor-key', 'vue.store-style']) {
+    assert.ok(broke.includes(id), `${id} should be reported`);
+  }
+});
+
+test('conformance grader: habits the new code does not show are left out, not counted as passes', () => {
+  const profile = mergeScan(null, scanVue(join(EVAL, 'fixtures', 'shop-consistent')), '2026-01-01');
+  const graded = gradeConformance([{ path: 'src/utils/slug.ts', src: 'export const slug = (s: string) => s.toLowerCase()\n' }], profile, {});
+  assert.deepEqual(graded, { score: null, habits: [] });
+});
+
+test('the overall score uses the documented weights and leaves calibration runs out', () => {
+  assert.deepEqual(WEIGHTS, { scan: 40, questions: 30, conformance: 30 });
+  const { scan, questions, conformance } = result.parts;
+  assert.equal(result.score, Math.round((scan * 40 + questions * 30 + conformance * 30) / 100 * 10) / 10);
+  assert.deepEqual(result.runs.filter((r) => r.calibration).map((r) => r.name), ['dashboard-alerts-bad-batch', 'notes-tags-bad-batch', 'shop-wishlist-bad-code']);
+  assert.deepEqual(result.failures, []);
+});
+
+test('the shipped runs are labelled as hand-written, and the report says so', () => {
+  assert.ok(result.runs.every((r) => r.handWritten));
+  assert.equal(result.modelRuns, 0);
+  const text = report(result);
+  assert.match(text, /no run here was produced by a model/);
+  assert.match(text, /accuracy: \d+(\.\d)?% \(\d+ of 80 habit readings\)/);
+  assert.match(text, /score: \d+(\.\d)? \/ 100/);
+});

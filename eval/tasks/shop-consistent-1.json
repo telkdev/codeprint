@@ -1,0 +1,14 @@
+{
+  "id": "shop-consistent-1",
+  "fixture": "shop-consistent",
+  "prompt": "Add a wishlist: a heart button on each product card, and a wishlist page that lists the saved products.",
+  "touches": [
+    "vue.props-declaration",
+    "vue.emits-declaration",
+    "vue.handler-naming",
+    "vue.store-style",
+    "vue.vfor-key",
+    "vue.fetch-location",
+    "vue.loading-state"
+  ]
+}

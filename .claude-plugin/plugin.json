@@ -1,0 +1,14 @@
+{
+  "name": "codeprint",
+  "displayName": "codeprint",
+  "version": "0.1.0",
+  "description": "Learns how you write code while Claude builds a real feature: reads the repo, asks a few side-by-side questions up front, and records your confirmed conventions for every later session.",
+  "author": {
+    "name": "codeprint contributors",
+    "url": "https://github.com/telkdev/codeprint"
+  },
+  "homepage": "https://github.com/telkdev/codeprint",
+  "repository": "https://github.com/telkdev/codeprint",
+  "license": "MIT",
+  "keywords": ["conventions", "code-style", "vue", "onboarding", "skills"]
+}

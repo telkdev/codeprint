@@ -1,0 +1,83 @@
+{
+  "description": "One way of doing everything: <script setup>, TypeScript, typed props and emits, Pinia setup stores, Vitest with Vue Test Utils.",
+  "habits": {
+    "vue.component-api": {
+      "status": "consistent",
+      "choice": "script-setup"
+    },
+    "vue.script-lang": {
+      "status": "consistent",
+      "choice": "ts"
+    },
+    "vue.props-declaration": {
+      "status": "consistent",
+      "choice": "type-based"
+    },
+    "vue.emits-declaration": {
+      "status": "consistent",
+      "choice": "typed"
+    },
+    "vue.v-model": {
+      "status": "silent"
+    },
+    "vue.object-state": {
+      "status": "consistent",
+      "choice": "ref"
+    },
+    "vue.store-style": {
+      "status": "consistent",
+      "choice": "setup"
+    },
+    "vue.state-library": {
+      "status": "consistent",
+      "choice": "pinia"
+    },
+    "vue.block-order": {
+      "status": "consistent",
+      "choice": "script-first"
+    },
+    "vue.styling": {
+      "status": "consistent",
+      "choice": "scoped"
+    },
+    "vue.handler-naming": {
+      "status": "consistent",
+      "choice": "on"
+    },
+    "vue.file-naming": {
+      "status": "consistent",
+      "choice": "pascal"
+    },
+    "vue.folder-layout": {
+      "status": "consistent",
+      "choice": "by-type"
+    },
+    "vue.import-style": {
+      "status": "consistent",
+      "choice": "alias"
+    },
+    "vue.async-style": {
+      "status": "consistent",
+      "choice": "async-await"
+    },
+    "vue.fetch-location": {
+      "status": "silent"
+    },
+    "vue.vfor-key": {
+      "status": "consistent",
+      "choice": "id"
+    },
+    "vue.test-library": {
+      "status": "consistent",
+      "choice": "test-utils"
+    },
+    "vue.test-mount": {
+      "status": "consistent",
+      "choice": "mount"
+    },
+    "vue.test-naming": {
+      "status": "consistent",
+      "choice": "it"
+    }
+  }
+}
