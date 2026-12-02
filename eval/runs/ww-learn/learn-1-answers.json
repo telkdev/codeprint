@@ -1,0 +1,91 @@
+{
+  "feature": "Learn your style",
+  "mode": "learn",
+  "round": 1,
+  "status": "submitted",
+  "elapsedSeconds": 0,
+  "answers": [
+    {
+      "id": "q1",
+      "habitId": "vue.test-library",
+      "trait": "testing components",
+      "kind": "pick",
+      "source": "pick",
+      "choice": 0,
+      "value": "test-utils",
+      "label": "Vue Test Utils",
+      "guess": {
+        "choice": 0,
+        "value": "test-utils",
+        "label": "Vue Test Utils"
+      }
+    },
+    {
+      "id": "q2",
+      "habitId": "vue.fetch-location",
+      "trait": "where data is fetched",
+      "kind": "pick",
+      "direction": true,
+      "source": "pick",
+      "choice": 1,
+      "value": "composable",
+      "label": "In a useX composable",
+      "guess": {
+        "choice": 0,
+        "value": "component",
+        "label": "In the component"
+      }
+    },
+    {
+      "id": "q3",
+      "habitId": "vue.composable-extraction",
+      "trait": "when logic moves into a composable",
+      "kind": "pick",
+      "direction": true,
+      "source": "pick",
+      "choice": 1,
+      "value": "extract",
+      "label": "Extract to a composable straight away",
+      "guess": {
+        "choice": 0,
+        "value": "inline",
+        "label": "Inline until it is shared"
+      }
+    },
+    {
+      "id": "q4",
+      "habitId": "vue.composable-state",
+      "trait": "state inside composables",
+      "kind": "pick",
+      "direction": true,
+      "source": "guess",
+      "choice": 0,
+      "value": "refs",
+      "label": "Separate refs, returned as an object",
+      "guess": {
+        "choice": 0,
+        "value": "refs",
+        "label": "Separate refs, returned as an object"
+      }
+    },
+    {
+      "id": "q5",
+      "habitId": "vue.object-state",
+      "trait": "holding object state",
+      "kind": "pick",
+      "direction": true,
+      "source": "pick",
+      "choice": 0,
+      "value": "ref",
+      "label": "ref() for objects too",
+      "guess": {
+        "choice": 0,
+        "value": "ref",
+        "label": "ref() for objects too"
+      }
+    }
+  ],
+  "guessed": [
+    "q4"
+  ]
+}

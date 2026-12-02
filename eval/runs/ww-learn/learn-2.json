@@ -1,0 +1,137 @@
+{
+  "feature": "Learn your style",
+  "mode": "learn",
+  "round": 2,
+  "questions": [
+    {
+      "id": "q1",
+      "habitId": "vue.async-style",
+      "direction": true,
+      "excerptFrom": "src/common/composables/useFetchSelect.ts:28-37",
+      "title": "New code chains .then() for async work; existing code stays as it is?",
+      "why": "Your code does both: 5 files chain .then(), 4 use async/await.",
+      "affects": "Decides how new code waits on API calls. Nothing that exists is changed.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": ".then() chains",
+          "value": "then",
+          "lang": "ts",
+          "code": "<10 lines, not kept>"
+        },
+        {
+          "label": "async / await",
+          "value": "async-await",
+          "lang": "ts",
+          "code": "<11 lines, not kept>"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "writing async code"
+    },
+    {
+      "id": "q2",
+      "habitId": "vue.vfor-key",
+      "direction": true,
+      "excerptFrom": "src/common/components/Notify/index.vue:67-76",
+      "title": "New code keys v-for by the item's own id or name, not the index; existing code stays as it is?",
+      "why": "Your notes (.cursor/rules/vue.mdc) say not to use the index as a key, but 7 files do and 4 use an id or path.",
+      "affects": "Decides what new lists use as a key. Nothing that exists is changed.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "The item's own id",
+          "value": "id",
+          "lang": "vue",
+          "code": "<11 lines, not kept>"
+        },
+        {
+          "label": "The loop index",
+          "value": "index",
+          "lang": "vue",
+          "code": "<11 lines, not kept>",
+          "note": "This is how Notify is written today."
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "keys in v-for"
+    },
+    {
+      "id": "q3",
+      "habitId": "vue.v-model",
+      "excerptFrom": "src/common/components/SearchMenu/Modal.vue:10-17",
+      "title": "When a component supports v-model, which do you want?",
+      "why": "Only 2 files show it, both with defineModel().",
+      "affects": "Decides how the next component with v-model is written.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "defineModel()",
+          "value": "define-model",
+          "lang": "vue",
+          "code": "<10 lines, not kept>"
+        },
+        {
+          "label": "A modelValue prop and an update:modelValue event",
+          "value": "prop-emit",
+          "lang": "vue",
+          "code": "<11 lines, not kept>"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "supporting v-model"
+    },
+    {
+      "id": "q4",
+      "habitId": "vue.emits-declaration",
+      "excerptFrom": "src/layouts/components/Hamburger/index.vue:10-16",
+      "title": "When a component emits events, how should they be declared?",
+      "why": "Only 1 file declares emits, with a TypeScript type.",
+      "affects": "Decides how the next component declares its events.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "Emits typed with a TypeScript type",
+          "value": "typed",
+          "lang": "vue",
+          "code": "<7 lines, not kept>"
+        },
+        {
+          "label": "Emits as a runtime list",
+          "value": "runtime",
+          "lang": "vue",
+          "code": "<7 lines, not kept>"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "declaring emitted events"
+    },
+    {
+      "id": "q5",
+      "habitId": "vue.test-mount",
+      "excerptFrom": "tests/components/Notify.test.ts:1-11",
+      "title": "When a component test mounts a component, which do you want?",
+      "why": "Only 1 test file mounts a component, with shallowMount().",
+      "affects": "Decides whether new component tests render child components.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "shallowMount()",
+          "value": "shallow",
+          "lang": "ts",
+          "code": "<10 lines, not kept>"
+        },
+        {
+          "label": "mount()",
+          "value": "mount",
+          "lang": "ts",
+          "code": "<10 lines, not kept>",
+          "note": "Renders child components too."
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "mounting components in tests"
+    }
+  ],
+  "redacted": "option code is an excerpt of the project's source and is not kept; the grader checks everything else"
+}

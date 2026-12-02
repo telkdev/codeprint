@@ -1,0 +1,87 @@
+{
+  "feature": "Learn your style",
+  "mode": "learn",
+  "round": 2,
+  "status": "submitted",
+  "elapsedSeconds": 0,
+  "answers": [
+    {
+      "id": "q1",
+      "habitId": "vue.async-style",
+      "trait": "writing async code",
+      "kind": "pick",
+      "direction": true,
+      "source": "pick",
+      "choice": 0,
+      "value": "then",
+      "label": ".then() chains",
+      "guess": {
+        "choice": 0,
+        "value": "then",
+        "label": ".then() chains"
+      }
+    },
+    {
+      "id": "q2",
+      "habitId": "vue.vfor-key",
+      "trait": "keys in v-for",
+      "kind": "pick",
+      "direction": true,
+      "source": "pick",
+      "choice": 0,
+      "value": "id",
+      "label": "The item's own id",
+      "guess": {
+        "choice": 0,
+        "value": "id",
+        "label": "The item's own id"
+      }
+    },
+    {
+      "id": "q3",
+      "habitId": "vue.v-model",
+      "trait": "supporting v-model",
+      "kind": "pick",
+      "source": "pick",
+      "choice": 0,
+      "value": "define-model",
+      "label": "defineModel()",
+      "guess": {
+        "choice": 0,
+        "value": "define-model",
+        "label": "defineModel()"
+      }
+    },
+    {
+      "id": "q4",
+      "habitId": "vue.emits-declaration",
+      "trait": "declaring emitted events",
+      "kind": "pick",
+      "source": "pick",
+      "choice": 0,
+      "value": "typed",
+      "label": "Emits typed with a TypeScript type",
+      "guess": {
+        "choice": 0,
+        "value": "typed",
+        "label": "Emits typed with a TypeScript type"
+      }
+    },
+    {
+      "id": "q5",
+      "habitId": "vue.test-mount",
+      "trait": "mounting components in tests",
+      "kind": "pick",
+      "source": "pick",
+      "choice": 0,
+      "value": "shallow",
+      "label": "shallowMount()",
+      "guess": {
+        "choice": 0,
+        "value": "shallow",
+        "label": "shallowMount()"
+      }
+    }
+  ],
+  "guessed": []
+}

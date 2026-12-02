@@ -304,17 +304,18 @@ What the real projects found, and what changed because of it:
 
 **Rules reaching the next session.** After `scan`, a new session with only the `CLAUDE.md` line (plugin not loaded) followed every settled rule its new files show on both fixtures tried, 11 of 11 each, including Options API, `handleX` and kebab-case on the legacy one. So did the same session without the line, and a session where codeprint had never run: on small, consistent repos Claude copies the neighbouring files anyway. That shows the line works, not that it changes anything.
 
-**With and without the rules, on a mixed repo.** `learn` on the fixture whose code does props, handler names and object state both ways, with a stand-in who picked the less common way for each. Then the same prompt in three new sessions without the plugin:
+**With and without the rules, on a real project.** `learn` once on v3-admin-vite, with a stand-in's answers: two that go against both the code and the repo's own CRUD skill (fetch data in a composable; extract logic into one early), two against the code but in line with its `.cursor/rules` (`ref()`, id keys), three with the code. Then the same two prompts (a list page, a dialog with a form) in new sessions without the plugin, 3 times each per condition, 18 runs. Before each run a no-tools session had to quote the first rule, or say NONE; every "with" run quoted it, every other run said NONE.
 
-| Session | Props | Handlers | Learned rules followed |
+| Learned habit, followed / runs that show it | `CLAUDE.md` imports the rules | `.codeprint/` committed, no line | codeprint never ran |
 | --- | --- | --- | --- |
-| `CLAUDE.md` imports the rules | runtime object (as learned) | `handleX` (as learned) | 13 of 13 the grader can count |
-| No import line, `.codeprint/` committed | runtime object | `handleX` | 13 of 13: it found `conventions.md` on its own |
-| codeprint never ran | typed (the majority) | `onX` (the majority) | 11 of 13 |
+| Fetch data in a composable (existing code: 0 of 4 files that fetch) | **6/6** | 0/6 | 0/6 |
+| Extract logic into a composable early (existing code: 1 of 4) | **6/6** | 0/6 | 0/6 |
+| `ref()` for objects, id keys (code: minority; repo's own rules: yes) | 9/9 | 8/8 | 9/9 |
+| `.then()`, `defineModel()`, typed emits (with the code) | 12/12 | 12/12 | 12/12 |
 
-So the rules do change what Claude writes where the code is a poor guide. One run per condition, one fixture, answers chosen to differ from the code: a direction, not a rate.
+So the rules do change what Claude writes, where the repo pulls the other way, and the same way on every repeat. Committing `.codeprint/` is not enough: in all 6 files-only runs no session opened it, and they wrote what the plain repo wrote (on the small fixture earlier, sessions found it with `git ls-files` 3 of 3 times; on a repo with its own `AGENTS.md` and rules they did not). The `CLAUDE.md` line is what makes it work. It also has a cost: a rule worded more specifically than the code it was read from ("an isLoading ref and an error ref", where the repo has a `loading` flag) put an error ref the repo never uses into all 6 "with" runs. All 18 passed the repo's type check, lint and tests. One project, two tasks, three repeats, answers picked by us: it shows the effect is real and steady here, not how often it holds elsewhere. Runs cost $0.40 to $0.56 each; the round, with `learn` and probes, $10.79.
 
-**learn.** On that fixture and on v3-admin-vite: 2 rounds each (7 and 9 questions), no settled habit asked, every mixed habit asked as the direction for new code, and on v3-admin-vite the mount question came a round after the test library it depends on. The learn grader (dependency order, open habits only, no repeats, direction, own code, plain words, no guesses) scored 100 on both; its deliberately bad sample scores 30. With nobody to answer, `learn` wrote nothing and said so. A session cost $1.11 and $1.45 and ran 2 to 2.5 minutes; the developer's own answering time was not measured with a person (about 4 minutes at the page's 30 seconds a question).
+**learn.** On the `dashboard-split` fixture and on v3-admin-vite: 2 rounds each (7 and 9 questions), no settled habit asked, every mixed habit asked as the direction for new code, and on v3-admin-vite the mount question came a round after the test library it depends on. The learn grader (dependency order, open habits only, no repeats, direction, own code, plain words, no guesses) scored 100 on both; its deliberately bad sample scores 30. With nobody to answer, `learn` wrote nothing and said so. A session cost $1.11 and $1.45 and ran 2 to 2.5 minutes; the developer's own answering time was not measured with a person (about 4 minutes at the page's 30 seconds a question).
 
 Details for all of these are in [eval/README.md](eval/README.md#scan-writes-rules-and-the-next-session-040).
 

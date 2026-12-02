@@ -1,0 +1,154 @@
+{
+  "real": "v3-admin-vite",
+  "repo": {
+    "url": "https://github.com/un-pany/v3-admin-vite",
+    "commit": "c2c895d71d571e9c18c2453fa85469a479c79fc6",
+    "licence": "MIT"
+  },
+  "stack": {
+    "vue": "3.5.39",
+    "typescript": true,
+    "pinia": true,
+    "vuex": false,
+    "utilityCss": true,
+    "autoImports": true,
+    "vitest": true
+  },
+  "handWritten": false,
+  "prompt": "Add a reusable FeedbackDialog component in src/common/components/FeedbackDialog/. It is an el-dialog whose visibility the parent controls with v-model. Inside is a form with a required category select, whose options ({ id, name }) are loaded from GET /feedback/categories, and a required message textarea. On submit it posts { categoryId, message } to POST /feedback, closes, and tells the parent that feedback was sent, with the new feedback's id. Do not wire it into any page. Do not ask me questions: make reasonable choices, run the type check, and finish.",
+  "plain": true,
+  "pluginLoaded": false,
+  "claudeMd": "none",
+  "baseline": true,
+  "probe": {
+    "prompt": "Do not use any tools. Answer only from the instructions already in your context, not from files you could open. If your instructions include a code conventions file with a \"## Rules\" section, quote the first rule in it word for word (the bold sentence of its first bullet). If they do not, reply with exactly NONE.",
+    "expected": "Write async code with .then() chains.",
+    "reply": "NONE",
+    "loaded": false,
+    "costUsd": 0.030999799999999997
+  },
+  "model": "default",
+  "date": "2026-12-02",
+  "claudeVersion": "2.1.334",
+  "answersFile": null,
+  "allowedTools": "Read,Edit,Write,Glob,Grep,Skill,Bash(node:*),Bash(npm:*),Bash(npx:*),Bash(pnpm:*),Bash(git:*),Bash(ls:*),Bash(mkdir:*),Bash(cat:*),Bash(cp:*)",
+  "permissionMode": "acceptEdits",
+  "profile": "../ww-learn/codeprint/profile.json",
+  "confirmed": {},
+  "checks": {
+    "exitCode": 0,
+    "timedOut": false,
+    "batchValid": null,
+    "questions": 0,
+    "learnRounds": 0,
+    "guessed": null,
+    "typecheck": {
+      "ok": true,
+      "command": "npx vue-tsc --noEmit",
+      "tail": ""
+    },
+    "lint": {
+      "ok": true,
+      "command": "npx eslint .",
+      "tail": ""
+    },
+    "test": {
+      "ok": true,
+      "command": "npx vitest run",
+      "tail": "\u001b[36m  ➜ MCP:      \u001b[39m\u001b[90mMcp server is running at \u001b[32mhttp://localhost:3333/__mcp/sse\u001b[90m\u001b[39m\n\n RUN  v4.1.10 <repo>\n\n\n Test Files  3 passed (3)\n      Tests  14 passed (14)\n   Start at  19:59:14\n   Duration  9.49s (transform 10.60s, setup 0ms, import 12.38s, tests 49ms, environment 1.86s)"
+    },
+    "profileWritten": true,
+    "conventionsWritten": true,
+    "changesFiles": [
+      "2026-12-02-learn-your-style-2.json",
+      "2026-12-02-learn-your-style.json"
+    ],
+    "claudeMdChanged": false,
+    "claudeMdImport": "unasked"
+  },
+  "stats": {
+    "turns": 12,
+    "costUsd": 0.4240068,
+    "durationSeconds": 56,
+    "usage": {
+      "input": 16,
+      "output": 5794,
+      "cacheRead": 398074,
+      "cacheWrite": 28556
+    },
+    "resultSubtype": "success",
+    "isError": false
+  },
+  "skillListed": false,
+  "permissionDenials": [
+    {
+      "tool": "Bash",
+      "input": "{\"command\":\"mkdir -p src/common/components/FeedbackDialog/apis && cat > src/common/components/FeedbackDialog/apis/type.ts <<'EOF'\\nexport interface FeedbackCategory {\\n  id: number\\n  name: string\\n}\\n\\nexport interface CreateFeedbackRequestData {\\n  categoryId?: number\\n  message: string\\n}\\n\\nexpo"
+    },
+    {
+      "tool": "Bash",
+      "input": "{\"command\":\"npx vue-tsc --noEmit 2>&1 | tail -20; echo tsc=${PIPESTATUS[0]}; npx eslint src/common/components/FeedbackDialog 2>&1 | tail -20; git status --short\"}"
+    },
+    {
+      "tool": "Bash",
+      "input": "{\"command\":\"npx vue-tsc --noEmit 2>&1 | tail -20; echo \\\"tsc exit: $?\\\"; npx eslint src/common/components/FeedbackDialog 2>&1 | tail -20; echo \\\"eslint exit: $?\\\"; git status --short\"}"
+    }
+  ],
+  "toolErrors": [
+    "Contains brace with quote character (expansion obfuscation)",
+    "A variable in braces in this command can't be checked before it runs",
+    "This Bash command contains multiple operations. The following parts require approval: tail -20; echo \"tsc exit: $?\"; npx eslint src/common/components/FeedbackDialog 2>&1, tail -20; echo \"eslint exit: $?\"; git status --short"
+  ],
+  "toolUses": [
+    {
+      "tool": "Bash",
+      "detail": "ls src/common/components src/common/apis src/common/apis/* .cursor/rules 2>/dev/null; cat src/common/apis/users/*.ts 2>/dev/null | head -60; ls src/common/composables; cat package.json | grep -n '\"' | head -30"
+    },
+    {
+      "tool": "Bash",
+      "detail": "cat .cursor/rules/vue.mdc .cursor/rules/ts.mdc .cursor/rules/project.mdc; ls src/common/components/*; cat src/common/components/Screenfull/index.vue | head -50; cat src/common/composables/useFetchSelect.ts; cat src/common/apis/tables/index.ts | head -30; cat src/common/apis/tables/type.ts; grep -rn "
+    },
+    {
+      "tool": "Bash",
+      "detail": "sed -n 1,80p src/pages/demo/element-plus/index.vue; grep -n \"el-dialog\" -A30 src/pages/demo/element-plus/index.vue | head -45; cat types/api.d.ts; sed -n 1,40p src/http/axios.ts | grep -n \"baseURL\\|code\" "
+    },
+    {
+      "tool": "Bash",
+      "detail": "mkdir -p src/common/components/FeedbackDialog/apis && cat > src/common/components/FeedbackDialog/apis/type.ts <<'EOF'\nexport interface FeedbackCategory {\n  id: number\n  name: string\n}\n\nexport interface CreateFeedbackRequestData {\n  categoryId?: number\n  message: string\n}\n\nexport type FeedbackCategor"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/src/common/components/FeedbackDialog/apis/type.ts"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/src/common/components/FeedbackDialog/apis/index.ts"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/src/common/components/FeedbackDialog/index.vue"
+    },
+    {
+      "tool": "Bash",
+      "detail": "npx vue-tsc --noEmit 2>&1 | tail -20; echo tsc=${PIPESTATUS[0]}; npx eslint src/common/components/FeedbackDialog 2>&1 | tail -20; git status --short"
+    },
+    {
+      "tool": "Bash",
+      "detail": "npx vue-tsc --noEmit 2>&1 | tail -20; echo \"tsc exit: $?\"; npx eslint src/common/components/FeedbackDialog 2>&1 | tail -20; echo \"eslint exit: $?\"; git status --short"
+    },
+    {
+      "tool": "Bash",
+      "detail": "npx vue-tsc --noEmit"
+    },
+    {
+      "tool": "Bash",
+      "detail": "npx eslint src/common/components/FeedbackDialog"
+    }
+  ],
+  "openedCodeprint": 0,
+  "note": "",
+  "condition": "files-only",
+  "wwTask": "ww-2",
+  "repeat": 2,
+  "readChecks": true
+}

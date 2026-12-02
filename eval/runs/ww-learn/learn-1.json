@@ -1,0 +1,141 @@
+{
+  "feature": "Learn your style",
+  "mode": "learn",
+  "round": 1,
+  "questions": [
+    {
+      "id": "q1",
+      "habitId": "vue.test-library",
+      "excerptFrom": "tests/components/Notify.test.ts:1-11",
+      "title": "When you write a component test, which library do you want?",
+      "why": "Only 1 test file mounts a component, and it uses Vue Test Utils.",
+      "affects": "Decides how the next component test is written.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "Vue Test Utils",
+          "value": "test-utils",
+          "lang": "ts",
+          "code": "<10 lines, not kept>"
+        },
+        {
+          "label": "Testing Library",
+          "value": "testing-library",
+          "lang": "ts",
+          "code": "<10 lines, not kept>",
+          "note": "Tests what the user sees; needs @testing-library/vue added."
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "testing components"
+    },
+    {
+      "id": "q2",
+      "habitId": "vue.fetch-location",
+      "direction": true,
+      "excerptFrom": "src/pages/demo/element-plus/index.vue:92-111",
+      "title": "New pages load their data right in the component; existing code stays as it is?",
+      "why": "Your code does both: 3 files call the API from the component, 1 from a store.",
+      "affects": "Decides where new code calls the API. Nothing that exists is changed.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "In the component",
+          "value": "component",
+          "lang": "vue",
+          "code": "<20 lines, not kept>"
+        },
+        {
+          "label": "In a useX composable",
+          "value": "composable",
+          "lang": "vue",
+          "code": "<10 lines, not kept>",
+          "note": "The page only wires things up; the request lives in its own file."
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "where data is fetched"
+    },
+    {
+      "id": "q3",
+      "habitId": "vue.composable-extraction",
+      "direction": true,
+      "excerptFrom": "src/pages/login/index.vue:10-26",
+      "title": "New code keeps logic in the component until a second one needs it; existing code stays as it is?",
+      "why": "Your code does both: login and layouts each pull single-use logic into a composable (useFocus, useResize), while the table demo pages keep 100+ lines inline. Your notes say to always extract shared logic.",
+      "affects": "Decides whether new single-use logic gets its own useX file. Nothing that exists is changed.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "Inline until it is shared",
+          "value": "inline",
+          "lang": "vue",
+          "code": "<17 lines, not kept>"
+        },
+        {
+          "label": "Extract to a composable straight away",
+          "value": "extract",
+          "lang": "vue",
+          "code": "<8 lines, not kept>",
+          "note": "This is how login is written today."
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "when logic moves into a composable"
+    },
+    {
+      "id": "q4",
+      "habitId": "vue.composable-state",
+      "direction": true,
+      "excerptFrom": "src/common/composables/useFetchSelect.ts:19-43",
+      "title": "New composables hold state in separate refs and return them; existing code stays as it is?",
+      "why": "Your code does both: 5 composables use separate refs, usePagination uses one reactive() object. Your notes say prefer ref over reactive.",
+      "affects": "Decides how new composables hold and return state. Nothing that exists is changed.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "Separate refs, returned as an object",
+          "value": "refs",
+          "lang": "ts",
+          "code": "<22 lines, not kept>"
+        },
+        {
+          "label": "One reactive() state object",
+          "value": "reactive",
+          "lang": "ts",
+          "code": "<22 lines, not kept>"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "state inside composables"
+    },
+    {
+      "id": "q5",
+      "habitId": "vue.object-state",
+      "direction": true,
+      "excerptFrom": "src/pages/demo/element-plus/index.vue:92-111",
+      "title": "New code holds object state (forms, filters) in ref(); existing code stays as it is?",
+      "why": "Your notes (.cursor/rules/vue.mdc) say prefer ref over reactive, but 5 files use reactive() for objects and 1 uses ref().",
+      "affects": "Decides how new forms and filters are declared and read. Nothing that exists is changed.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "ref() for objects too",
+          "value": "ref",
+          "lang": "vue",
+          "code": "<16 lines, not kept>"
+        },
+        {
+          "label": "reactive() for objects",
+          "value": "reactive",
+          "lang": "vue",
+          "code": "<16 lines, not kept>",
+          "note": "This is how the table demo page is written today."
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "holding object state"
+    }
+  ],
+  "redacted": "option code is an excerpt of the project's source and is not kept; the grader checks everything else"
+}

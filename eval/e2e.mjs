@@ -393,7 +393,11 @@ async function main(argv) {
     ...extra,
   };
   // Recorded runs go in the repo: keep local paths out of them.
-  const clean = (text) => text.split(dir).join('<repo>').split(ROOT).join('<plugin>');
+  const clean = (text) => {
+    const out = text.split(dir).join('<repo>').split(ROOT).join('<plugin>');
+    // With --share-modules, node_modules resolves into the earlier run's folder.
+    return values.from ? out.split(resolve(values.from)).join('<from>') : out;
+  };
   for (const list of [record.toolUses, record.permissionDenials]) for (const item of list) for (const k of Object.keys(item)) item[k] = clean(item[k]);
   record.toolErrors = record.toolErrors.map(clean);
   for (const k of ['typecheck', 'lint', 'test']) if (checks[k]) checks[k].tail = clean(checks[k].tail);

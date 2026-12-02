@@ -1,0 +1,94 @@
+{
+  "date": "2026-12-02",
+  "feature": "Learn your style",
+  "cap": 7,
+  "edits": [
+    {
+      "op": "replace",
+      "habitId": "vue.async-style",
+      "before": {
+        "status": "split",
+        "choice": "then",
+        "confidence": 0.28
+      },
+      "after": {
+        "status": "confirmed",
+        "choice": "then",
+        "confidence": 0.8
+      },
+      "reason": "chose \".then() chains\", for new code; existing code stays as it is",
+      "sourceAnswerId": "q1"
+    },
+    {
+      "op": "replace",
+      "habitId": "vue.vfor-key",
+      "before": {
+        "status": "split",
+        "choice": "index",
+        "confidence": 0.32
+      },
+      "after": {
+        "status": "confirmed",
+        "choice": "id",
+        "confidence": 0.8
+      },
+      "reason": "chose \"The item's own id\", for new code; existing code stays as it is",
+      "sourceAnswerId": "q2"
+    },
+    {
+      "op": "replace",
+      "habitId": "vue.v-model",
+      "before": {
+        "status": "silent",
+        "choice": "define-model",
+        "confidence": 0.2
+      },
+      "after": {
+        "status": "confirmed",
+        "choice": "define-model",
+        "confidence": 0.8
+      },
+      "reason": "chose \"defineModel()\"",
+      "sourceAnswerId": "q3"
+    },
+    {
+      "op": "replace",
+      "habitId": "vue.emits-declaration",
+      "before": {
+        "status": "silent",
+        "choice": "typed",
+        "confidence": 0.2
+      },
+      "after": {
+        "status": "confirmed",
+        "choice": "typed",
+        "confidence": 0.8
+      },
+      "reason": "chose \"Emits typed with a TypeScript type\"",
+      "sourceAnswerId": "q4"
+    },
+    {
+      "op": "replace",
+      "habitId": "vue.test-mount",
+      "before": {
+        "status": "silent",
+        "choice": "shallow",
+        "confidence": 0.2
+      },
+      "after": {
+        "status": "confirmed",
+        "choice": "shallow",
+        "confidence": 0.8
+      },
+      "reason": "chose \"shallowMount()\"",
+      "sourceAnswerId": "q5"
+    }
+  ],
+  "learned": [
+    "Now sure: write async code with .then() chains.",
+    "Now sure: key v-for lists by a stable id from the item, never the index.",
+    "Now sure: support v-model with defineModel().",
+    "Now sure: declare emits with a TypeScript type: defineEmits<{ ... }>().",
+    "Now sure: mount components with shallowMount() and stub children."
+  ]
+}

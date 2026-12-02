@@ -1,0 +1,20 @@
+diff --git a/src/router/index.ts b/src/router/index.ts
+index e737c0a..8413a74 100644
+--- a/src/router/index.ts
++++ b/src/router/index.ts
+@@ -66,0 +67,15 @@ export const constantRoutes: RouteRecordRaw[] = [
++    path: "/announcements",
++    component: Layouts,
++    children: [
++      {
++        path: "",
++        component: () => import("@/pages/announcements/index.vue"),
++        name: "Announcements",
++        meta: {
++          title: "公告",
++          elIcon: "Bell"
++        }
++      }
++    ]
++  },
++  {

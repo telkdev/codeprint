@@ -164,3 +164,14 @@ test('conformance: composable extraction is judged from the new files, only when
   assert.deepEqual(gradeConformance([page], profile, {}, { readHabits: true }).habits[0].against, ['inline']);
   assert.equal(gradeConformance([thin, composable], profile, {}, { readHabits: true }).score, 100);
 });
+
+test('with/without runs: every "with" run was checked to have the rules in context, and all are graded against the learned profile', async () => {
+  const { wwReport } = await import('../eval/ww.mjs');
+  const ww = wwReport();
+  assert.equal(ww.runs.length, 18);
+  for (const r of ww.runs) {
+    assert.equal(r.probe, r.condition === 'with' ? 'quoted' : 'NONE', r.name);
+    assert.ok(!Object.values(r.verdicts).includes('not learned'), r.name);
+  }
+  assert.equal(ww.byCondition.with.against.followed, ww.byCondition.with.against.applicable);
+});

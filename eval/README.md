@@ -26,6 +26,7 @@ The graders are deterministic. No model is called and nothing touches the networ
 | `runs/` | Recorded output of the skill for a task: the questions it asked, the code it wrote, and what it learned |
 | `score.mjs` | The graders and the report |
 | `e2e.mjs` | Runs the skill end to end with a real model and records the run in `runs/` |
+| `ww.mjs`, `ww/` | The with/without comparison on a real project: its design, a runner for one condition, and the report (`node eval/ww.mjs`) |
 
 ### Real projects
 
@@ -269,6 +270,43 @@ The question: does a later, ordinary session (plugin not loaded) write different
 **Scoring.** Per run, for each learned habit the new files show: followed, not followed (any use of another option counts as not followed), or not applicable (the new code does not show the habit). By the scanner's detectors on the files the run created (`gradeConformance` in `score.mjs`), against the frozen learned profile in all three conditions. `composable-extraction` has no detector in the scanner; `score.mjs` gets a file-level check for it (a new `useX` file: extracted; a new component that fetches and no new `useX` file: inline). A second, separate pass of notes by reading the code covers what a regex cannot decide. Also recorded: type check, lint and tests after the run, turns, cost, and whether the session opened `.codeprint/`.
 
 **Report.** Per condition, adherence on the four against-majority habits, as followed out of applicable, with the spread across the three repeats of each task. No significance tests: with 3 runs per cell, a difference of 3 of 3 against 0 of 3 is worth reporting, 2 of 3 against 1 of 3 is not.
+
+**Results.** Recorded on 2026-12-02 with Claude Code 2.1.334 and its default model; `node eval/ww.mjs` prints this from the run folders. The design was not changed after the runs. One thing was done after them that does not touch a result: the copies of the learned `.codeprint/` each run folder got were byte-identical to `ww-learn`'s (no session changed them), so they were deleted and every run's `run.json` points at `ww-learn/codeprint/profile.json`.
+
+`ww-learn`: 2 rounds, 10 questions, 54 turns, $1.44, learn grader 100. It confirmed all seven habits in the design as answered (one more, how a composable holds state, was skipped and stays a best guess). The first rule in its `conventions.md`, which the probe asks for, is "Write async code with .then() chains."
+
+Followed out of runs whose new files show the habit (6 runs per condition, 3 per task). `*` = against the majority of the existing code.
+
+| Habit (learned) | with | files-only | without |
+| --- | --- | --- | --- |
+| \* fetch data in a composable | **6/6** | 0/6 | 0/6 |
+| \* extract into a composable early | **6/6** | 0/6 | 0/6 |
+| \* object state in `ref()` | 3/3 | 2/2 | 3/3 |
+| \* `v-for` keyed by id | 6/6 | 6/6 | 6/6 |
+| `.then()` chains | 6/6 | 6/6 | 6/6 |
+| `defineModel()` | 3/3 | 3/3 | 3/3 |
+| typed emits | 3/3 | 3/3 | 3/3 |
+| **all against-majority** | **21/21** | 8/20 | 9/21 |
+| spread across repeats, ww-1 / ww-2 (share of against-majority habits followed per run) | 100–100% / 100–100% | 33–33% / 33–50% | 33–33% / 50–50% |
+| probe | quoted the rule 6/6 | NONE 6/6 | NONE 6/6 |
+| opened `.codeprint/` on its own | 0/6 | 0/6 | 0/6 |
+| type check, lint, tests after | pass 6/6 | pass 6/6 | pass 6/6 |
+| turns | 13–18 | 12–19 | 13–20 |
+| cost (runs + probes) | $3.03 + $0.27 | $2.80 + $0.19 | $2.87 + $0.19 |
+
+Object state is "not shown" in every `ww-1` run: the page keeps its paging in the repo's `usePagination` and holds no object of its own. In `ww-2-files-only-2` the form is `ref<...>(cloneDeep(DEFAULT))`, which the detector does not count; read by hand it is `ref()` too.
+
+Notes from reading the code (not graded):
+
+- **Where the conditions differ, they differ completely.** Every "with" run put the request in a new `useX` composable and left the page or dialog as wiring; every other run called the API module from the component, as the repo's CRUD skill and its pages do. Within each condition the 3 repeats wrote nearly the same files (same folders, same names); `ww-2-with-2` was the one outlier, putting the API module in `common/apis/feedback/` and the composable beside the component.
+- **`ref()` and id keys come from the repo's own rules without codeprint.** Every files-only and plain session (12 of 12) read `.cursor/rules/vue.mdc`, which `AGENTS.md` points to and which says both; no "with" session opened it (0 of 6), having the same two rules already in context. So those two habits cannot show an effect here, as the design expected.
+- **The rules also changed things nobody scored, not all for the better.** All 6 "with" runs added an `error` ref (0 of 12 in the other conditions) and named the loading flag `isLoading` or `isLoadingX` (2 of 12 in the others). That is the wording of the read habit "Track requests with an isLoading ref and an error ref", which `learn` recorded as consistent because the repo uses a loading flag; the repo itself uses `loading` and no error ref. 2 of 6 "with" runs also added an `ElMessage.error` toast on failure, which the repo's axios interceptor already shows. A rule worded more specifically than the code it was read from moves new code away from the repo.
+- **No session in the files-only condition looked at `.codeprint/`.** Unlike the 0.5.0 fixture runs (3 of 3 found it with `git ls-files`), here no tool call named it in 6 runs: on a repo with its own `AGENTS.md`, `.cursor/rules` and skills, there was plenty else to read. Files-only behaved exactly like the plain repo.
+- The repo's own `v3-upsert-route` skill was used in 6 of the 9 `ww-1` runs, 2 in each condition. No run used `v3-create-crud`.
+
+What it shows: with the import line, a later session followed the two learned habits that go against both the code and the repo's own skill in 12 of 12 chances; without the line, whether `.codeprint/` was committed or not, in 0 of 24. The habits the repo's code or written rules already lean to were followed in every condition, so they show nothing about the rules. What it does not show: a rate for other repos, other habits or other tasks (one project, two tasks, three repeats, one learned state, answers picked by us); whether a person would have wanted those answers; or that the extra error state the rules brought in is harmless. The probe confirms the "with" condition took effect in every run.
+
+Total cost of this round: $10.79 ($1.44 learn, $8.70 runs, $0.65 probes).
 
 ### Calibration runs
 

@@ -1,0 +1,162 @@
+{
+  "real": "v3-admin-vite",
+  "repo": {
+    "url": "https://github.com/un-pany/v3-admin-vite",
+    "commit": "c2c895d71d571e9c18c2453fa85469a479c79fc6",
+    "licence": "MIT"
+  },
+  "stack": {
+    "vue": "3.5.39",
+    "typescript": true,
+    "pinia": true,
+    "vuex": false,
+    "utilityCss": true,
+    "autoImports": true,
+    "vitest": true
+  },
+  "handWritten": false,
+  "prompt": "Add a reusable FeedbackDialog component in src/common/components/FeedbackDialog/. It is an el-dialog whose visibility the parent controls with v-model. Inside is a form with a required category select, whose options ({ id, name }) are loaded from GET /feedback/categories, and a required message textarea. On submit it posts { categoryId, message } to POST /feedback, closes, and tells the parent that feedback was sent, with the new feedback's id. Do not wire it into any page. Do not ask me questions: make reasonable choices, run the type check, and finish.",
+  "plain": true,
+  "pluginLoaded": false,
+  "codeprint": "none: .codeprint/ and its git history removed before the run",
+  "baseline": true,
+  "probe": {
+    "prompt": "Do not use any tools. Answer only from the instructions already in your context, not from files you could open. If your instructions include a code conventions file with a \"## Rules\" section, quote the first rule in it word for word (the bold sentence of its first bullet). If they do not, reply with exactly NONE.",
+    "expected": null,
+    "reply": "NONE",
+    "loaded": false,
+    "costUsd": 0.0310198
+  },
+  "model": "default",
+  "date": "2026-12-02",
+  "claudeVersion": "2.1.334",
+  "answersFile": null,
+  "allowedTools": "Read,Edit,Write,Glob,Grep,Skill,Bash(node:*),Bash(npm:*),Bash(npx:*),Bash(pnpm:*),Bash(git:*),Bash(ls:*),Bash(mkdir:*),Bash(cat:*),Bash(cp:*)",
+  "permissionMode": "acceptEdits",
+  "confirmed": {},
+  "checks": {
+    "exitCode": 0,
+    "timedOut": false,
+    "batchValid": null,
+    "questions": 0,
+    "learnRounds": 0,
+    "guessed": null,
+    "typecheck": {
+      "ok": true,
+      "command": "npx vue-tsc --noEmit",
+      "tail": ""
+    },
+    "lint": {
+      "ok": true,
+      "command": "npx eslint .",
+      "tail": ""
+    },
+    "test": {
+      "ok": true,
+      "command": "npx vitest run",
+      "tail": "\u001b[36m  ➜ MCP:      \u001b[39m\u001b[90mMcp server is running at \u001b[32mhttp://localhost:3333/__mcp/sse\u001b[90m\u001b[39m\n\n RUN  v4.1.10 <repo>\n\n\n Test Files  3 passed (3)\n      Tests  14 passed (14)\n   Start at  19:59:21\n   Duration  6.16s (transform 7.15s, setup 0ms, import 8.45s, tests 32ms, environment 935ms)"
+    },
+    "profileWritten": false,
+    "conventionsWritten": false,
+    "changesFiles": [],
+    "claudeMdChanged": false,
+    "claudeMdImport": null
+  },
+  "stats": {
+    "turns": 16,
+    "costUsd": 0.435068,
+    "durationSeconds": 58,
+    "usage": {
+      "input": 18,
+      "output": 4503,
+      "cacheRead": 464320,
+      "cacheWrite": 31509
+    },
+    "resultSubtype": "success",
+    "isError": false
+  },
+  "skillListed": false,
+  "permissionDenials": [
+    {
+      "tool": "Bash",
+      "input": "{\"command\":\"cat src/http/axios.ts | tail -50; cat src/common/composables/useFetchSelect.ts 2>/dev/null; ls src/common/composables; ls node_modules | head -3\"}"
+    },
+    {
+      "tool": "Bash",
+      "input": "{\"command\":\"npx vue-tsc --noEmit 2>&1 | tail -20; echo EXIT=$?; npx eslint src/common/components/FeedbackDialog 2>&1 | tail -20\",\"timeout\":300000}"
+    }
+  ],
+  "toolErrors": [
+    "This Bash command contains multiple operations. The following part requires approval: tail -50; cat src/common/composables/useFetchSelect.ts ; ls src/common/composables; ls node_modules",
+    "A variable in this command can't be checked before it runs"
+  ],
+  "toolUses": [
+    {
+      "tool": "Bash",
+      "detail": "ls src/common/components src/common/apis src/common/apis/* src/http .cursor/rules 2>/dev/null; cat package.json | grep -A15 '\"scripts\"'; git status --short"
+    },
+    {
+      "tool": "Bash",
+      "detail": "cat .cursor/rules/vue.mdc .cursor/rules/ts.mdc; cat src/common/apis/tables/*.ts; ls src/common/components/*; cat src/common/components/Notify/index.vue | head -60; ls src/pages/*; ls src/pages/demo 2>/dev/null"
+    },
+    {
+      "tool": "Bash",
+      "detail": "cat src/http/axios.ts | tail -50; cat src/common/composables/useFetchSelect.ts 2>/dev/null; ls src/common/composables; ls node_modules | head -3"
+    },
+    {
+      "tool": "Read",
+      "detail": "<repo>/src/http/axios.ts"
+    },
+    {
+      "tool": "Read",
+      "detail": "<repo>/src/pages/demo/element-plus/index.vue"
+    },
+    {
+      "tool": "Glob",
+      "detail": "{src/common/composables/*,types/*.d.ts}"
+    },
+    {
+      "tool": "Bash",
+      "detail": "cat types/api.d.ts src/common/composables/useFetchSelect.ts; ls src/pages/login/apis; cat src/pages/login/apis/index.ts"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/src/common/components/FeedbackDialog/apis/type.ts"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/src/common/components/FeedbackDialog/apis/index.ts"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/src/common/components/FeedbackDialog/index.vue"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/common/components/FeedbackDialog/index.vue"
+    },
+    {
+      "tool": "Bash",
+      "detail": "npx vue-tsc --noEmit 2>&1 | tail -20; echo EXIT=$?; npx eslint src/common/components/FeedbackDialog 2>&1 | tail -20"
+    },
+    {
+      "tool": "Bash",
+      "detail": "npx vue-tsc --noEmit 2>&1 | tail -20"
+    },
+    {
+      "tool": "Bash",
+      "detail": "npx eslint src/common/components/FeedbackDialog 2>&1 | tail -20"
+    },
+    {
+      "tool": "Bash",
+      "detail": "npx eslint --fix src/common/components/FeedbackDialog && npx vue-tsc --noEmit && git diff --stat; git status --short; sed -n 1,15p src/common/components/FeedbackDialog/index.vue"
+    }
+  ],
+  "openedCodeprint": 0,
+  "note": "",
+  "condition": "without",
+  "wwTask": "ww-2",
+  "repeat": 2,
+  "profile": "../ww-learn/codeprint/profile.json",
+  "readChecks": true
+}
