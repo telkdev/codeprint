@@ -328,7 +328,8 @@ Read the numbers for what they are. Each real-project scenario ran twice (once b
 ## Roadmap
 
 - **Node.js** is next. There is a [stub](skills/codeprint/stacks/node.md) listing the habits it would cover; it is not usable yet.
-- Feature folders under `pages/` and API-module layering in the scanner, the two misses left on real projects.
+- API-module layering and object state near the 85% line in the scanner, the misses left on real projects.
+- Word rules no more specifically than the code they were read from: an "isLoading ref and an error ref" rule added an error ref the repo never uses.
 - More recorded runs per task, then tuning SKILL.md against the score.
 - React, after Node.js.
 - A glossary of the project's own terms, and short records of architecture decisions, asked the same way as `learn` (left out of `learn` on purpose: it covers code style and where new files go).
