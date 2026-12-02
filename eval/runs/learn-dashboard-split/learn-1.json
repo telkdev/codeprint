@@ -1,0 +1,143 @@
+{
+  "feature": "Learn your style",
+  "mode": "learn",
+  "round": 1,
+  "questions": [
+    {
+      "id": "q1",
+      "habitId": "vue.composable-state",
+      "direction": true,
+      "excerptFrom": "src/composables/useMetrics.ts:1-18",
+      "title": "New composables keep their state in one reactive object; existing code stays as it is?",
+      "why": "Your composables do both: useMetrics and useReportExport return one reactive object, useAlerts returns separate refs.",
+      "affects": "Decides how new composables hold state and what callers read from them. Nothing that exists is changed.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "One reactive object, returned as state",
+          "value": "reactive",
+          "lang": "ts",
+          "code": "import { reactive } from 'vue'\nimport type { DateRange, Metric } from '@/types'\n\nexport function useMetrics() {\n  const state = reactive({\n    metrics: [] as Metric[],\n    isLoading: false,\n  })\n\n  async function load(range: DateRange) {\n    state.isLoading = true\n    const response = await fetch(`/api/metrics?range=${range}`)\n    state.metrics = await response.json()\n    state.isLoading = false\n  }\n\n  return { state, load }\n}",
+          "note": "Callers read state.metrics and state.isLoading."
+        },
+        {
+          "label": "Separate refs, returned one by one",
+          "value": "refs",
+          "lang": "ts",
+          "code": "import { ref } from 'vue'\nimport type { DateRange, Metric } from '@/types'\n\nexport function useMetrics() {\n  const metrics = ref<Metric[]>([])\n  const isLoading = ref(false)\n\n  async function load(range: DateRange) {\n    isLoading.value = true\n    const response = await fetch(`/api/metrics?range=${range}`)\n    metrics.value = await response.json()\n    isLoading.value = false\n  }\n\n  return { metrics, isLoading, load }\n}",
+          "note": "Callers can destructure: const { metrics, isLoading } = useMetrics()."
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "state inside composables"
+    },
+    {
+      "id": "q2",
+      "habitId": "vue.object-state",
+      "direction": true,
+      "excerptFrom": "src/components/SettingsPanel.vue:1-18",
+      "title": "New code holds object state with ref(), like plain values; existing code stays as it is?",
+      "why": "Your code is evenly mixed: 3 files use ref() for objects (SettingsPanel, useAlerts...), 3 use reactive() (ReportTable, useMetrics...).",
+      "affects": "Decides how new components hold form-like objects. Nothing that exists is changed.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "ref() for objects too",
+          "value": "ref",
+          "lang": "vue",
+          "code": "<script setup lang=\"ts\">\nimport { ref } from 'vue'\n\nconst form = ref({\n  compact: false,\n  theme: 'system',\n})\n</script>\n\n<template>\n  <fieldset>\n    <label><input v-model=\"form.compact\" type=\"checkbox\" /> Compact rows</label>\n    <select v-model=\"form.theme\">\n      <option value=\"system\">System</option>\n      <option value=\"dark\">Dark</option>\n    </select>\n  </fieldset>\n</template>",
+          "note": "In script you write form.value.theme."
+        },
+        {
+          "label": "reactive() for objects",
+          "value": "reactive",
+          "lang": "vue",
+          "code": "<script setup lang=\"ts\">\nimport { reactive } from 'vue'\n\nconst form = reactive({\n  compact: false,\n  theme: 'system',\n})\n</script>\n\n<template>\n  <fieldset>\n    <label><input v-model=\"form.compact\" type=\"checkbox\" /> Compact rows</label>\n    <select v-model=\"form.theme\">\n      <option value=\"system\">System</option>\n      <option value=\"dark\">Dark</option>\n    </select>\n  </fieldset>\n</template>",
+          "note": "In script you write form.theme, but cannot replace form as a whole."
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "holding object state"
+    },
+    {
+      "id": "q3",
+      "habitId": "vue.props-declaration",
+      "direction": true,
+      "excerptFrom": "src/components/AlertBanner.vue:1-17",
+      "title": "New components type their props with a TypeScript interface; existing code stays as it is?",
+      "why": "Your components do both: 5 type their props (AlertBanner, DateRangeSelect...), 4 use a runtime object (ExportButton...).",
+      "affects": "Decides how new components declare props. Nothing that exists is changed.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "Props typed with a TypeScript type",
+          "value": "type-based",
+          "lang": "vue",
+          "code": "<script setup lang=\"ts\">\nimport type { Alert } from '@/types'\n\ninterface Props {\n  alert: Alert\n}\n\nconst props = defineProps<Props>()\n\nconst emit = defineEmits<{\n  dismiss: [id: string]\n}>()\n\nfunction onDismiss() {\n  emit('dismiss', props.alert.id)\n}\n</script>"
+        },
+        {
+          "label": "Props as a runtime object",
+          "value": "runtime",
+          "lang": "vue",
+          "code": "<script setup lang=\"ts\">\nimport type { PropType } from 'vue'\nimport type { Alert } from '@/types'\n\nconst props = defineProps({\n  alert: { type: Object as PropType<Alert>, required: true },\n})\n\nconst emit = defineEmits<{\n  dismiss: [id: string]\n}>()\n\nfunction onDismiss() {\n  emit('dismiss', props.alert.id)\n}\n</script>",
+          "note": "Props are also checked at runtime in development."
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "declaring props"
+    },
+    {
+      "id": "q4",
+      "habitId": "vue.handler-naming",
+      "direction": true,
+      "excerptFrom": "src/components/AlertBanner.vue:14-24",
+      "title": "New code names event handlers onX; existing code stays as it is?",
+      "why": "Your code does both: 4 components use onX (AlertBanner, DateRangeSelect...), 3 use handleX (ExportButton, ReportTable...).",
+      "affects": "Decides how new code names handlers. Nothing that exists is changed.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "onSomething",
+          "value": "on",
+          "lang": "vue",
+          "code": "function onDismiss() {\n  emit('dismiss', props.alert.id)\n}\n</script>\n\n<template>\n  <div class=\"alert\" role=\"alert\">\n    {{ alert.message }}\n    <button type=\"button\" @click=\"onDismiss\">Dismiss</button>\n  </div>\n</template>"
+        },
+        {
+          "label": "handleSomething",
+          "value": "handle",
+          "lang": "vue",
+          "code": "function handleDismiss() {\n  emit('dismiss', props.alert.id)\n}\n</script>\n\n<template>\n  <div class=\"alert\" role=\"alert\">\n    {{ alert.message }}\n    <button type=\"button\" @click=\"handleDismiss\">Dismiss</button>\n  </div>\n</template>"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "naming event handlers"
+    },
+    {
+      "id": "q5",
+      "habitId": "vue.loading-state",
+      "excerptFrom": "src/composables/useMetrics.ts:4-18",
+      "title": "When new code loads something, how should it track loading?",
+      "why": "Only useMetrics shows it, with an isLoading flag; nothing tracks failure yet.",
+      "affects": "Decides what the next loading code keeps and what templates check.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "An isLoading flag (and an error when it can fail)",
+          "value": "flags",
+          "lang": "ts",
+          "code": "export function useMetrics() {\n  const state = reactive({\n    metrics: [] as Metric[],\n    isLoading: false,\n  })\n\n  async function load(range: DateRange) {\n    state.isLoading = true\n    const response = await fetch(`/api/metrics?range=${range}`)\n    state.metrics = await response.json()\n    state.isLoading = false\n  }\n\n  return { state, load }\n}",
+          "note": "Templates check v-if=\"state.isLoading\"."
+        },
+        {
+          "label": "One status value",
+          "value": "status",
+          "lang": "ts",
+          "code": "export function useMetrics() {\n  const state = reactive({\n    metrics: [] as Metric[],\n    status: 'idle' as 'idle' | 'loading' | 'ready' | 'failed',\n  })\n\n  async function load(range: DateRange) {\n    state.status = 'loading'\n    const response = await fetch(`/api/metrics?range=${range}`)\n    state.metrics = await response.json()\n    state.status = 'ready'\n  }\n\n  return { state, load }\n}",
+          "note": "Templates check v-if=\"state.status === 'loading'\"."
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "tracking loading and failure"
+    }
+  ]
+}

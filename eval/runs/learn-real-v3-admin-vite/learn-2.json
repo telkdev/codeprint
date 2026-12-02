@@ -1,0 +1,109 @@
+{
+  "feature": "Learn your style",
+  "mode": "learn",
+  "round": 2,
+  "questions": [
+    {
+      "id": "q1",
+      "habitId": "vue.vfor-key",
+      "direction": true,
+      "excerptFrom": "src/common/components/Notify/index.vue:67-76",
+      "title": "New code keys v-for by each item's own id, as your rules say; existing code stays as it is?",
+      "why": "Your .cursor/rules/vue.mdc says not to use the array index as a key, but 7 files key by index and 4 by the item's own id.",
+      "affects": "Decides the :key on every new list. Nothing that exists is changed.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "The item's own id",
+          "value": "id",
+          "lang": "vue",
+          "code": "<11 lines, not kept>"
+        },
+        {
+          "label": "The loop index",
+          "value": "index",
+          "lang": "vue",
+          "code": "<11 lines, not kept>"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "keying v-for lists"
+    },
+    {
+      "id": "q2",
+      "habitId": "vue.v-model",
+      "excerptFrom": "src/common/components/SearchMenu/Result.vue:11-24",
+      "title": "When a component supports v-model, which do you want?",
+      "why": "Only 2 files show it, both in SearchMenu, both with defineModel().",
+      "affects": "Decides how the next component with v-model is written.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "defineModel()",
+          "value": "define-model",
+          "lang": "ts",
+          "code": "<13 lines, not kept>"
+        },
+        {
+          "label": "A modelValue prop and an update:modelValue event",
+          "value": "prop-emit",
+          "lang": "ts",
+          "code": "<14 lines, not kept>"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "supporting v-model"
+    },
+    {
+      "id": "q3",
+      "habitId": "vue.emits-declaration",
+      "excerptFrom": "src/layouts/components/Hamburger/index.vue:10-16",
+      "title": "When a component emits events, how do you want them declared?",
+      "why": "Only 1 file declares emits (Hamburger), with a TypeScript type.",
+      "affects": "Decides how the next component that emits events declares them.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "Emits typed with a TypeScript type",
+          "value": "typed",
+          "lang": "ts",
+          "code": "<7 lines, not kept>"
+        },
+        {
+          "label": "Emits as a runtime array",
+          "value": "runtime",
+          "lang": "ts",
+          "code": "<7 lines, not kept>"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "declaring emitted events"
+    },
+    {
+      "id": "q4",
+      "habitId": "vue.test-mount",
+      "excerptFrom": "tests/components/Notify.test.ts:13-21",
+      "title": "When a test mounts a component, which do you want?",
+      "why": "Only 1 test file mounts components, and it uses shallowMount().",
+      "affects": "Decides whether the next component test renders child components or stubs them.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "shallowMount(): children are stubbed",
+          "value": "shallow",
+          "lang": "ts",
+          "code": "<10 lines, not kept>"
+        },
+        {
+          "label": "mount(): children render for real",
+          "value": "mount",
+          "lang": "ts",
+          "code": "<10 lines, not kept>"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "mounting components in tests"
+    }
+  ],
+  "redacted": "option code is an excerpt of the project's source and is not kept; the grader checks everything else"
+}

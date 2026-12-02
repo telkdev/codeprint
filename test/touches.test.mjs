@@ -36,10 +36,11 @@ test('open habits the files and the request touch are ranked and fill the budget
   assert.match(openReport(result), /^B · Ask — 2 questions, about 1 minute\n/);
 });
 
-test('habits only reading can settle are listed to read first; Testing Library makes the mount question moot', () => {
+test('habits only reading can settle are listed to read first, once; Testing Library makes the mount question moot', () => {
   const profile = { habits: [habit('vue.test-library', 'consistent', 'testing-library'), habit('vue.test-mount', 'silent'), habit('vue.composable-state', 'silent', null, {}, [])] };
   const result = openHabits(profile, { files: ['src/composables/useTags.ts', 'src/components/Tags.spec.ts'] });
-  assert.deepEqual(result.unread.map((h) => h.id).sort(), ['vue.composable-extraction', 'vue.composable-state']);
+  // composable-state was read and nothing was found (no history entry): it is not sent back to be read again.
+  assert.deepEqual(result.unread.map((h) => h.id).sort(), ['vue.composable-extraction']);
   assert.ok(![...result.ask, ...result.guess].some((h) => h.id === 'vue.test-mount'));
 });
 

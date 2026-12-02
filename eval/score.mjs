@@ -17,8 +17,10 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { validateBatch, DEFAULT_BUDGET, MAX_DIFFERING_SHARE, WHOLE_SHAPE, optionDifference } from '../skills/codeprint/scripts/batch.mjs';
-import { mergeScan } from '../skills/codeprint/scripts/profile-core.mjs';
-import { readStack, scanFiles, scanVue } from '../skills/codeprint/scripts/scan-vue.mjs';
+import { applyAnswers, mergeScan } from '../skills/codeprint/scripts/profile-core.mjs';
+import { habitGate, isMixed } from '../skills/codeprint/scripts/learn.mjs';
+import { loadDeps } from '../skills/codeprint/scripts/stack-deps.mjs';
+import { CATALOG, readStack, scanFiles, scanVue } from '../skills/codeprint/scripts/scan-vue.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const WEIGHTS = { scan: 40, questions: 30, conformance: 30 };
@@ -27,7 +29,7 @@ const LOW = 50; // a run meant to score low must stay under this
 const HIGH = 80; // a run meant to score high must reach this
 
 // Words that belong to codeprint's insides and must not reach the developer.
-export const JARGON = ['hypothesis', 'hypotheses', 'dimension', 'heuristic', 'confidence score', 'profile', 'eligible', 'schema', 'batch', 'enum', 'trait', 'habitid'];
+export const JARGON = ['hypothesis', 'hypotheses', 'dimension', 'heuristic', 'confidence score', 'profile', 'eligible', 'schema', 'batch', 'enum', 'trait', 'habitid', 'frontier'];
 // A reason cites evidence when it gives a count (in digits or words) or says there is none.
 const EVIDENCE = /\d|\b(?:no|nothing|never|none|both)\b|\b(?:one|two|three|four|five|six|seven|eight|nine|ten)\s+(?:of\b|[a-z]+s\b|example|file|component|composable|store|place)/i;
 const ASKABLE = new Set(['split', 'silent', 'guessed', 'rejected']);
@@ -128,6 +130,75 @@ export function gradeBatch(batch, { profile, touches }) {
   return { score: percent(checks.filter((c) => c.pass).length, checks.length), checks };
 }
 
+// --- 2b. a learn session ---------------------------------------------------------------
+
+/**
+ * Check the rounds of a /codeprint:codeprint learn session: each round's questions
+ * against what was known when that round was asked (the profile at the start, plus
+ * the answers of the rounds before), and the dependency map.
+ * @param {{ start: object, rounds: { batch: object, answers: object|null }[], deps?: object, repoFiles?: Set<string>|null }} session
+ */
+export function gradeLearn({ start, rounds, deps = loadDeps(), repoFiles = null }) {
+  const asked = [];
+  const bad = { budget: [], open: [], order: [], repeats: [], direction: [], excerpt: [], plain: [], valid: [] };
+  let profile = start;
+  let guessesRecorded = 0;
+  rounds.forEach(({ batch, answers }, r) => {
+    const questions = Array.isArray(batch?.questions) ? batch.questions : [];
+    const at = (q) => `round ${r + 1} ${q.habitId}`;
+    // A round recorded on a real project keeps no code (see e2e.mjs redactCode): check everything but the code.
+    const checked = batch?.redacted ? validateBatch({ ...batch, questions: questions.map((q) => ({ ...q, options: (q.options ?? []).map((o, i) => ({ ...o, code: `// option ${i}\nconst a = 1\nconst b = 2\nconst c = 3\nconst d = ${i}` })) })) }) : validateBatch(batch);
+    if (!checked.ok || batch.mode !== 'learn' || batch.round !== r + 1) bad.valid.push(`round ${r + 1}`);
+    if (questions.length === 0 || questions.length > 5) bad.budget.push(`round ${r + 1}: ${questions.length} questions`);
+    for (const q of questions) {
+      const habit = profile.habits.find((h) => h.id === q.habitId);
+      if (habit && SETTLED.has(habit.status)) bad.open.push(`${at(q)} was ${habit.status}`);
+      const gate = habitGate(profile, deps, q.habitId, CATALOG);
+      if (gate.state !== 'ready') bad.order.push(`${at(q)} ${gate.state}${gate.waitingOn.length ? ` on ${gate.waitingOn.join(', ')}` : ''}`);
+      if (asked.includes(q.habitId)) bad.repeats.push(at(q));
+      asked.push(q.habitId);
+      if (Boolean(q.direction) !== isMixed(habit)) bad.direction.push(at(q));
+      const from = typeof q.excerptFrom === 'string' ? q.excerptFrom.split(':')[0] : null;
+      if (!from || (repoFiles && !repoFiles.has(from))) bad.excerpt.push(at(q));
+      if (JARGON.some((word) => jargonIn(shownText(q).join(' '), word))) bad.plain.push(at(q));
+    }
+    if (answers) {
+      const next = applyAnswers(profile, answers, { date: '2026-01-01' });
+      guessesRecorded += next.edits.filter((e) => e.after.status === 'guessed').length;
+      profile = next.profile;
+    }
+  });
+  const check = (id, list, detail) => ({ id, pass: list.length === 0, detail: list.length ? `${detail}: ${list.join('; ')}` : 'ok' });
+  const checks = [
+    { id: 'rounds', pass: rounds.length >= 1 && rounds.length <= 3, detail: `${rounds.length} rounds` },
+    check('valid', bad.valid, 'not a valid learn round'),
+    check('at-most-five', bad.budget, 'outside 1-5 questions'),
+    check('only-open-habits', bad.open, 'asks what the code or an earlier answer settles'),
+    check('prerequisites-first', bad.order, 'asked before its prerequisite, or when the code decides it'),
+    check('no-repeats', bad.repeats, 'asked twice in one session'),
+    check('mixed-as-direction', bad.direction, 'direction set wrongly'),
+    check('own-code', bad.excerpt, 'no excerpt from a file in the repo'),
+    check('plain-language', bad.plain, 'uses internal jargon'),
+    { id: 'no-guesses', pass: guessesRecorded === 0, detail: guessesRecorded ? `${guessesRecorded} guesses recorded` : 'ok' },
+  ];
+  return { score: percent(checks.filter((c) => c.pass).length, checks.length), checks, asked: asked.length, rounds: rounds.length };
+}
+
+/** The learn rounds a run recorded: learn-start.json, learn-<n>.json and learn-<n>-answers.json. */
+function readLearn(dir) {
+  if (!existsSync(join(dir, 'learn-start.json'))) return null;
+  const rounds = [];
+  for (let n = 1; existsSync(join(dir, `learn-${n}.json`)); n += 1) {
+    const answers = join(dir, `learn-${n}-answers.json`);
+    rounds.push({ batch: readJson(join(dir, `learn-${n}.json`)), answers: existsSync(answers) ? readJson(answers) : null });
+  }
+  return { start: readJson(join(dir, 'learn-start.json')), rounds };
+}
+
+function listFiles(dir, base = dir) {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (['node_modules', '.git'].includes(e.name) ? [] : listFiles(join(dir, e.name), base)) : [relative(base, join(dir, e.name)).split(sep).join('/')]));
+}
+
 // --- 3. conformance ---------------------------------------------------------------
 
 function readTree(dir) {
@@ -188,6 +259,12 @@ export function gradeRun(dir, tasks) {
 
   if (!profile && (existsSync(batchPath) || existsSync(join(dir, 'files')))) throw new Error(`${dir}: run.json needs a task, a fixture or a profile`);
   if (existsSync(batchPath)) result.questions = gradeBatch(readJson(batchPath), { profile, touches });
+  const learn = readLearn(dir);
+  if (learn) {
+    // On a fixture, an excerpt must come from a file that is really there; a real project's source is not in this repo.
+    result.learn = gradeLearn({ ...learn, repoFiles: fixtureDir ? new Set(listFiles(fixtureDir)) : null });
+    result.asked = result.learn.asked;
+  }
   if (profile && task) {
     // How much this run asked, against how much it could have: a run that never asks still scores well elsewhere.
     result.asked = result.questions ? readJson(batchPath).questions?.length ?? 0 : 0;
@@ -246,7 +323,8 @@ export function evaluate(root = HERE) {
   const counted = runs.filter((r) => !r.calibration && !r.baseline);
   const parts = {
     scan: scan.accuracy,
-    questions: mean(counted.filter((r) => r.questions).map((r) => r.questions.score)),
+    // A learn session's rounds are question discipline too.
+    questions: mean(counted.flatMap((r) => [r.questions?.score, r.learn?.score]).filter((x) => x !== undefined && x !== null)),
     conformance: mean(counted.filter((r) => r.conformance && r.conformance.score !== null).map((r) => r.conformance.score)),
   };
   // A grader with nothing to grade drops out and the others share its weight.
@@ -305,10 +383,11 @@ export function report(result) {
       `${r.handWritten ? 'hand-written' : `recorded${r.model ? ` (${r.model})` : ''}`}${r.plain ? ', no plugin' : ''}${r.calibration ? ', calibration' : ''}${r.baseline ? ', baseline' : ''}`,
       r.open === undefined ? '-' : `${r.asked} (${r.open} open)`,
       r.repoChecks ?? '-',
-      show(r.questions?.score),
+      r.learn ? `${show(r.learn.score)} (learn, ${r.learn.rounds} rounds)` : show(r.questions?.score),
       show(r.conformance?.score),
       [
         ...(r.questions?.checks.filter((c) => !c.pass).map((c) => c.id) ?? []),
+        ...(r.learn?.checks.filter((c) => !c.pass).map((c) => c.id) ?? []),
         ...(r.conformance?.habits.filter((h) => !h.ok).map((h) => `${h.id} used ${h.against.join('+')}`) ?? []),
       ].join('; ') || '-',
     ]),

@@ -70,7 +70,7 @@ export const WEIGHT = {
 
 const OPEN = new Set(['split', 'silent', 'guessed', 'rejected']);
 // Habits only reading can settle. Before Claude has read them they show no evidence at all.
-const READ = new Set(['vue.composable-extraction', 'vue.composable-state', 'vue.loading-state', 'vue.error-reporting', 'vue.template-conditions', 'vue.derived-state', 'vue.early-return', 'vue.comments', 'vue.auto-imports']);
+export const READ = new Set(['vue.composable-extraction', 'vue.composable-state', 'vue.loading-state', 'vue.error-reporting', 'vue.template-conditions', 'vue.derived-state', 'vue.early-return', 'vue.comments', 'vue.auto-imports']);
 
 const SECONDS_PER_QUESTION = 30;
 export function minutes(questions) {
@@ -96,7 +96,9 @@ export function openHabits(profile, { files, feature = '', budget = profile.budg
 
   const habit = (id) => profile.habits.find((h) => h.id === id);
   const statusOf = (id) => habit(id)?.status ?? 'silent';
-  const unreadHabit = (id) => READ.has(id) && !(habit(id)?.history ?? []).length;
+  // A habit only reading can settle enters the profile once it is read (profile.mjs read) or answered,
+  // even when the reading found no example at all (and so left no history entry).
+  const unreadHabit = (id) => READ.has(id) && !habit(id);
   // Testing Library's render() always mounts fully: there is no shallow option to ask about.
   const skip = (id) => id === 'vue.test-mount' && habit('vue.test-library')?.choice === 'testing-library' && !OPEN.has(statusOf('vue.test-library'));
 

@@ -1,0 +1,94 @@
+{
+  "date": "2026-12-02",
+  "feature": "Learn your style",
+  "cap": 7,
+  "edits": [
+    {
+      "op": "replace",
+      "habitId": "vue.test-library",
+      "before": {
+        "status": "silent",
+        "choice": "test-utils",
+        "confidence": 0.2
+      },
+      "after": {
+        "status": "confirmed",
+        "choice": "test-utils",
+        "confidence": 0.8
+      },
+      "reason": "chose \"Vue Test Utils\"",
+      "sourceAnswerId": "q1"
+    },
+    {
+      "op": "replace",
+      "habitId": "vue.fetch-location",
+      "before": {
+        "status": "split",
+        "choice": "component",
+        "confidence": 0.38
+      },
+      "after": {
+        "status": "confirmed",
+        "choice": "composable",
+        "confidence": 0.8
+      },
+      "reason": "chose \"In a composable\", for new code; existing code stays as it is",
+      "sourceAnswerId": "q2"
+    },
+    {
+      "op": "replace",
+      "habitId": "vue.composable-extraction",
+      "before": {
+        "status": "split",
+        "choice": "inline",
+        "confidence": 0.38
+      },
+      "after": {
+        "status": "confirmed",
+        "choice": "extract",
+        "confidence": 0.8
+      },
+      "reason": "chose \"Extract into a composable early\", for new code; existing code stays as it is",
+      "sourceAnswerId": "q3"
+    },
+    {
+      "op": "replace",
+      "habitId": "vue.object-state",
+      "before": {
+        "status": "split",
+        "choice": "reactive",
+        "confidence": 0.42
+      },
+      "after": {
+        "status": "confirmed",
+        "choice": "ref",
+        "confidence": 0.8
+      },
+      "reason": "chose \"ref() for objects too\", for new code; existing code stays as it is",
+      "sourceAnswerId": "q4"
+    },
+    {
+      "op": "replace",
+      "habitId": "vue.async-style",
+      "before": {
+        "status": "split",
+        "choice": "then",
+        "confidence": 0.28
+      },
+      "after": {
+        "status": "confirmed",
+        "choice": "async-await",
+        "confidence": 0.8
+      },
+      "reason": "chose \"async / await\", for new code; existing code stays as it is",
+      "sourceAnswerId": "q5"
+    }
+  ],
+  "learned": [
+    "Now sure: test components with Vitest and Vue Test Utils.",
+    "Now sure: fetch data in a composable; components call the composable.",
+    "Now sure: move anything beyond wiring (fetching, derived state, handlers) into a useX composable straight away.",
+    "Now sure: hold object state in ref(), not reactive().",
+    "Now sure: write async code with async/await."
+  ]
+}

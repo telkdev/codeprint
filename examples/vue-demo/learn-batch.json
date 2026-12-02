@@ -1,0 +1,83 @@
+{
+  "feature": "Your style, before the next feature",
+  "mode": "learn",
+  "round": 1,
+  "questions": [
+    {
+      "id": "q1",
+      "habitId": "vue.props-declaration",
+      "direction": true,
+      "excerptFrom": "src/components/orders/OrderStatusBadge.vue:1-14",
+      "title": "New components declare props with a TypeScript type; existing code stays as it is?",
+      "why": "Your code does both: 12 components type their props, 9 use a runtime object.",
+      "affects": "Decides how new components declare props. Nothing that exists is changed.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "Props typed with a TypeScript type",
+          "value": "type-based",
+          "lang": "vue",
+          "code": "<script setup lang=\"ts\">\nimport { computed } from 'vue'\nimport type { OrderStatus } from '@/types/orders'\n\nconst props = defineProps<{\n  status: OrderStatus\n  compact?: boolean\n}>()\n\nconst label = computed(() => STATUS_LABELS[props.status])\n</script>"
+        },
+        {
+          "label": "Props as a runtime object",
+          "value": "runtime",
+          "lang": "vue",
+          "code": "<script setup lang=\"ts\">\nimport { computed, type PropType } from 'vue'\nimport type { OrderStatus } from '@/types/orders'\n\nconst props = defineProps({\n  status: { type: String as PropType<OrderStatus>, required: true },\n  compact: { type: Boolean, default: false },\n})\n\nconst label = computed(() => STATUS_LABELS[props.status])\n</script>"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "declaring props"
+    },
+    {
+      "id": "q2",
+      "habitId": "vue.v-model",
+      "excerptFrom": "src/components/ui/SearchInput.vue:1-16",
+      "title": "When a component supports v-model, which do you want?",
+      "why": "Only 2 files show it, both with a modelValue prop and an update event.",
+      "affects": "Decides how the next component with v-model is written.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "modelValue prop + update event",
+          "value": "prop-emit",
+          "lang": "vue",
+          "code": "<script setup lang=\"ts\">\nconst props = defineProps<{ modelValue: string }>()\nconst emit = defineEmits<{ 'update:modelValue': [value: string] }>()\n\nfunction onInput(event: Event) {\n  emit('update:modelValue', (event.target as HTMLInputElement).value)\n}\n</script>\n\n<template>\n  <input type=\"search\" :value=\"props.modelValue\" @input=\"onInput\" />\n</template>"
+        },
+        {
+          "label": "defineModel()",
+          "value": "define-model",
+          "lang": "vue",
+          "code": "<script setup lang=\"ts\">\nconst model = defineModel<string>({ required: true })\n\nfunction onInput(event: Event) {\n  model.value = (event.target as HTMLInputElement).value\n}\n</script>\n\n<template>\n  <input type=\"search\" :value=\"model\" @input=\"onInput\" />\n</template>"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "supporting v-model"
+    },
+    {
+      "id": "q3",
+      "habitId": "vue.loading-state",
+      "excerptFrom": "src/composables/useOrderExport.ts:1-18",
+      "title": "When something loads, how should it be tracked?",
+      "why": "Your repo has no example yet: nothing tracks a request's progress.",
+      "affects": "Decides how the next composable that loads data tracks it.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "An isLoading flag and an error ref",
+          "value": "flags",
+          "lang": "ts",
+          "code": "export function useOrderExport() {\n  const isLoading = ref(false)\n  const error = ref<Error | null>(null)\n\n  async function download(format: ExportFormat) {\n    isLoading.value = true\n    try {\n      await api.orders.export(format)\n    } catch (e) {\n      error.value = e as Error\n    } finally {\n      isLoading.value = false\n    }\n  }\n\n  return { isLoading, error, download }\n}"
+        },
+        {
+          "label": "One status ref ('idle' | 'loading' | ...)",
+          "value": "status",
+          "lang": "ts",
+          "code": "export function useOrderExport() {\n  const status = ref<'idle' | 'loading' | 'failed'>('idle')\n  const error = ref<Error | null>(null)\n\n  async function download(format: ExportFormat) {\n    status.value = 'loading'\n    try {\n      await api.orders.export(format)\n      status.value = 'idle'\n    } catch (e) {\n      error.value = e as Error\n      status.value = 'failed'\n    }\n  }\n\n  return { status, error, download }\n}"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "tracking loading and failure"
+    }
+  ]
+}

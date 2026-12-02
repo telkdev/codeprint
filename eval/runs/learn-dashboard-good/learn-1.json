@@ -1,0 +1,59 @@
+{
+  "feature": "Learn your style",
+  "mode": "learn",
+  "round": 1,
+  "questions": [
+    {
+      "id": "q1",
+      "habitId": "vue.handler-naming",
+      "kind": "pick",
+      "guess": 0,
+      "direction": true,
+      "excerptFrom": "src/components/AlertBanner.vue:14-20",
+      "title": "New code names event handlers onX; existing code stays as it is?",
+      "why": "Your code does both: 4 components use onX, 3 use handleX.",
+      "affects": "Decides how new code names handlers. Nothing that exists is changed.",
+      "traitRevealed": "naming event handlers",
+      "options": [
+        {
+          "label": "onSomething",
+          "value": "on",
+          "lang": "vue",
+          "code": "<script setup lang=\"ts\">\nconst emit = defineEmits<{\n  dismiss: [id: string]\n}>()\n\nfunction onDismiss() {\n  emit('dismiss', props.alert.id)\n}\n</script>\n\n<template>\n  <button type=\"button\" @click=\"onDismiss\">Dismiss</button>\n</template>"
+        },
+        {
+          "label": "handleSomething",
+          "value": "handle",
+          "lang": "vue",
+          "code": "<script setup lang=\"ts\">\nconst emit = defineEmits<{\n  dismiss: [id: string]\n}>()\n\nfunction handleDismiss() {\n  emit('dismiss', props.alert.id)\n}\n</script>\n\n<template>\n  <button type=\"button\" @click=\"handleDismiss\">Dismiss</button>\n</template>"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "habitId": "vue.object-state",
+      "kind": "pick",
+      "guess": 0,
+      "direction": true,
+      "excerptFrom": "src/components/SettingsPanel.vue:1-8",
+      "title": "New code holds object state in ref(); existing code stays as it is?",
+      "why": "Your code does both: 3 files use ref() for objects, 3 use reactive().",
+      "affects": "Decides how new code holds objects. Nothing that exists is changed.",
+      "traitRevealed": "holding object state",
+      "options": [
+        {
+          "label": "ref() for objects too",
+          "value": "ref",
+          "lang": "vue",
+          "code": "<script setup lang=\"ts\">\nimport { ref } from 'vue'\n\nconst form = ref({\n  compact: false,\n  theme: 'system',\n})\n</script>"
+        },
+        {
+          "label": "reactive() for objects",
+          "value": "reactive",
+          "lang": "vue",
+          "code": "<script setup lang=\"ts\">\nimport { reactive } from 'vue'\n\nconst form = reactive({\n  compact: false,\n  theme: 'system',\n})\n</script>"
+        }
+      ]
+    }
+  ]
+}

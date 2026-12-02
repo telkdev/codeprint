@@ -6,6 +6,10 @@ export const DEFAULT_BUDGET = 5;
 export const MAX_BUDGET = 10;
 export const RATINGS = { 1: 'Not me', 2: 'Off', 3: 'Close', 4: "That's me" };
 export const LANGS = ['vue', 'ts', 'js', 'html', 'css', 'text'];
+// `learn` asks in rounds, before anything is built: at most this many questions a round, and rounds.
+export const LEARN_LIMITS = { questions: 5, rounds: 3 };
+// Where a learn question's code comes from: a file in the developer's repo and its lines.
+const EXCERPT_FROM = /^[^\s:]+:\d+-\d+$/;
 
 // Options should be real code for the feature, short enough to compare at a glance.
 const MIN_LINES = 5;
@@ -52,6 +56,13 @@ export function validateBatch(batch) {
     return { ok: false, errors: ['batch must be a JSON object'], warnings };
   }
   if (!isText(batch.feature)) fail('feature: required, a short name for what is being built');
+  const mode = batch.mode ?? 'feature';
+  if (mode !== 'feature' && mode !== 'learn') fail('mode: must be "feature" or "learn"');
+  const learn = mode === 'learn';
+  if (learn && !(Number.isInteger(batch.round) && batch.round >= 1 && batch.round <= LEARN_LIMITS.rounds)) {
+    fail(`round: a learn batch needs its round, 1 to ${LEARN_LIMITS.rounds}`);
+  }
+  if (!learn && batch.round !== undefined) fail('round: only a learn batch has rounds');
 
   const budget = batch.budget ?? DEFAULT_BUDGET;
   if (!Number.isInteger(budget) || budget < 1 || budget > MAX_BUDGET) {
@@ -65,6 +76,9 @@ export function validateBatch(batch) {
   if (Number.isInteger(budget) && batch.questions.length > budget) {
     fail(`questions: ${batch.questions.length} questions is over the budget of ${budget}; drop the ones that change the code least`);
   }
+  if (learn && batch.questions.length > LEARN_LIMITS.questions) {
+    fail(`questions: a learn round asks at most ${LEARN_LIMITS.questions}; keep the rest for the next round`);
+  }
 
   const seen = new Set();
   batch.questions.forEach((q, i) => {
@@ -77,6 +91,11 @@ export function validateBatch(batch) {
     for (const field of ['habitId', 'title', 'why', 'affects', 'traitRevealed']) {
       if (!isText(q[field])) fail(`${at}.${field}: required, plain text`);
     }
+    if (learn && !(typeof q.excerptFrom === 'string' && EXCERPT_FROM.test(q.excerptFrom))) {
+      fail(`${at}.excerptFrom: a learn question shows the developer's own code; say where it is from, as path:from-to`);
+    }
+    if (q.direction !== undefined && typeof q.direction !== 'boolean') fail(`${at}.direction: must be true or false`);
+    if (!learn && q.direction) fail(`${at}.direction: only a learn question sets the direction for new code`);
     if (q.kind !== 'pick' && q.kind !== 'rate') {
       fail(`${at}.kind: must be "pick" or "rate"`);
       return;
@@ -154,7 +173,7 @@ export function buildResult(batch, rawAnswers, { status = 'submitted', elapsedSe
     const guessIndex = q.guess ?? 0;
     const guessOption = q.options[guessIndex];
     const guess = { choice: guessIndex, value: optionValue(guessOption), label: guessOption.label };
-    const base = { id: q.id, habitId: q.habitId, trait: q.traitRevealed, kind: q.kind };
+    const base = { id: q.id, habitId: q.habitId, trait: q.traitRevealed, kind: q.kind, ...(q.direction ? { direction: true } : {}) };
 
     const a = cleanAnswer(q, rawAnswers?.[q.id]);
     if (!a) return { ...base, source: 'guess', ...guess, guess };
@@ -172,6 +191,7 @@ export function buildResult(batch, rawAnswers, { status = 'submitted', elapsedSe
 
   return {
     feature: batch.feature,
+    ...(batch.mode === 'learn' ? { mode: 'learn', round: batch.round } : {}),
     status,
     elapsedSeconds: Math.round(elapsedSeconds),
     answers,

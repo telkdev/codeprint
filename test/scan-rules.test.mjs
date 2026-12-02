@@ -44,19 +44,22 @@ test('scan route: render writes conventions.md from the scan alone and says what
 
 test('the hint: one fixed line when habits are open, nothing when the code settles everything', () => {
   const open = mergeScan(null, scanOf({ 'x.one': { a: 2, b: 2 }, 'x.two': { a: 1 }, 'x.three': { a: 5 } }), '2026-12-01');
-  assert.equal(scanHint(open), '2 habits are still open (1 mixed, 1 with too few examples). codeprint asks about them when a feature touches them.');
-  assert.equal(scanHint(open, { isOpen: (h) => h.id !== 'x.two' }), '1 habit is still open (1 mixed). codeprint asks about them when a feature touches them.');
+  assert.equal(scanHint(open), '2 habits are still open (1 mixed, 1 with too few examples). To settle them now, run /codeprint:codeprint learn (about a minute); otherwise codeprint asks when a feature touches them.');
+  assert.equal(scanHint(open, { isOpen: (h) => h.id !== 'x.two' }), '1 habit is still open (1 mixed). To settle it now, run /codeprint:codeprint learn (about a minute); otherwise codeprint asks when a feature touches it.');
   assert.equal(scanHint(mergeScan(null, scanOf({ 'x.three': { a: 5 } }), '2026-12-01')), null);
 
   const dir = scanned('shop-consistent');
   assert.doesNotMatch(node(dir, 'profile.mjs', 'render', ...P, '--out', '.codeprint/conventions.md'), /still open/, 'no hint without --hint');
-  assert.match(node(dir, 'profile.mjs', 'render', ...P, '--out', '.codeprint/conventions.md', '--hint'), /\n2 habits are still open \(2 with too few examples\)\. /);
+  assert.match(node(dir, 'profile.mjs', 'render', ...P, '--out', '.codeprint/conventions.md', '--hint'), /\n2 habits are still open \(2 with too few examples\)\. To settle them now, run \/codeprint:codeprint learn/);
+  // Habits the code makes moot (no defineProps with the Options API, no store style with Vuex) are not counted as open.
+  const legacy = scanned('admin-legacy');
+  assert.doesNotMatch(node(legacy, 'profile.mjs', 'render', ...P, '--out', '.codeprint/conventions.md', '--hint'), /still open/);
 });
 
 test('a repo that settles nothing says so plainly in conventions.md', () => {
   const profile = mergeScan(null, scanOf({ 'x.one': { a: 1 }, 'x.two': { a: 2, b: 2 } }), '2026-12-01');
   const text = renderConventions(profile);
-  assert.match(text, /## Rules\n\nHow code is written in this repo\. Follow these\.\n\nNone yet\. The code does not show one clear way for any habit yet/);
+  assert.match(text, /## Rules\n\nHow code is written in this repo\. Follow these\.\n\nNone yet\. The code does not show one clear way for any habit yet.*\/codeprint:codeprint learn/);
   assert.deepEqual(conventionsCounts(profile), { rules: 0, tentative: 1, avoid: 0 });
 });
 

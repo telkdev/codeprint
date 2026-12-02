@@ -1,0 +1,108 @@
+{
+  "fixture": "dashboard-split",
+  "handWritten": false,
+  "prompt": "Add a small component that shows a team's name and member count, with a Rename button that opens an inline form (name field, Save and Cancel) and tells the parent the new name when saved. Put it where it belongs in this repo. Do not change other files.",
+  "plain": true,
+  "pluginLoaded": false,
+  "claudeMd": "none",
+  "baseline": true,
+  "model": "default",
+  "date": "2026-12-02",
+  "claudeVersion": "2.1.334",
+  "answersFile": null,
+  "allowedTools": "Read,Edit,Write,Glob,Grep,Bash(ls:*),Bash(cat:*),Bash(find:*)",
+  "permissionMode": "acceptEdits",
+  "profile": "profile-before.json",
+  "confirmed": {},
+  "checks": {
+    "exitCode": 0,
+    "timedOut": false,
+    "batchValid": null,
+    "questions": 0,
+    "learnRounds": 0,
+    "guessed": null,
+    "typecheck": {
+      "ok": true,
+      "tail": ""
+    },
+    "test": {
+      "ok": true,
+      "tail": "RUN  v2.1.8 <repo>\n\n ✓ src/components/AlertBanner.spec.ts (1 test) 21ms\n ✓ src/components/TeamCard.spec.ts (3 tests) 41ms\n ✓ src/components/TeamFilter.spec.ts (1 test) 36ms\n ✓ src/components/TrendBadge.spec.ts (1 test) 14ms\n\n Test Files  4 passed (4)\n      Tests  6 passed (6)\n   Start at  17:34:56\n   Duration  1.76s (transform 574ms, setup 0ms, collect 1.22s, tests 112ms, environment 1.57s, prepare 312ms)"
+    },
+    "profileWritten": true,
+    "conventionsWritten": true,
+    "changesFiles": [
+      "2026-12-02-learn-your-style-2.json",
+      "2026-12-02-learn-your-style.json"
+    ],
+    "claudeMdChanged": false,
+    "claudeMdImport": "unasked"
+  },
+  "stats": {
+    "turns": 10,
+    "costUsd": 0.2987408,
+    "durationSeconds": 31,
+    "usage": {
+      "input": 16,
+      "output": 2983,
+      "cacheRead": 358404,
+      "cacheWrite": 20917
+    },
+    "resultSubtype": "success",
+    "isError": false
+  },
+  "skillListed": false,
+  "permissionDenials": [
+    {
+      "tool": "Bash",
+      "input": "{\"command\":\"npx vitest run src/components/TeamCard.spec.ts 2>&1 | tail -15; npx vue-tsc --noEmit 2>&1 | tail -10; git status --short\"}"
+    },
+    {
+      "tool": "Bash",
+      "input": "{\"command\":\"npm test -- src/components/TeamCard.spec.ts\"}"
+    }
+  ],
+  "toolErrors": [
+    "This Bash command contains multiple operations. The following parts require approval: npx vitest run src/components/TeamCard.spec.ts 2>&1, tail -15; npx vue-tsc --noEmit 2>&1",
+    "This command requires approval"
+  ],
+  "toolUses": [
+    {
+      "tool": "Bash",
+      "detail": "git ls-files | head -100 && cat package.json 2>/dev/null; cat CLAUDE.md README* 2>/dev/null | head -50"
+    },
+    {
+      "tool": "Bash",
+      "detail": "cat .codeprint/conventions.md .codeprint/profile.json src/types.ts src/components/TeamFilter.vue src/components/TeamFilter.spec.ts src/components/SettingsPanel.vue src/components/MetricCard.vue; git log --oneline | head"
+    },
+    {
+      "tool": "Read",
+      "detail": "<repo>/.codeprint/conventions.md"
+    },
+    {
+      "tool": "Bash",
+      "detail": "cat src/types.ts src/components/TeamFilter.vue src/components/AlertBanner.vue src/components/ExportButton.vue src/components/DateRangeSelect.vue"
+    },
+    {
+      "tool": "Bash",
+      "detail": "cat src/components/AlertBanner.spec.ts vite.config.ts; ls node_modules | wc -l; git status --short"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/src/components/TeamCard.vue"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/src/components/TeamCard.spec.ts"
+    },
+    {
+      "tool": "Bash",
+      "detail": "npx vitest run src/components/TeamCard.spec.ts 2>&1 | tail -15; npx vue-tsc --noEmit 2>&1 | tail -10; git status --short"
+    },
+    {
+      "tool": "Bash",
+      "detail": "npm test -- src/components/TeamCard.spec.ts"
+    }
+  ],
+  "note": "Same, without the CLAUDE.md line; .codeprint/ is committed, and the session found conventions.md itself."
+}

@@ -1,0 +1,82 @@
+{
+  "feature": "Learn your style",
+  "mode": "learn",
+  "round": 1,
+  "questions": [
+    {
+      "id": "q1",
+      "habitId": "vue.store-style",
+      "kind": "pick",
+      "guess": 0,
+      "excerptFrom": "src/stores/filters.ts:1-9",
+      "title": "Which store style matches your profile?",
+      "why": "No example yet.",
+      "affects": "Decides new stores.",
+      "traitRevealed": "store style",
+      "options": [
+        {
+          "label": "Setup",
+          "value": "setup",
+          "lang": "ts",
+          "code": "import { defineStore } from 'pinia'\n\nexport const useMuted = defineStore('muted', () => {\n  const ids = ref<string[]>([])\n  return { ids }\n})"
+        },
+        {
+          "label": "Options",
+          "value": "options",
+          "lang": "ts",
+          "code": "import { defineStore } from 'pinia'\n\nexport const useMuted = defineStore('muted', {\n  state: () => ({ ids: [] as string[] }),\n})"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "habitId": "vue.styling",
+      "kind": "pick",
+      "guess": 0,
+      "excerptFrom": "src/components/Nowhere.vue:1-9",
+      "title": "Scoped or modules?",
+      "why": "Both are possible.",
+      "affects": "Decides styles.",
+      "traitRevealed": "styling",
+      "options": [
+        {
+          "label": "Scoped",
+          "value": "scoped",
+          "lang": "vue",
+          "code": "<style scoped>\n.a {\n  color: red;\n}\n</style>"
+        },
+        {
+          "label": "Modules",
+          "value": "modules",
+          "lang": "vue",
+          "code": "<style module>\n.a {\n  color: red;\n}\n</style>"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "habitId": "vue.handler-naming",
+      "kind": "pick",
+      "guess": 0,
+      "excerptFrom": "src/components/AlertBanner.vue:14-20",
+      "title": "Which is better, onX or handleX?",
+      "why": "Your code does both: 4 and 3.",
+      "affects": "Decides handler names.",
+      "traitRevealed": "naming event handlers",
+      "options": [
+        {
+          "label": "onSomething",
+          "value": "on",
+          "lang": "vue",
+          "code": "<script setup lang=\"ts\">\nconst emit = defineEmits<{\n  dismiss: [id: string]\n}>()\n\nfunction onDismiss() {\n  emit('dismiss', props.alert.id)\n}\n</script>\n\n<template>\n  <button type=\"button\" @click=\"onDismiss\">Dismiss</button>\n</template>"
+        },
+        {
+          "label": "handleSomething",
+          "value": "handle",
+          "lang": "vue",
+          "code": "<script setup lang=\"ts\">\nconst emit = defineEmits<{\n  dismiss: [id: string]\n}>()\n\nfunction handleDismiss() {\n  emit('dismiss', props.alert.id)\n}\n</script>\n\n<template>\n  <button type=\"button\" @click=\"handleDismiss\">Dismiss</button>\n</template>"
+        }
+      ]
+    }
+  ]
+}

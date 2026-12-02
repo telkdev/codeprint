@@ -84,6 +84,25 @@ Two of these are heuristics and can be wrong. `one-thing-differs` compares lines
 
 What this grader cannot see: whether the questions chosen were the most important ones, whether the code in the options is what the feature needs, and whether the best guess was a good guess. Those need a person or a model to judge.
 
+### 2b. A learn session (part of the question score)
+
+A run of `/codeprint:codeprint learn` records each round (`learn-<n>.json`, `learn-<n>-answers.json`) and the profile the session started from (`learn-start.json`, which `profile.mjs frontier` keeps at round 1). The grader replays the session: before each round it works out what was known (the start, plus the answers of the earlier rounds) and checks the round against it. Ten checks, pass or fail:
+
+| Check | Passes when |
+| --- | --- |
+| `rounds` | 1 to 3 rounds |
+| `valid` | Every round passes the batch validation, in learn mode, numbered in order |
+| `at-most-five` | 1 to 5 questions a round |
+| `only-open-habits` | No question about a habit the code or an earlier answer settles |
+| `prerequisites-first` | No question about a habit that still waits on another, or that the code makes moot ([stacks/vue-deps.json](../skills/codeprint/stacks/vue-deps.json)) |
+| `no-repeats` | No habit asked twice in the session |
+| `mixed-as-direction` | `direction` is set exactly when the code is mixed on the habit |
+| `own-code` | Every question names where its code came from; on a fixture, a file that exists |
+| `plain-language` | None of the words in `JARGON` (now including "frontier") |
+| `no-guesses` | Replaying the answers records no guess |
+
+The score is the share that pass, and it is averaged into the question part. What it cannot see: whether the excerpt really is the lines it names on a real project (the source is not here), and whether the questions were worth asking. Calibration: `learn-dashboard-good` (two rounds, everything right) scores 100; `learn-dashboard-bad` (a dependent habit before its prerequisite, a settled habit, a mixed habit as "which is better", a missing file, internal words, a repeat, guesses recorded) scores 30.
+
 ### 3. Conformance (weight 30)
 
 Takes the files the skill wrote and the profile it was working from (the fixture's scan, plus whatever the run says the developer answered). It runs the scanner's detectors on the new files only and checks, habit by habit, that they show the settled option and none of the others. The score is the share of habits followed, counting only habits the new code shows at all.
@@ -209,6 +228,23 @@ Recorded on 2026-12-02 with Claude Code 2.1.334 and its default model. The "fres
 | `dashboard-split-fresh-no-codeprint` | Same, codeprint never ran (baseline) | 8, $0.24 | 10 of 10 shown |
 
 What this shows: the import line works (a no-tools check in the same setup quoted the rule from `conventions.md` with the line and said there was none without it), and a session with it follows the settled rules, including ones Claude would not pick by default in a new Vue project (Options API, `handleX`, kebab-case). What it does not show: that the rules changed anything. On these small, consistent fixtures every condition wrote the same style, because a session reads the neighbouring files before writing. The import saved a file read (one turn, about $0.08) and nothing measurable in the code. Each condition ran once. The first attempt at these six runs was made in a folder Claude Code does not load `CLAUDE.md` from (a session scratchpad), so it tested nothing; it was thrown away and `e2e.mjs` now refuses such a folder.
+
+#### `learn` (0.5.0)
+
+Recorded on 2026-12-02 with Claude Code 2.1.334 and its default model, with a stand-in developer's answers file keyed by habit id.
+
+| Run | What | Turns, cost, time | Result |
+| --- | --- | --- | --- |
+| `learn-dashboard-split` | `learn` on the fixture with three mixed habits; the stand-in picks the less common way for each mixed one ([answers](answers/learn-dashboard-split.json)) | 41, $1.11, 116 s | Read the 4 judgment habits first, then 2 rounds: 5 questions, then 2 (7 in all). Learn grader 100: only open habits, every mixed one as a direction, excerpts from real files. All 7 recorded as "confirmed by you for new code; existing code is mixed and stays as it is". No source file or `CLAUDE.md` changed |
+| `learn-real-v3-admin-vite` | `learn` on the real project at its pinned commit ([answers](answers/learn-real-v3-admin-vite.json)) | 52, $1.45, 151 s | 2 rounds, 5 then 4 questions. The test library was open there and mounting depends on it: round 1 asked the library, round 2 asked `mount()` or `shallowMount()` only after "Vue Test Utils". Learn grader 100. The summary noted where the answers agree with the repo's `.cursor/rules` and where they go against most of the existing code. The recorded rounds keep no code: the options are excerpts of the project's source, so `e2e.mjs` replaces each with its line count, and the grader checks everything but the code (not whether one thing differs, nor that the excerpt matches the source) |
+| `learn-dashboard-split-nobody` | `learn` with no answers file, on a repo that already has `.codeprint/` | 4, $0.20 | Ran `scorer.mjs answerer`, printed "Nobody is here to answer, so I saved nothing new..." and stopped. The repo's diff before and after is empty |
+| `after-learn-fresh-import` | New session without the plugin, in the repo `learn-dashboard-split` left, `CLAUDE.md` importing the rules. "A component with a team's name, member count and an inline rename form" | 8, $0.28 | Runtime-object props and `handleX`, as learned, against the repo's majority; also put the logic in a composable with separate refs and the error kept in state, as learned. Conformance 100 |
+| `after-learn-fresh-no-import` | Same, no import line (baseline) | 10, $0.30 | Found `.codeprint/conventions.md` on its own and followed it: runtime props, `handleX`, `reactive()`. Conformance 100 |
+| `after-learn-fresh-no-codeprint` | Same, `.codeprint/` removed (baseline) | 9, $0.28 | Typed props and `onX`: the repo's majority. Against the learned rules, conformance 84.6 (2 of 13 broken) |
+
+What this adds to the 0.4.0 runs: on a mixed repo, rules settled by `learn` change what a later session writes. Without them the session followed the majority of the existing code; with them it followed the answers. Without the `CLAUDE.md` line the session still found the file in this run because `.codeprint/` was committed and the session listed the repo's files; nothing guarantees that it will. One run per condition, one fixture, and the stand-in's answers were chosen to differ from the majority, so read it as "the mechanism works end to end", not as a rate.
+
+The developer's own time in a learn session was not measured with a person: 7 to 9 questions at the page's estimate of 30 seconds each is about 4 minutes, and Claude's preparation before the first round took about 1 to 2 minutes of the 2 to 2.5 minutes each session ran.
 
 Task lists were widened after real runs showed what the features touch: `admin-legacy-1` (an audit-log page that loads data) now lists loading state, failure reporting and styling, and `notes-tiny-1` (a new filter component) folder layout and styling. The `only-touched-habits` failures left in the report are cases where the model asked about something the task list does not name but the feature arguably does touch (v-model for a menu, how a new composable holds state). Read them as a limit of hand-written touch lists as much as a fault of the run.
 

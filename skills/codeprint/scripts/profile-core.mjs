@@ -213,6 +213,8 @@ function applyOne(habit, answer) {
   }
 
   if (contradicted) detail += `; goes against "${optionLabel(habit, habit.choice)}", confidence lowered`;
+  // A learn question about a habit the code is mixed on decides new code only.
+  if (answer.direction && source !== 'guess') detail += `, for new code; existing code stays as it is`;
   return detail;
 }
 
@@ -251,6 +253,8 @@ export function planEdits(profile, result, { catalog = {} } = {}) {
   const edits = [];
   (result.answers ?? []).forEach((answer, n) => {
     if (!answer.habitId) throw new Error('every answer needs a habitId');
+    // In learn nothing is built, so nothing needs a guess: a question left unanswered stays open.
+    if (result.mode === 'learn' && answer.source === 'guess') return;
     let habit = work.habits.find((h) => h.id === answer.habitId);
     const isNew = !habit;
     if (isNew) {
@@ -307,7 +311,7 @@ export function applyEdits(profile, edits, result, { date, feature = result.feat
     }
     if (edit.option) ensureOption(habit, edit.option.id, edit.option.label);
     Object.assign(habit, edit.after);
-    habit.history.push({ date, feature, source: cause.source, detail: edit.reason });
+    habit.history.push({ date, feature, source: cause.source, detail: edit.reason, ...(cause.direction && cause.source !== 'guess' ? { direction: true } : {}) });
   });
 
   next.updated = date;
@@ -337,7 +341,7 @@ export function learnedLines(edits, profile) {
 // --- conventions.md ---------------------------------------------------------
 
 // Said in conventions.md when the code settles nothing yet.
-const NOTHING_SETTLED = 'The code does not show one clear way for any habit yet, so there is nothing to follow from it. codeprint asks about these habits when a feature touches them.';
+const NOTHING_SETTLED = 'The code does not show one clear way for any habit yet, so there is nothing to follow from it. The developer can settle them with /codeprint:codeprint learn; otherwise codeprint asks when a feature touches them.';
 
 const MAX_EXAMPLE_LINES = 30; // examples should be far shorter; this only stops a runaway
 const level = (c) => (c >= 0.8 ? 'high' : c >= 0.55 ? 'medium' : 'low');
@@ -354,7 +358,7 @@ function basis(habit) {
   if (habit.status === 'consistent') {
     return `from your code, ${habit.evidence.counts[habit.choice] ?? 0} of ${exampleCount(habit)} files`;
   }
-  if (habit.status === 'confirmed') return 'confirmed by you';
+  if (habit.status === 'confirmed') return lastAnswer(habit)?.direction ? 'confirmed by you for new code; existing code is mixed and stays as it is' : 'confirmed by you';
   if (habit.status === 'split') return 'your code is mixed';
   return 'best guess, not confirmed';
 }
@@ -473,7 +477,7 @@ export function rememberStageLine(result) {
   const confirmed = answers.filter((a) => ['pick', 'own', 'review'].includes(a.source) || (a.source === 'rate' && a.rating >= 3)).length;
   const ruledOut = answers.filter((a) => a.source === 'rate' && a.rating <= 2).length;
   const guessed = answers.filter((a) => a.source === 'guess').length;
-  const parts = [`${confirmed} confirmed`, ...(ruledOut ? [`${ruledOut} ruled out`] : []), `${guessed} still a guess`];
+  const parts = [`${confirmed} confirmed`, ...(ruledOut ? [`${ruledOut} ruled out`] : []), result.mode === 'learn' ? `${guessed} left open` : `${guessed} still a guess`];
   return `D · Remember — ${parts.join(', ')}; see .codeprint/conventions.md`;
 }
 
@@ -504,7 +508,9 @@ export function scanHint(profile, { isOpen = () => true } = {}) {
     n('guessed') && `${n('guessed')} still a guess`,
     n('rejected') && `${n('rejected')} with an option ruled out`,
   ].filter(Boolean);
-  return `${plural(open.length, 'habit')} ${open.length === 1 ? 'is' : 'are'} still open (${parts.join(', ')}). codeprint asks about them when a feature touches them.`;
+  const asked = Math.min(open.length, 15);
+  const time = asked * 30 <= 60 ? 'about a minute' : `about ${Math.round((asked * 30) / 60)} minutes`;
+  return `${plural(open.length, 'habit')} ${open.length === 1 ? 'is' : 'are'} still open (${parts.join(', ')}). To settle ${open.length === 1 ? 'it' : 'them'} now, run /codeprint:codeprint learn (${time}); otherwise codeprint asks when a feature touches ${open.length === 1 ? 'it' : 'them'}.`;
 }
 
 // --- A plain overview, for Claude and for `/codeprint:codeprint profile` ----

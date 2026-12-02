@@ -248,7 +248,7 @@ If there were no guesses, leave the third part out.
 
    If the line was not added, say instead what to add to `CLAUDE.md` for new sessions to read the rules. List no habit ids; to see the rules in plain words, they can open the file or run `/codeprint:codeprint profile`.
 
-Never ask a style question during `scan`, and never start another flow from it.
+Never ask a style question during `scan`, and never start another flow from it. The hint line names `/codeprint:codeprint learn` for a developer who wants to settle the open habits now; do not run it for them.
 
 ## Review
 

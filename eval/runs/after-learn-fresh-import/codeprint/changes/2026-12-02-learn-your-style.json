@@ -1,0 +1,94 @@
+{
+  "date": "2026-12-02",
+  "feature": "Learn your style",
+  "cap": 7,
+  "edits": [
+    {
+      "op": "replace",
+      "habitId": "vue.composable-state",
+      "before": {
+        "status": "split",
+        "choice": "reactive",
+        "confidence": 0.33
+      },
+      "after": {
+        "status": "confirmed",
+        "choice": "refs",
+        "confidence": 0.8
+      },
+      "reason": "chose \"Separate refs, returned as an object\", for new code; existing code stays as it is",
+      "sourceAnswerId": "q1"
+    },
+    {
+      "op": "replace",
+      "habitId": "vue.object-state",
+      "before": {
+        "status": "split",
+        "choice": "ref",
+        "confidence": 0.25
+      },
+      "after": {
+        "status": "confirmed",
+        "choice": "reactive",
+        "confidence": 0.8
+      },
+      "reason": "chose \"reactive() for objects\", for new code; existing code stays as it is",
+      "sourceAnswerId": "q2"
+    },
+    {
+      "op": "replace",
+      "habitId": "vue.props-declaration",
+      "before": {
+        "status": "split",
+        "choice": "type-based",
+        "confidence": 0.28
+      },
+      "after": {
+        "status": "confirmed",
+        "choice": "runtime",
+        "confidence": 0.8
+      },
+      "reason": "chose \"Props as a runtime object\", for new code; existing code stays as it is",
+      "sourceAnswerId": "q3"
+    },
+    {
+      "op": "replace",
+      "habitId": "vue.handler-naming",
+      "before": {
+        "status": "split",
+        "choice": "on",
+        "confidence": 0.29
+      },
+      "after": {
+        "status": "confirmed",
+        "choice": "handle",
+        "confidence": 0.8
+      },
+      "reason": "chose \"handleSomething\", for new code; existing code stays as it is",
+      "sourceAnswerId": "q4"
+    },
+    {
+      "op": "replace",
+      "habitId": "vue.loading-state",
+      "before": {
+        "status": "silent",
+        "choice": "flags",
+        "confidence": 0.2
+      },
+      "after": {
+        "status": "confirmed",
+        "choice": "status",
+        "confidence": 0.8
+      },
+      "reason": "chose \"One status ref ('idle' | 'loading' | ...)\"",
+      "sourceAnswerId": "q5"
+    }
+  ],
+  "learned": [
+    "Now sure: in composables, keep state in separate refs and return them as a plain object.",
+    "Now sure: hold object state in reactive().",
+    "Now sure: declare props with a runtime object: defineProps({ ... }).",
+    "Now sure: name event handlers handleX (handleSubmit, handleSelect).",
+    "Now sure: track requests with a single status ref ('idle' | 'loading' | 'ready' | 'failed')."
+  ]
+}

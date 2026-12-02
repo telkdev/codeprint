@@ -1,0 +1,59 @@
+{
+  "feature": "Learn your style",
+  "mode": "learn",
+  "round": 2,
+  "questions": [
+    {
+      "id": "q1",
+      "habitId": "vue.error-reporting",
+      "excerptFrom": "src/components/ExportButton.vue:9-20",
+      "title": "When an action like an export fails, what should the user see?",
+      "why": "Your repo has no example yet: nothing catches a failed request, and there is no toast library in package.json.",
+      "affects": "Decides how the next action that can fail reports it.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "The error kept in state and shown next to the control",
+          "value": "error-state",
+          "lang": "vue",
+          "code": "const isExporting = ref(false)\nconst exportError = ref<string | null>(null)\n\nasync function handleExport() {\n  isExporting.value = true\n  try {\n    await useReportExport().download(props.format)\n  } catch {\n    exportError.value = 'Export failed. Try again.'\n  }\n  isExporting.value = false\n}\n</script>\n\n<template>\n  <button type=\"button\" :disabled=\"isExporting\" @click=\"handleExport\">Export {{ format }}</button>\n  <p v-if=\"exportError\" class=\"error\">{{ exportError }}</p>\n</template>"
+        },
+        {
+          "label": "Catch it and show a toast",
+          "value": "toast",
+          "lang": "vue",
+          "code": "const isExporting = ref(false)\nconst toast = useToast()\n\nasync function handleExport() {\n  isExporting.value = true\n  try {\n    await useReportExport().download(props.format)\n  } catch (error) {\n    toast.error('Export failed. Try again.')\n  }\n  isExporting.value = false\n}\n</script>\n\n<template>\n  <button type=\"button\" :disabled=\"isExporting\" @click=\"handleExport\">Export {{ format }}</button>\n</template>",
+          "note": "Needs a toast helper; the repo has none yet."
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "reporting a failed action"
+    },
+    {
+      "id": "q2",
+      "habitId": "vue.v-model",
+      "excerptFrom": "src/components/DateRangeSelect.vue:1-24",
+      "title": "When a component supports v-model, which do you want?",
+      "why": "Your repo has no example yet; DateRangeSelect is the closest, with a prop and a change event.",
+      "affects": "Decides how the next component with v-model is written.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "A modelValue prop and an update:modelValue event",
+          "value": "prop-emit",
+          "lang": "vue",
+          "code": "<script setup lang=\"ts\">\nimport type { PropType } from 'vue'\nimport type { DateRange } from '@/types'\n\ndefineProps({\n  modelValue: { type: String as PropType<DateRange>, required: true },\n})\n\nconst emit = defineEmits<{\n  'update:modelValue': [range: DateRange]\n}>()\n\nfunction handleChange(event: Event) {\n  emit('update:modelValue', (event.target as HTMLSelectElement).value as DateRange)\n}\n</script>\n\n<template>\n  <select :value=\"modelValue\" @change=\"handleChange\">\n    <option value=\"7d\">Last 7 days</option>\n    <option value=\"30d\">Last 30 days</option>\n  </select>\n</template>"
+        },
+        {
+          "label": "defineModel()",
+          "value": "define-model",
+          "lang": "vue",
+          "code": "<script setup lang=\"ts\">\nimport type { DateRange } from '@/types'\n\nconst range = defineModel<DateRange>({ required: true })\n</script>\n\n<template>\n  <select v-model=\"range\">\n    <option value=\"7d\">Last 7 days</option>\n    <option value=\"30d\">Last 30 days</option>\n  </select>\n</template>",
+          "note": "Shorter; needs Vue 3.4 or later (you have 3.5)."
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "supporting v-model"
+    }
+  ]
+}

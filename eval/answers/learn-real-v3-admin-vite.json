@@ -1,0 +1,14 @@
+{
+  "vue.test-library": "test-utils",
+  "vue.test-mount": "mount",
+  "vue.object-state": "ref",
+  "vue.async-style": "async-await",
+  "vue.fetch-location": "composable",
+  "vue.v-model": "define-model",
+  "vue.emits-declaration": "typed",
+  "vue.vfor-key": "id",
+  "vue.composable-extraction": "extract",
+  "vue.composable-state": "refs",
+  "vue.loading-state": "flags",
+  "vue.error-reporting": "toast"
+}

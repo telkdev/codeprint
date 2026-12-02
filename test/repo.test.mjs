@@ -130,7 +130,7 @@ test('words that belong to the insides stay out of what the developer reads', ()
   const strings = [...read('skills/codeprint/ui/app.js').matchAll(/'([^'\n]{12,})'|`([^`\n]{12,})`/g)].map((m) => m[1] ?? m[2]);
   const shown = strings.filter((s) => /\s/.test(s) && !s.startsWith('.') && !/^[a-z-]+( [a-z-]+)*$/.test(s));
   assert.ok(shown.length > 15, 'found the UI copy');
-  for (const text of shown) assert.doesNotMatch(text, /hypothes|dimension|heuristic|\bprofile\b|\bbatch\b|\btrait\b/i, text);
+  for (const text of shown) assert.doesNotMatch(text, /hypothes|dimension|heuristic|frontier|\bprofile\b|\bbatch\b|\btrait\b/i, text);
 });
 
 test('the repo carries no personal names or email addresses', () => {

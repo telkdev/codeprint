@@ -118,12 +118,12 @@ test('the overall score uses the documented weights and leaves calibration runs 
   assert.deepEqual(WEIGHTS, { scan: 40, questions: 30, conformance: 30 });
   const { scan, questions, conformance } = result.parts;
   assert.equal(result.score, Math.round((scan * 40 + questions * 30 + conformance * 30) / 100 * 10) / 10);
-  assert.deepEqual(result.runs.filter((r) => r.calibration).map((r) => r.name), ['dashboard-alerts-bad-batch', 'notes-tags-bad-batch', 'shop-wishlist-bad-code']);
+  assert.deepEqual(result.runs.filter((r) => r.calibration).map((r) => r.name), ['dashboard-alerts-bad-batch', 'learn-dashboard-bad', 'notes-tags-bad-batch', 'shop-wishlist-bad-code']);
   assert.deepEqual(result.failures, []);
 });
 
 test('hand-written runs are labelled, recorded runs say which model, and the report tells them apart', () => {
-  const handWritten = ['dashboard-alerts-bad-batch', 'dashboard-alerts-good', 'notes-tags-bad-batch', 'shop-wishlist-bad-code', 'vue-demo-batch'];
+  const handWritten = ['dashboard-alerts-bad-batch', 'dashboard-alerts-good', 'learn-dashboard-bad', 'learn-dashboard-good', 'notes-tags-bad-batch', 'shop-wishlist-bad-code', 'vue-demo-batch'];
   assert.deepEqual(result.runs.filter((r) => r.handWritten).map((r) => r.name), handWritten);
   for (const name of readdirSync(join(EVAL, 'runs')).filter((n) => !handWritten.includes(n))) {
     const recorded = readJson('runs', name, 'run.json');

@@ -1,0 +1,71 @@
+{
+  "feature": "Learn your style",
+  "mode": "learn",
+  "round": 2,
+  "status": "submitted",
+  "elapsedSeconds": 0,
+  "answers": [
+    {
+      "id": "q1",
+      "habitId": "vue.vfor-key",
+      "trait": "keying v-for lists",
+      "kind": "pick",
+      "direction": true,
+      "source": "pick",
+      "choice": 0,
+      "value": "id",
+      "label": "The item's own id",
+      "guess": {
+        "choice": 0,
+        "value": "id",
+        "label": "The item's own id"
+      }
+    },
+    {
+      "id": "q2",
+      "habitId": "vue.v-model",
+      "trait": "supporting v-model",
+      "kind": "pick",
+      "source": "pick",
+      "choice": 0,
+      "value": "define-model",
+      "label": "defineModel()",
+      "guess": {
+        "choice": 0,
+        "value": "define-model",
+        "label": "defineModel()"
+      }
+    },
+    {
+      "id": "q3",
+      "habitId": "vue.emits-declaration",
+      "trait": "declaring emitted events",
+      "kind": "pick",
+      "source": "pick",
+      "choice": 0,
+      "value": "typed",
+      "label": "Emits typed with a TypeScript type",
+      "guess": {
+        "choice": 0,
+        "value": "typed",
+        "label": "Emits typed with a TypeScript type"
+      }
+    },
+    {
+      "id": "q4",
+      "habitId": "vue.test-mount",
+      "trait": "mounting components in tests",
+      "kind": "pick",
+      "source": "pick",
+      "choice": 1,
+      "value": "mount",
+      "label": "mount(): children render for real",
+      "guess": {
+        "choice": 0,
+        "value": "shallow",
+        "label": "shallowMount(): children are stubbed"
+      }
+    }
+  ],
+  "guessed": []
+}

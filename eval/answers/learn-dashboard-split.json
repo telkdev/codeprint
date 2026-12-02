@@ -1,0 +1,10 @@
+{
+  "vue.handler-naming": "handle",
+  "vue.object-state": "reactive",
+  "vue.props-declaration": "runtime",
+  "vue.v-model": "define-model",
+  "vue.composable-extraction": "extract",
+  "vue.composable-state": "refs",
+  "vue.loading-state": "status",
+  "vue.error-reporting": "error-state"
+}

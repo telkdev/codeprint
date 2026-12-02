@@ -38,7 +38,7 @@
 | Field | Meaning |
 | --- | --- |
 | `budget` | Most questions per feature. Edit it to ask fewer. |
-| `claudeMdImport` | `unasked`, `added` or `declined`. The CLAUDE.md line is offered once. |
+| `claudeMdImport` | `unasked`, `added` or `declined`. The CLAUDE.md line is offered once, through `profile.mjs claude-md`. |
 | `habits[].title` | Plain language. Shown to the developer. |
 | `habits[].options[].rule` | The imperative sentence written to conventions.md when this option is the choice. |
 | `habits[].status` | See below. |
@@ -89,7 +89,8 @@ A scan is weaker than an answer:
 | Rated it 1 "Not me" | `rejected`. The rule is removed and the option is listed under Avoid |
 | Wrote their own version | `confirmed`, confidence 0.95, with their text kept as the example |
 | Corrected it in review | `confirmed`, confidence 0.95, immediately, whatever was there before |
-| Did not answer | `guessed`, confidence between 0.3 and 0.5. A habit that is already settled is left alone |
+| Did not answer | `guessed`, confidence between 0.3 and 0.5. A habit that is already settled is left alone. In `learn` (nothing is built, so nothing needs a guess) an unanswered question changes nothing |
+| Picked an option in `learn` for a habit the code is mixed on (`direction`) | As a pick, and the history entry says it is for new code; conventions.md says existing code stays as it is |
 
 Writing your own and correcting in review weigh most, because they are the only answers where the developer produced the content rather than choosing from ours.
 

@@ -1,0 +1,58 @@
+{
+  "feature": "Learn your style",
+  "round": 1,
+  "status": "submitted",
+  "elapsedSeconds": 0,
+  "answers": [
+    {
+      "id": "q1",
+      "habitId": "vue.store-style",
+      "trait": "store style",
+      "kind": "pick",
+      "source": "guess",
+      "choice": 0,
+      "value": "setup",
+      "label": "Setup",
+      "guess": {
+        "choice": 0,
+        "value": "setup",
+        "label": "Setup"
+      }
+    },
+    {
+      "id": "q2",
+      "habitId": "vue.styling",
+      "trait": "styling",
+      "kind": "pick",
+      "source": "guess",
+      "choice": 0,
+      "value": "scoped",
+      "label": "Scoped",
+      "guess": {
+        "choice": 0,
+        "value": "scoped",
+        "label": "Scoped"
+      }
+    },
+    {
+      "id": "q3",
+      "habitId": "vue.handler-naming",
+      "trait": "naming event handlers",
+      "kind": "pick",
+      "source": "guess",
+      "choice": 0,
+      "value": "on",
+      "label": "onSomething",
+      "guess": {
+        "choice": 0,
+        "value": "on",
+        "label": "onSomething"
+      }
+    }
+  ],
+  "guessed": [
+    "q1",
+    "q2",
+    "q3"
+  ]
+}

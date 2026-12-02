@@ -95,6 +95,7 @@ The command is the plugin's name, then the skill's name. Other forms:
 | --- | --- |
 | `/codeprint:codeprint <feature>` | A to D: read, ask, build, remember |
 | `/codeprint:codeprint scan` | Save the rules your code already shows to `.codeprint/conventions.md`, and offer the `CLAUDE.md` line. Asks no style questions |
+| `/codeprint:codeprint learn` | Ask about the habits your code leaves open, in up to 3 short rounds, and save your answers. Builds nothing |
 | `/codeprint:codeprint review` | Go through the guesses and correct any |
 | `/codeprint:codeprint profile` | Show what is known, in plain words |
 
@@ -126,7 +127,27 @@ Claude Code reads `CLAUDE.md` at the start of every session, and that line pulls
 
 Commit `.codeprint/` and `CLAUDE.md`, and everyone on the team gets the same rules. Run `scan` again after the code changes; rules you confirmed yourself are kept.
 
-If some habits are still open (your code is mixed, or shows too few examples), `scan` ends with one line saying how many. codeprint asks about them when a feature touches them.
+If some habits are still open (your code is mixed, or shows too few examples), `scan` ends with one line saying how many, and that `/codeprint:codeprint learn` settles them now. Otherwise codeprint asks about them when a feature touches them.
+
+### Teach it your style before you build
+
+```
+/codeprint:codeprint learn
+```
+
+`learn` asks about the habits your code leaves open, before anything is built. You pick; Claude writes. Each question shows a few lines of your own code, written two ways that differ in one thing, with a best guess already selected, so agreeing is one key press.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/learn-dark.png">
+  <img src="docs/learn-light.png" alt="A learn question: round 1 of up to 3, the stages A Read, B Ask and D Remember, the question 'New components declare props with a TypeScript type; existing code stays as it is?', the evidence (12 components type their props, 9 use a runtime object), a note that existing code stays as it is, and the two versions side by side." width="100%">
+</picture>
+
+- **Rounds.** At most 5 questions a round, at most 3 rounds. Some habits only make sense once another is settled: store style once you have said Pinia, not Vuex; typed props once the code is TypeScript. So a round asks only what can be asked now, and your answers decide what the next round asks. Stop whenever you like; what you answered is saved after each round, and the rest stays open.
+- **Mixed habits set the direction for new code.** If your code does both, the question is not "which is better" but "new code does X; existing code stays as it is?". Nothing in your code is changed.
+- **Only open habits.** Anything your code settles, or you already answered, is never asked. Facts are codeprint's job; only choices come to you.
+- **Nothing is guessed.** A question you skip stays open. With nobody to answer (in `claude -p`, a script or CI) `learn` saves nothing at all and says so.
+
+The answers go into `.codeprint/conventions.md` like any other, and the same `CLAUDE.md` line makes later sessions follow them. The round-by-round method is adapted from Matt Pocock's [grilling skill](https://github.com/mattpocock/skills) (MIT; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)); codeprint does not need it installed.
 
 ## Why
 
@@ -281,7 +302,21 @@ What the real projects found, and what changed because of it:
 - **Options that were not one difference.** The question page now refuses a set whose options are snippets, identical, or differ in more than three lines out of four. Habits that reshape the whole snippet (a setup store against an option store) are exempt, but must still share something.
 - **What is still wrong.** The recorded v3-admin-vite runs were made while the scanner still read its folder layout as "by type" (shared components sit in `common/components/`); Claude followed the repo's own `AGENTS.md` and put the page in a feature folder anyway. The scanner now counts `components/` inside a page's folder as by feature and skips shared folders, and reads it right. Object state at 5 to 1, and fetching through an API module called from both components and stores, read as mixed where a person reads them as settled.
 
-**Rules reaching the next session.** After `scan`, a new session with only the `CLAUDE.md` line (plugin not loaded) followed every settled rule its new files show on both fixtures tried, 11 of 11 each, including Options API, `handleX` and kebab-case on the legacy one. So did the same session without the line, and a session where codeprint had never run: on small, consistent repos Claude copies the neighbouring files anyway. So this shows the line works and the rules are followed, not that they change what Claude writes. Where they should matter is a repo whose code is a poor guide, which these runs did not test. One run per condition; details in [eval/README.md](eval/README.md#scan-writes-rules-and-the-next-session-040).
+**Rules reaching the next session.** After `scan`, a new session with only the `CLAUDE.md` line (plugin not loaded) followed every settled rule its new files show on both fixtures tried, 11 of 11 each, including Options API, `handleX` and kebab-case on the legacy one. So did the same session without the line, and a session where codeprint had never run: on small, consistent repos Claude copies the neighbouring files anyway. That shows the line works, not that it changes anything.
+
+**With and without the rules, on a mixed repo.** `learn` on the fixture whose code does props, handler names and object state both ways, with a stand-in who picked the less common way for each. Then the same prompt in three new sessions without the plugin:
+
+| Session | Props | Handlers | Learned rules followed |
+| --- | --- | --- | --- |
+| `CLAUDE.md` imports the rules | runtime object (as learned) | `handleX` (as learned) | 13 of 13 the grader can count |
+| No import line, `.codeprint/` committed | runtime object | `handleX` | 13 of 13: it found `conventions.md` on its own |
+| codeprint never ran | typed (the majority) | `onX` (the majority) | 11 of 13 |
+
+So the rules do change what Claude writes where the code is a poor guide. One run per condition, one fixture, answers chosen to differ from the code: a direction, not a rate.
+
+**learn.** On that fixture and on v3-admin-vite: 2 rounds each (7 and 9 questions), no settled habit asked, every mixed habit asked as the direction for new code, and on v3-admin-vite the mount question came a round after the test library it depends on. The learn grader (dependency order, open habits only, no repeats, direction, own code, plain words, no guesses) scored 100 on both; its deliberately bad sample scores 30. With nobody to answer, `learn` wrote nothing and said so. A session cost $1.11 and $1.45 and ran 2 to 2.5 minutes; the developer's own answering time was not measured with a person (about 4 minutes at the page's 30 seconds a question).
+
+Details for all of these are in [eval/README.md](eval/README.md#scan-writes-rules-and-the-next-session-040).
 
 **On fixtures.** Four small repos built to known conventions: 100% scan accuracy (80 of 80). They were written alongside the scanner, so treat that as a regression floor, not a claim about your repo.
 
@@ -295,6 +330,7 @@ Read the numbers for what they are. Each real-project scenario ran twice (once b
 - Feature folders under `pages/` and API-module layering in the scanner, the two misses left on real projects.
 - More recorded runs per task, then tuning SKILL.md against the score.
 - React, after Node.js.
+- A glossary of the project's own terms, and short records of architecture decisions, asked the same way as `learn` (left out of `learn` on purpose: it covers code style and where new files go).
 
 ## Design notes
 

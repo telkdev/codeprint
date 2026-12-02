@@ -1,0 +1,107 @@
+{
+  "fixture": "dashboard-split",
+  "handWritten": false,
+  "prompt": "Add a small component that shows a team's name and member count, with a Rename button that opens an inline form (name field, Save and Cancel) and tells the parent the new name when saved. Put it where it belongs in this repo. Do not change other files.",
+  "plain": true,
+  "pluginLoaded": false,
+  "codeprint": "none: .codeprint/ and its git history removed before the run",
+  "baseline": true,
+  "model": "default",
+  "date": "2026-12-02",
+  "claudeVersion": "2.1.334",
+  "answersFile": null,
+  "allowedTools": "Read,Edit,Write,Glob,Grep,Bash(ls:*),Bash(cat:*),Bash(find:*)",
+  "permissionMode": "acceptEdits",
+  "confirmed": {},
+  "checks": {
+    "exitCode": 0,
+    "timedOut": false,
+    "batchValid": null,
+    "questions": 0,
+    "learnRounds": 0,
+    "guessed": null,
+    "typecheck": {
+      "ok": true,
+      "tail": ""
+    },
+    "test": {
+      "ok": true,
+      "tail": "RUN  v2.1.8 <repo>\n\n ✓ src/components/AlertBanner.spec.ts (1 test) 28ms\n ✓ src/components/TeamCard.spec.ts (1 test) 89ms\n ✓ src/components/TeamFilter.spec.ts (1 test) 50ms\n ✓ src/components/TrendBadge.spec.ts (1 test) 18ms\n\n Test Files  4 passed (4)\n      Tests  4 passed (4)\n   Start at  17:34:53\n   Duration  2.14s (transform 559ms, setup 0ms, collect 1.65s, tests 186ms, environment 1.72s, prepare 350ms)"
+    },
+    "profileWritten": false,
+    "conventionsWritten": false,
+    "changesFiles": [],
+    "claudeMdChanged": false,
+    "claudeMdImport": null
+  },
+  "stats": {
+    "turns": 9,
+    "costUsd": 0.2805318,
+    "durationSeconds": 30,
+    "usage": {
+      "input": 14,
+      "output": 2900,
+      "cacheRead": 305299,
+      "cacheWrite": 20177
+    },
+    "resultSubtype": "success",
+    "isError": false
+  },
+  "skillListed": false,
+  "permissionDenials": [
+    {
+      "tool": "Bash",
+      "input": "{\"command\":\"for f in src/components/*.vue src/components/TeamFilter.spec.ts src/types.ts; do echo \\\"=== $f\\\"; cat \\\"$f\\\"; done; git log --oneline | head\",\"description\":\"Read components, a spec, and types\"}"
+    },
+    {
+      "tool": "Bash",
+      "input": "{\"command\":\"npx vitest run 2>&1 | tail -15; npx vue-tsc --noEmit 2>&1 | tail -15; git status --short\",\"description\":\"Run tests and typecheck\"}"
+    },
+    {
+      "tool": "Bash",
+      "input": "{\"command\":\"npm test\",\"description\":\"Run the test suite\"}"
+    }
+  ],
+  "toolErrors": [
+    "Exit code 1\n.gitignore\npackage-lock.json\npackage.json\nsrc/components/AlertBanner.spec.ts\nsrc/components/AlertBanner.vue\nsrc/components/DashboardHeader.vue\nsrc/components/DateRangeSelect.vue\nsrc/components/ExportButton.vue\nsrc/components/LoadingBar.vue\nsrc/components/MetricCard.vue\nsrc/components/Met",
+    "A variable in this command can't be checked before it runs",
+    "This Bash command contains multiple operations. The following parts require approval: npx vitest run 2>&1, tail -15; npx vue-tsc --noEmit 2>&1",
+    "This command requires approval"
+  ],
+  "toolUses": [
+    {
+      "tool": "Bash",
+      "detail": "git status --short && git ls-files | grep -v node_modules | head -100 && cat package.json 2>/dev/null; ls -a; cat CLAUDE.md 2>/dev/null"
+    },
+    {
+      "tool": "Bash",
+      "detail": "for f in src/components/*.vue src/components/TeamFilter.spec.ts src/types.ts; do echo \"=== $f\"; cat \"$f\"; done; git log --oneline | head"
+    },
+    {
+      "tool": "Bash",
+      "detail": "tail -n +1 src/components/*.vue src/components/TeamFilter.spec.ts src/types.ts; git log --oneline | head"
+    },
+    {
+      "tool": "Bash",
+      "detail": "cat src/components/AlertBanner.spec.ts src/components/TrendBadge.spec.ts vite.config.ts"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/src/components/TeamCard.vue"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/src/components/TeamCard.spec.ts"
+    },
+    {
+      "tool": "Bash",
+      "detail": "npx vitest run 2>&1 | tail -15; npx vue-tsc --noEmit 2>&1 | tail -15; git status --short"
+    },
+    {
+      "tool": "Bash",
+      "detail": "npm test"
+    }
+  ],
+  "note": "Graded against the rules learned in learn-dashboard-split (copied from after-learn-fresh-import), which this session never saw: it shows what the same prompt writes without them.",
+  "profile": "profile-before.json"
+}

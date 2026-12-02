@@ -1,0 +1,58 @@
+{
+  "about": "Which Vue habits only make sense once another is settled. Used by `profile.mjs frontier` to order the questions of /codeprint:codeprint learn. An entry with `option` gates one option of the habit; without it, the whole habit. `requires.option` is one option id or a list. While the required habit is open, the gated habit (or option) waits for a later round. Once the required habit is settled the other way, the gated habit is ruled out, or loses that option; a habit left with one option follows from the code and is not asked.",
+  "dependencies": [
+    {
+      "habit": "vue.store-style",
+      "requires": { "habit": "vue.state-library", "option": "pinia" },
+      "why": "Setup stores and option stores are both Pinia; with Vuex there is nothing to choose."
+    },
+    {
+      "habit": "vue.props-declaration",
+      "requires": { "habit": "vue.component-api", "option": "script-setup" },
+      "why": "defineProps() exists only in <script setup>."
+    },
+    {
+      "habit": "vue.props-declaration",
+      "option": "type-based",
+      "requires": { "habit": "vue.script-lang", "option": "ts" },
+      "why": "Typed props need TypeScript."
+    },
+    {
+      "habit": "vue.emits-declaration",
+      "requires": { "habit": "vue.component-api", "option": "script-setup" },
+      "why": "defineEmits() exists only in <script setup>."
+    },
+    {
+      "habit": "vue.emits-declaration",
+      "option": "typed",
+      "requires": { "habit": "vue.script-lang", "option": "ts" },
+      "why": "Typed emits need TypeScript."
+    },
+    {
+      "habit": "vue.v-model",
+      "option": "define-model",
+      "requires": { "habit": "vue.component-api", "option": "script-setup" },
+      "why": "defineModel() exists only in <script setup>."
+    },
+    {
+      "habit": "vue.object-state",
+      "requires": { "habit": "vue.component-api", "option": ["script-setup", "define-component"] },
+      "why": "With the Options API, component state lives in data(), not in ref() or reactive()."
+    },
+    {
+      "habit": "vue.composable-extraction",
+      "requires": { "habit": "vue.component-api", "option": ["script-setup", "define-component"] },
+      "why": "Composables belong to the Composition API; Options API code shares logic other ways."
+    },
+    {
+      "habit": "vue.composable-state",
+      "requires": { "habit": "vue.component-api", "option": ["script-setup", "define-component"] },
+      "why": "Composables belong to the Composition API."
+    },
+    {
+      "habit": "vue.test-mount",
+      "requires": { "habit": "vue.test-library", "option": "test-utils" },
+      "why": "Testing Library always mounts fully; mount() against shallowMount() is a Vue Test Utils choice."
+    }
+  ]
+}

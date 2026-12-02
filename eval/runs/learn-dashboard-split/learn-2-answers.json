@@ -1,0 +1,40 @@
+{
+  "feature": "Learn your style",
+  "mode": "learn",
+  "round": 2,
+  "status": "submitted",
+  "elapsedSeconds": 0,
+  "answers": [
+    {
+      "id": "q1",
+      "habitId": "vue.error-reporting",
+      "trait": "reporting a failed action",
+      "kind": "pick",
+      "source": "pick",
+      "choice": 0,
+      "value": "error-state",
+      "label": "The error kept in state and shown next to the control",
+      "guess": {
+        "choice": 0,
+        "value": "error-state",
+        "label": "The error kept in state and shown next to the control"
+      }
+    },
+    {
+      "id": "q2",
+      "habitId": "vue.v-model",
+      "trait": "supporting v-model",
+      "kind": "pick",
+      "source": "pick",
+      "choice": 1,
+      "value": "define-model",
+      "label": "defineModel()",
+      "guess": {
+        "choice": 0,
+        "value": "prop-emit",
+        "label": "A modelValue prop and an update:modelValue event"
+      }
+    }
+  ],
+  "guessed": []
+}

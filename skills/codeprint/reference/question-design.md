@@ -90,7 +90,7 @@ Every question can also be skipped, and "Use best guesses for the rest" ends the
 | `questions[].guess` | yes for `pick` | Index of the best-guess option, 0 for the first. |
 | `style` | no | The "Your style so far" list. Leave it out and pass `--profile` instead; the scorer builds it. |
 
-A complete example is in `examples/vue-demo/batch.json`.
+A complete example is in `examples/vue-demo/batch.json`. A batch for `/codeprint:codeprint learn` adds `mode`, `round`, `excerptFrom` and `direction`: see [learn.md](learn.md#writing-a-question) and `examples/vue-demo/learn-batch.json`.
 
 ## The result
 

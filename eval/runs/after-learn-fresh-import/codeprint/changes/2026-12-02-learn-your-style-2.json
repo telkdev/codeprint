@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-02",
+  "feature": "Learn your style",
+  "cap": 4,
+  "edits": [
+    {
+      "op": "add",
+      "habitId": "vue.error-reporting",
+      "before": {
+        "status": "silent",
+        "choice": null,
+        "confidence": 0
+      },
+      "after": {
+        "status": "confirmed",
+        "choice": "error-state",
+        "confidence": 0.8
+      },
+      "reason": "chose \"Keep it in state and show it inline\"",
+      "sourceAnswerId": "q1"
+    },
+    {
+      "op": "add",
+      "habitId": "vue.v-model",
+      "before": {
+        "status": "silent",
+        "choice": null,
+        "confidence": 0
+      },
+      "after": {
+        "status": "confirmed",
+        "choice": "define-model",
+        "confidence": 0.8
+      },
+      "reason": "chose \"defineModel()\"",
+      "sourceAnswerId": "q2"
+    }
+  ],
+  "learned": [
+    "Now sure: when a user action fails, keep the error in state and show it next to the control.",
+    "Now sure: support v-model with defineModel()."
+  ]
+}

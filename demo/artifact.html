@@ -960,6 +960,10 @@ const DEFAULT_BUDGET = 5;
 const MAX_BUDGET = 10;
 const RATINGS = { 1: 'Not me', 2: 'Off', 3: 'Close', 4: "That's me" };
 const LANGS = ['vue', 'ts', 'js', 'html', 'css', 'text'];
+// `learn` asks in rounds, before anything is built: at most this many questions a round, and rounds.
+const LEARN_LIMITS = { questions: 5, rounds: 3 };
+// Where a learn question's code comes from: a file in the developer's repo and its lines.
+const EXCERPT_FROM = /^[^\s:]+:\d+-\d+$/;
 
 // Options should be real code for the feature, short enough to compare at a glance.
 const MIN_LINES = 5;
@@ -1006,6 +1010,13 @@ function validateBatch(batch) {
     return { ok: false, errors: ['batch must be a JSON object'], warnings };
   }
   if (!isText(batch.feature)) fail('feature: required, a short name for what is being built');
+  const mode = batch.mode ?? 'feature';
+  if (mode !== 'feature' && mode !== 'learn') fail('mode: must be "feature" or "learn"');
+  const learn = mode === 'learn';
+  if (learn && !(Number.isInteger(batch.round) && batch.round >= 1 && batch.round <= LEARN_LIMITS.rounds)) {
+    fail(`round: a learn batch needs its round, 1 to ${LEARN_LIMITS.rounds}`);
+  }
+  if (!learn && batch.round !== undefined) fail('round: only a learn batch has rounds');
 
   const budget = batch.budget ?? DEFAULT_BUDGET;
   if (!Number.isInteger(budget) || budget < 1 || budget > MAX_BUDGET) {
@@ -1019,6 +1030,9 @@ function validateBatch(batch) {
   if (Number.isInteger(budget) && batch.questions.length > budget) {
     fail(`questions: ${batch.questions.length} questions is over the budget of ${budget}; drop the ones that change the code least`);
   }
+  if (learn && batch.questions.length > LEARN_LIMITS.questions) {
+    fail(`questions: a learn round asks at most ${LEARN_LIMITS.questions}; keep the rest for the next round`);
+  }
 
   const seen = new Set();
   batch.questions.forEach((q, i) => {
@@ -1031,6 +1045,11 @@ function validateBatch(batch) {
     for (const field of ['habitId', 'title', 'why', 'affects', 'traitRevealed']) {
       if (!isText(q[field])) fail(`${at}.${field}: required, plain text`);
     }
+    if (learn && !(typeof q.excerptFrom === 'string' && EXCERPT_FROM.test(q.excerptFrom))) {
+      fail(`${at}.excerptFrom: a learn question shows the developer's own code; say where it is from, as path:from-to`);
+    }
+    if (q.direction !== undefined && typeof q.direction !== 'boolean') fail(`${at}.direction: must be true or false`);
+    if (!learn && q.direction) fail(`${at}.direction: only a learn question sets the direction for new code`);
     if (q.kind !== 'pick' && q.kind !== 'rate') {
       fail(`${at}.kind: must be "pick" or "rate"`);
       return;
@@ -1108,7 +1127,7 @@ function buildResult(batch, rawAnswers, { status = 'submitted', elapsedSeconds =
     const guessIndex = q.guess ?? 0;
     const guessOption = q.options[guessIndex];
     const guess = { choice: guessIndex, value: optionValue(guessOption), label: guessOption.label };
-    const base = { id: q.id, habitId: q.habitId, trait: q.traitRevealed, kind: q.kind };
+    const base = { id: q.id, habitId: q.habitId, trait: q.traitRevealed, kind: q.kind, ...(q.direction ? { direction: true } : {}) };
 
     const a = cleanAnswer(q, rawAnswers?.[q.id]);
     if (!a) return { ...base, source: 'guess', ...guess, guess };
@@ -1126,6 +1145,7 @@ function buildResult(batch, rawAnswers, { status = 'submitted', elapsedSeconds =
 
   return {
     feature: batch.feature,
+    ...(batch.mode === 'learn' ? { mode: 'learn', round: batch.round } : {}),
     status,
     elapsedSeconds: Math.round(elapsedSeconds),
     answers,
@@ -1133,7 +1153,7 @@ function buildResult(batch, rawAnswers, { status = 'submitted', elapsedSeconds =
   };
 }
 
-return { DEFAULT_BUDGET, MAX_BUDGET, RATINGS, LANGS, MAX_DIFFERING_SHARE, WHOLE_SHAPE, optionDifference, validateBatch, buildResult };
+return { DEFAULT_BUDGET, MAX_BUDGET, RATINGS, LANGS, LEARN_LIMITS, MAX_DIFFERING_SHARE, WHOLE_SHAPE, optionDifference, validateBatch, buildResult };
 })();
 
 modules['profile-core'] = (() => {
@@ -1352,6 +1372,8 @@ function applyOne(habit, answer) {
   }
 
   if (contradicted) detail += `; goes against "${optionLabel(habit, habit.choice)}", confidence lowered`;
+  // A learn question about a habit the code is mixed on decides new code only.
+  if (answer.direction && source !== 'guess') detail += `, for new code; existing code stays as it is`;
   return detail;
 }
 
@@ -1390,6 +1412,8 @@ function planEdits(profile, result, { catalog = {} } = {}) {
   const edits = [];
   (result.answers ?? []).forEach((answer, n) => {
     if (!answer.habitId) throw new Error('every answer needs a habitId');
+    // In learn nothing is built, so nothing needs a guess: a question left unanswered stays open.
+    if (result.mode === 'learn' && answer.source === 'guess') return;
     let habit = work.habits.find((h) => h.id === answer.habitId);
     const isNew = !habit;
     if (isNew) {
@@ -1446,7 +1470,7 @@ function applyEdits(profile, edits, result, { date, feature = result.feature ?? 
     }
     if (edit.option) ensureOption(habit, edit.option.id, edit.option.label);
     Object.assign(habit, edit.after);
-    habit.history.push({ date, feature, source: cause.source, detail: edit.reason });
+    habit.history.push({ date, feature, source: cause.source, detail: edit.reason, ...(cause.direction && cause.source !== 'guess' ? { direction: true } : {}) });
   });
 
   next.updated = date;
@@ -1476,7 +1500,7 @@ function learnedLines(edits, profile) {
 // --- conventions.md ---------------------------------------------------------
 
 // Said in conventions.md when the code settles nothing yet.
-const NOTHING_SETTLED = 'The code does not show one clear way for any habit yet, so there is nothing to follow from it. codeprint asks about these habits when a feature touches them.';
+const NOTHING_SETTLED = 'The code does not show one clear way for any habit yet, so there is nothing to follow from it. The developer can settle them with /codeprint:codeprint learn; otherwise codeprint asks when a feature touches them.';
 
 const MAX_EXAMPLE_LINES = 30; // examples should be far shorter; this only stops a runaway
 const level = (c) => (c >= 0.8 ? 'high' : c >= 0.55 ? 'medium' : 'low');
@@ -1493,7 +1517,7 @@ function basis(habit) {
   if (habit.status === 'consistent') {
     return `from your code, ${habit.evidence.counts[habit.choice] ?? 0} of ${exampleCount(habit)} files`;
   }
-  if (habit.status === 'confirmed') return 'confirmed by you';
+  if (habit.status === 'confirmed') return lastAnswer(habit)?.direction ? 'confirmed by you for new code; existing code is mixed and stays as it is' : 'confirmed by you';
   if (habit.status === 'split') return 'your code is mixed';
   return 'best guess, not confirmed';
 }
@@ -1612,7 +1636,7 @@ function rememberStageLine(result) {
   const confirmed = answers.filter((a) => ['pick', 'own', 'review'].includes(a.source) || (a.source === 'rate' && a.rating >= 3)).length;
   const ruledOut = answers.filter((a) => a.source === 'rate' && a.rating <= 2).length;
   const guessed = answers.filter((a) => a.source === 'guess').length;
-  const parts = [`${confirmed} confirmed`, ...(ruledOut ? [`${ruledOut} ruled out`] : []), `${guessed} still a guess`];
+  const parts = [`${confirmed} confirmed`, ...(ruledOut ? [`${ruledOut} ruled out`] : []), result.mode === 'learn' ? `${guessed} left open` : `${guessed} still a guess`];
   return `D · Remember — ${parts.join(', ')}; see .codeprint/conventions.md`;
 }
 
@@ -1643,7 +1667,9 @@ function scanHint(profile, { isOpen = () => true } = {}) {
     n('guessed') && `${n('guessed')} still a guess`,
     n('rejected') && `${n('rejected')} with an option ruled out`,
   ].filter(Boolean);
-  return `${plural(open.length, 'habit')} ${open.length === 1 ? 'is' : 'are'} still open (${parts.join(', ')}). codeprint asks about them when a feature touches them.`;
+  const asked = Math.min(open.length, 15);
+  const time = asked * 30 <= 60 ? 'about a minute' : `about ${Math.round((asked * 30) / 60)} minutes`;
+  return `${plural(open.length, 'habit')} ${open.length === 1 ? 'is' : 'are'} still open (${parts.join(', ')}). To settle ${open.length === 1 ? 'it' : 'them'} now, run /codeprint:codeprint learn (${time}); otherwise codeprint asks when a feature touches ${open.length === 1 ? 'it' : 'them'}.`;
 }
 
 // --- A plain overview, for Claude and for `/codeprint:codeprint profile` ----
@@ -1899,6 +1925,8 @@ const STAGES = [
   ['C', 'Build'],
   ['D', 'Remember'],
 ];
+// Learning your style before anything is built has no C: nothing is built.
+const LEARN_STAGES = STAGES.filter(([letter]) => letter !== 'C');
 const GROUPS = [
   ['known', 'Settled in your code'],
   ['confirmed', 'Confirmed by you'],
@@ -1920,12 +1948,12 @@ function h(tag, attrs = {}, ...children) {
 const key = (label) => h('kbd', {}, label);
 
 /** A · Read ✓  B · Ask  C · Build  D · Remember, with the current stage marked. */
-function stageStrip(current) {
-  const at = STAGES.findIndex(([letter]) => letter === current);
+function stageStrip(current, stages = STAGES) {
+  const at = stages.findIndex(([letter]) => letter === current);
   return h(
     'ol',
     { class: 'stages', 'aria-label': 'Stages' },
-    STAGES.map(([letter, name], i) =>
+    stages.map(([letter, name], i) =>
       h(
         'li',
         { class: i < at ? 'stage is-past' : i === at ? 'stage is-current' : 'stage', 'aria-current': i === at ? 'step' : null },
@@ -1992,6 +2020,8 @@ function mount(root, transport) {
   let revealTimer = null;
 
   const questions = () => state.batch.questions;
+  // In learn mode nothing is built, so nothing is guessed: a skipped question stays open.
+  const learning = () => state.batch.mode === 'learn';
   const current = () => questions()[state.index] ?? null;
   const guessOf = (q) => q.options[q.guess ?? 0];
   const isAnswered = (q) => Boolean(state.answers[q.id]);
@@ -2030,7 +2060,8 @@ function mount(root, transport) {
   }
 
   function skip(q) {
-    answer(q, { source: 'guess' }, `Going with the best guess: ${midSentence(guessOf(q).label)}. You can correct it later.`);
+    if (learning()) answer(q, { source: 'guess' }, 'Left open. Nothing is saved for this one; it can come up again when a feature needs it.');
+    else answer(q, { source: 'guess' }, `Going with the best guess: ${midSentence(guessOf(q).label)}. You can correct it later.`);
   }
 
   function useOwn(q, text) {
@@ -2071,9 +2102,11 @@ function mount(root, transport) {
     const seconds = left * SECONDS_PER_QUESTION;
     const time = seconds <= 30 ? 'under a minute' : `about ${Math.round(seconds / 60)} minute${Math.round(seconds / 60) === 1 ? '' : 's'}`;
 
-    let status = `Question ${state.index + 1} of ${total}`;
+    const { round: roundNumber } = state.batch;
+    const round = learning() ? `Round ${roundNumber} of up to 3 · ` : '';
+    let status = `${round}Question ${state.index + 1} of ${total}`;
     if (state.phase === 'done') status = 'Sent';
-    else if (onSummary) status = `${total} of ${total} done`;
+    else if (onSummary) status = `${round}${total} of ${total} done`;
     else if (left > 0) status += ` · ${time}`;
 
     return h(
@@ -2083,10 +2116,10 @@ function mount(root, transport) {
         'div',
         { class: 'head-top' },
         h('span', { class: 'brand' }, 'codeprint'),
-        stageStrip(state.phase === 'done' ? 'C' : 'B'),
+        learning() ? stageStrip(state.phase === 'done' ? 'D' : 'B', LEARN_STAGES) : stageStrip(state.phase === 'done' ? 'C' : 'B'),
         transport.demo && h('span', { class: 'demo-tag' }, 'Demo · example data, nothing is sent'),
       ),
-      h('p', { class: 'feature' }, h('span', { class: 'feature-label' }, 'Building'), state.batch.feature),
+      h('p', { class: 'feature' }, h('span', { class: 'feature-label' }, learning() ? 'Learning' : 'Building'), state.batch.feature),
       h(
         'div',
         { class: 'head-bar' },
@@ -2096,14 +2129,14 @@ function mount(root, transport) {
           questions().map((q, i) => {
             const a = state.answers[q.id];
             const cls = ['step', a && (a.source === 'guess' ? 'is-guess' : 'is-done'), i === state.index && 'is-current'].filter(Boolean).join(' ');
-            const what = a ? (a.source === 'guess' ? 'best guess' : 'answered') : 'not answered';
+            const what = a ? (a.source === 'guess' ? (learning() ? 'left open' : 'best guess') : 'answered') : 'not answered';
             return h('li', { class: cls }, h('span', { class: 'sr' }, `Question ${i + 1}: ${what}`));
           }),
         ),
         h('span', { class: 'status' }, status),
         state.phase === 'asking' &&
           left > 0 &&
-          h('button', { class: 'btn btn-quiet rest', type: 'button', onclick: guessTheRest }, 'Use best guesses for the rest'),
+          h('button', { class: 'btn btn-quiet rest', type: 'button', onclick: guessTheRest }, learning() ? 'Stop here, leave the rest open' : 'Use best guesses for the rest'),
       ),
     );
   }
@@ -2230,7 +2263,7 @@ function mount(root, transport) {
           key('E'),
           a?.source === 'own' ? 'Edit my version' : 'Write my own',
         ),
-        h('button', { class: 'btn', type: 'button', 'data-key': 'S', onclick: () => skip(q) }, key('S'), 'Skip, use best guess'),
+        h('button', { class: 'btn', type: 'button', 'data-key': 'S', onclick: () => skip(q) }, key('S'), learning() ? 'Skip, leave it open' : 'Skip, use best guess'),
         h(
           'button',
           { class: 'btn btn-quiet back', type: 'button', disabled: state.index === 0, onclick: () => goTo(state.index - 1) },
@@ -2252,6 +2285,8 @@ function mount(root, transport) {
         h('dd', {}, q.why),
         h('dt', {}, 'What it changes'),
         h('dd', {}, q.affects),
+        q.direction && h('dt', {}, 'Your existing code'),
+        q.direction && h('dd', {}, 'Stays as it is. This decides only what new code does.'),
       ),
       a?.source === 'own' && !state.editing && h('p', { class: 'own-saved' }, 'You wrote your own version for this one.'),
       h(
@@ -2266,7 +2301,7 @@ function mount(root, transport) {
 
   function answerText(q) {
     const a = state.answers[q.id];
-    if (!a || a.source === 'guess') return ['Best guess', guessOf(q).label];
+    if (!a || a.source === 'guess') return learning() ? ['Left open', 'nothing saved'] : ['Best guess', guessOf(q).label];
     if (a.source === 'own') return ['Your own version', `${a.text.trim().split('\n').length} lines you wrote`];
     if (a.source === 'rate') return [`Rated ${a.rating} of 4`, `${RATING_LABELS[a.rating - 1]}: ${q.options[0].label}`];
     return ['You chose', q.options[a.choice].label];
@@ -2284,7 +2319,11 @@ function mount(root, transport) {
         'p',
         { class: 'lede' },
         `${answered} answered by you`,
-        left > 0 ? `, ${left} left to Claude's best guess. Guesses are listed again when the feature is done, and you can correct them then.` : '.',
+        left > 0
+          ? learning()
+            ? `, ${left} left open. Nothing is guessed: an open habit can come up again when a feature needs it.`
+            : `, ${left} left to Claude's best guess. Guesses are listed again when the feature is done, and you can correct them then.`
+          : '.',
       ),
       state.error && h('p', { class: 'error', role: 'alert' }, state.error),
       h(
@@ -2292,7 +2331,7 @@ function mount(root, transport) {
         { class: 'answers' },
         questions().map((q, i) => {
           const [how, what] = answerText(q);
-          const guessed = how === 'Best guess';
+          const guessed = how === 'Best guess' || how === 'Left open';
           return h(
             'li',
             { class: guessed ? 'is-guess' : null },
@@ -2314,6 +2353,19 @@ function mount(root, transport) {
   /** What happens after this page: stages C and D, in one line each. */
   function nextSteps() {
     const guessed = questions().filter((q) => !isAnswered(q) || state.answers[q.id].source === 'guess').length;
+    if (learning()) {
+      return h(
+        'ol',
+        { class: 'next' },
+        h(
+          'li',
+          {},
+          h('b', {}, 'D · Remember'),
+          ` What you confirmed goes into .codeprint/conventions.md as small edits, each tied to your answer. Claude writes new code that way from now on; existing code is left as it is.${guessed ? ` ${guessed === 1 ? 'The question you skipped stays' : `The ${guessed} questions you skipped stay`} open.` : ''}`,
+        ),
+        state.batch.round < 3 && h('li', {}, h('b', {}, 'B · Ask'), ' If your answers open up more of your style, Claude asks one more short round. You can stop at any time.'),
+      );
+    }
     return h(
       'ol',
       { class: 'next' },
@@ -2362,6 +2414,7 @@ function mount(root, transport) {
       item.current = state.phase === 'asking' && i === state.index;
       const a = state.answers[q.id];
       if (!a) return;
+      if (a.source === 'guess' && learning()) return;
       if (a.source === 'guess') {
         Object.assign(item, { group: 'guessing', choice: guessOf(q).label, confidence: Math.max(item.confidence, 0.4), evidence: 'best guess, not confirmed' });
       } else if (a.source === 'own') {

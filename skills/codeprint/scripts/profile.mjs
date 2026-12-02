@@ -9,6 +9,15 @@
 //   profile.mjs example    --profile <file> --habit <id> --file <path> --lines <from-to> [--write]
 //   profile.mjs open       --profile <file> --files <path,...> [--feature <request>]
 //   profile.mjs claude-md  --profile <file> [--add | --decline] [--file CLAUDE.md]
+//   profile.mjs frontier   --profile <file> [--round <n>] [--asked <id,...>]
+//   profile.mjs excerpt    --profile <file> --habit <id> [--scan <file>]
+//
+// `frontier` and `excerpt` are for /codeprint:codeprint learn (reference/learn.md).
+// `frontier` lists the questions for one round: open habits whose prerequisites
+// (stacks/vue-deps.json) are settled, ranked, at most 5, and nothing after round 3.
+// Round 1 keeps a copy of the profile as it stood in <profile dir>/tmp/learn-start.json,
+// so a session can be checked afterwards. `excerpt` prints a few line ranges of the
+// developer's own code that show a habit, for the question to be written from.
 //
 // `render --out` says what it saved; with --hint it adds the one line a scan ends
 // with when habits are still open (the wording lives here so it never drifts).
@@ -44,7 +53,9 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { CATALOG } from './scan-vue.mjs';
+import { CATALOG, scanVue } from './scan-vue.mjs';
+import { excerpts, frontier, frontierReport, learnable } from './learn.mjs';
+import { loadDeps } from './stack-deps.mjs';
 import { applyEdits, conventionsCounts, editCap, learnedLines, mergeScan, planEdits, profileOverview, readStageLine, rememberStageLine, renderConventions, scanHint } from './profile-core.mjs';
 import { openHabits, openReport } from './touches.mjs';
 
@@ -56,7 +67,9 @@ const USAGE = `Usage:
   profile.mjs read       --profile <file> --habit <id> --counts <option=n,...> [--examples <file,...>] [--title <text>] [--write]
   profile.mjs example    --profile <file> --habit <id> --file <path> --lines <from-to> [--write]
   profile.mjs open       --profile <file> --files <path,...> [--feature <request>]
-  profile.mjs claude-md  --profile <file> [--add | --decline] [--file CLAUDE.md]`;
+  profile.mjs claude-md  --profile <file> [--add | --decline] [--file CLAUDE.md]
+  profile.mjs frontier   --profile <file> [--round <n>] [--asked <id,...>]
+  profile.mjs excerpt    --profile <file> --habit <id> [--scan <file>]`;
 
 /** .codeprint/ paths are relative to the repo root; from a subfolder they would point nowhere. */
 function checkRoot(paths) {
@@ -122,6 +135,13 @@ function apply(values, existing, date) {
   const learned = learnedLines(edits, profile);
   const changes = { date, feature, cap: editCap(result), edits, learned };
 
+  // A learn round where nothing was answered saves nothing at all: no guesses, no empty change file.
+  if (result.mode === 'learn' && edits.length === 0) {
+    const nobody = (result.answers ?? []).every((a) => a.source === 'guess');
+    process.stdout.write(`${rememberStageLine(result)}\n\n${nobody ? 'Nobody answered in this round, so nothing new was saved. Nothing is guessed: the habits stay open.' : 'Nothing new: the answers matched what was already known. Nothing was saved.'}\n`);
+    return;
+  }
+
   if (!values.write) {
     process.stdout.write(`${JSON.stringify({ changes, profile }, null, 2)}\n`);
     return;
@@ -175,6 +195,56 @@ function claudeMd(values, profile) {
       `Nobody to answer: run neither. Say that the rules take effect in new sessions once ${file} has the line ${IMPORT_LINE}, and that they can add it themselves or say yes the next time codeprint runs.\n`,
     );
   }
+}
+
+// Where to look when no file shows a habit yet: files of the kind it would appear in.
+const SOURCE_HABITS = new Set(['vue.composable-extraction', 'vue.composable-state', 'vue.store-style', 'vue.state-library', 'vue.object-state', 'vue.async-style', 'vue.fetch-location', 'vue.loading-state', 'vue.error-reporting', 'vue.derived-state', 'vue.early-return', 'vue.comments', 'vue.auto-imports', 'vue.import-style']);
+const fallbackHabits = (id) => (id.startsWith('vue.test-') ? ['vue.test-naming'] : SOURCE_HABITS.has(id) ? ['vue.fetch-location', 'vue.async-style', 'vue.import-style'] : ['vue.component-api']);
+
+/** Line ranges of the developer's own code that show a habit, for a learn question. */
+function printExcerpts(values, profile) {
+  if (!profile) throw new Error(`no profile at ${values.profile}; run merge-scan first`);
+  if (!values.habit) throw new Error('excerpt needs --habit');
+  const scanPath = values.scan ?? join(dirname(values.profile), 'tmp', 'scan.json');
+  // The scan lists example files for every option; the profile keeps only the leading one's.
+  const scan = existsSync(scanPath) ? readJson(scanPath, 'scan') : scanVue('.');
+  const examplesOf = (id) => {
+    const found = scan.habits?.find((h) => h.id === id);
+    const fromScan = Object.entries(found?.examples ?? {}).flatMap(([option, paths]) => paths.map((path) => ({ path, option })));
+    const habit = profile.habits.find((h) => h.id === id);
+    const fromProfile = (habit?.evidence?.examples ?? []).map((path) => ({ path, option: habit.choice ?? undefined }));
+    return [...fromScan, ...fromProfile];
+  };
+  let candidates = examplesOf(values.habit);
+  const fallback = candidates.length === 0;
+  if (fallback) candidates = fallbackHabits(values.habit).flatMap((id) => examplesOf(id).map((c) => ({ path: c.path })));
+  const seen = new Set();
+  const files = candidates.filter((c) => !seen.has(c.path) && seen.add(c.path) && existsSync(c.path)).map((c) => ({ ...c, src: readFileSync(c.path, 'utf8') }));
+  const found = excerpts(values.habit, files, { fallback });
+  const habit = profile.habits.find((h) => h.id === values.habit) ?? { title: CATALOG[values.habit]?.title ?? values.habit, options: CATALOG[values.habit]?.options ?? [] };
+  const label = (option) => habit.options?.find((o) => o.id === option)?.label ?? option;
+  const out = [`Excerpts for ${values.habit} (${habit.title}).`];
+  out.push(fallback
+    ? 'No file shows this habit yet. These are files of the kind it would appear in: write the question\'s code in their style, and give the one you started from as "excerptFrom".'
+    : 'Pick one and trim it to the 5-25 lines that show the habit. One option keeps it as it is; the other changes only this habit. Give its path:from-to as "excerptFrom".');
+  out.push('');
+  if (!found.length) out.push('Nothing found to show. Read a file of the kind this habit lives in and take 5-25 lines from it yourself.');
+  for (const e of found) {
+    const lang = LANG[e.path.slice(e.path.lastIndexOf('.'))] ?? '';
+    out.push(`${e.path}:${e.from}-${e.to}${e.option && !fallback ? ` (shows "${label(e.option)}")` : ''}`, `\`\`\`${lang}`, e.code, '```', '');
+  }
+  process.stdout.write(`${out.join('\n').trimEnd()}\n`);
+}
+
+/** The questions for one round of learn. Round 1 keeps a copy of the profile it started from. */
+function printFrontier(values, profile) {
+  if (!profile) throw new Error(`no profile at ${values.profile}; run merge-scan first`);
+  const round = values.round === undefined ? 1 : Number(values.round);
+  if (!Number.isInteger(round) || round < 1) throw new Error('--round must be 1, 2 or 3');
+  const asked = (values.asked ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+  const result = frontier(profile, loadDeps(), { round, asked, catalog: CATALOG });
+  if (round === 1) save(join(dirname(values.profile), 'tmp', 'learn-start.json'), `${JSON.stringify(profile, null, 2)}\n`);
+  process.stdout.write(frontierReport(result));
 }
 
 const MAX_EXAMPLE_LINES = 8;
@@ -249,6 +319,8 @@ function main(argv) {
       file: { type: 'string' },
       lines: { type: 'string' },
       own: { type: 'string' },
+      round: { type: 'string' },
+      asked: { type: 'string' },
       files: { type: 'string' },
       out: { type: 'string' },
       hint: { type: 'boolean', default: false },
@@ -281,7 +353,7 @@ function main(argv) {
     }
     save(values.out, text);
     const { rules, tentative, avoid } = conventionsCounts(profile);
-    const hint = values.hint ? scanHint(profile) : null;
+    const hint = values.hint ? scanHint(profile, { isOpen: learnable(profile, loadDeps(), CATALOG) }) : null;
     process.stdout.write(`Saved ${values.out}: ${rules} rule${rules === 1 ? '' : 's'}, ${tentative} tentative${avoid ? `, ${avoid} to avoid` : ''}.\n${hint ? `${hint}\n` : ''}`);
     return;
   }
@@ -295,6 +367,8 @@ function main(argv) {
   }
   if (command === 'example') return setExample(values, existing, date);
   if (command === 'claude-md') return claudeMd(values, existing);
+  if (command === 'frontier') return printFrontier(values, existing);
+  if (command === 'excerpt') return printExcerpts(values, existing);
   if (command !== 'merge-scan' && command !== 'read') throw new Error(`unknown command "${command ?? ''}"\n\n${USAGE}`);
   let next;
   let scan = null;

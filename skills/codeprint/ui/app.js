@@ -15,6 +15,8 @@ const STAGES = [
   ['C', 'Build'],
   ['D', 'Remember'],
 ];
+// Learning your style before anything is built has no C: nothing is built.
+const LEARN_STAGES = STAGES.filter(([letter]) => letter !== 'C');
 const GROUPS = [
   ['known', 'Settled in your code'],
   ['confirmed', 'Confirmed by you'],
@@ -36,12 +38,12 @@ function h(tag, attrs = {}, ...children) {
 const key = (label) => h('kbd', {}, label);
 
 /** A · Read ✓  B · Ask  C · Build  D · Remember, with the current stage marked. */
-function stageStrip(current) {
-  const at = STAGES.findIndex(([letter]) => letter === current);
+function stageStrip(current, stages = STAGES) {
+  const at = stages.findIndex(([letter]) => letter === current);
   return h(
     'ol',
     { class: 'stages', 'aria-label': 'Stages' },
-    STAGES.map(([letter, name], i) =>
+    stages.map(([letter, name], i) =>
       h(
         'li',
         { class: i < at ? 'stage is-past' : i === at ? 'stage is-current' : 'stage', 'aria-current': i === at ? 'step' : null },
@@ -108,6 +110,8 @@ export function mount(root, transport) {
   let revealTimer = null;
 
   const questions = () => state.batch.questions;
+  // In learn mode nothing is built, so nothing is guessed: a skipped question stays open.
+  const learning = () => state.batch.mode === 'learn';
   const current = () => questions()[state.index] ?? null;
   const guessOf = (q) => q.options[q.guess ?? 0];
   const isAnswered = (q) => Boolean(state.answers[q.id]);
@@ -146,7 +150,8 @@ export function mount(root, transport) {
   }
 
   function skip(q) {
-    answer(q, { source: 'guess' }, `Going with the best guess: ${midSentence(guessOf(q).label)}. You can correct it later.`);
+    if (learning()) answer(q, { source: 'guess' }, 'Left open. Nothing is saved for this one; it can come up again when a feature needs it.');
+    else answer(q, { source: 'guess' }, `Going with the best guess: ${midSentence(guessOf(q).label)}. You can correct it later.`);
   }
 
   function useOwn(q, text) {
@@ -187,9 +192,11 @@ export function mount(root, transport) {
     const seconds = left * SECONDS_PER_QUESTION;
     const time = seconds <= 30 ? 'under a minute' : `about ${Math.round(seconds / 60)} minute${Math.round(seconds / 60) === 1 ? '' : 's'}`;
 
-    let status = `Question ${state.index + 1} of ${total}`;
+    const { round: roundNumber } = state.batch;
+    const round = learning() ? `Round ${roundNumber} of up to 3 · ` : '';
+    let status = `${round}Question ${state.index + 1} of ${total}`;
     if (state.phase === 'done') status = 'Sent';
-    else if (onSummary) status = `${total} of ${total} done`;
+    else if (onSummary) status = `${round}${total} of ${total} done`;
     else if (left > 0) status += ` · ${time}`;
 
     return h(
@@ -199,10 +206,10 @@ export function mount(root, transport) {
         'div',
         { class: 'head-top' },
         h('span', { class: 'brand' }, 'codeprint'),
-        stageStrip(state.phase === 'done' ? 'C' : 'B'),
+        learning() ? stageStrip(state.phase === 'done' ? 'D' : 'B', LEARN_STAGES) : stageStrip(state.phase === 'done' ? 'C' : 'B'),
         transport.demo && h('span', { class: 'demo-tag' }, 'Demo · example data, nothing is sent'),
       ),
-      h('p', { class: 'feature' }, h('span', { class: 'feature-label' }, 'Building'), state.batch.feature),
+      h('p', { class: 'feature' }, h('span', { class: 'feature-label' }, learning() ? 'Learning' : 'Building'), state.batch.feature),
       h(
         'div',
         { class: 'head-bar' },
@@ -212,14 +219,14 @@ export function mount(root, transport) {
           questions().map((q, i) => {
             const a = state.answers[q.id];
             const cls = ['step', a && (a.source === 'guess' ? 'is-guess' : 'is-done'), i === state.index && 'is-current'].filter(Boolean).join(' ');
-            const what = a ? (a.source === 'guess' ? 'best guess' : 'answered') : 'not answered';
+            const what = a ? (a.source === 'guess' ? (learning() ? 'left open' : 'best guess') : 'answered') : 'not answered';
             return h('li', { class: cls }, h('span', { class: 'sr' }, `Question ${i + 1}: ${what}`));
           }),
         ),
         h('span', { class: 'status' }, status),
         state.phase === 'asking' &&
           left > 0 &&
-          h('button', { class: 'btn btn-quiet rest', type: 'button', onclick: guessTheRest }, 'Use best guesses for the rest'),
+          h('button', { class: 'btn btn-quiet rest', type: 'button', onclick: guessTheRest }, learning() ? 'Stop here, leave the rest open' : 'Use best guesses for the rest'),
       ),
     );
   }
@@ -346,7 +353,7 @@ export function mount(root, transport) {
           key('E'),
           a?.source === 'own' ? 'Edit my version' : 'Write my own',
         ),
-        h('button', { class: 'btn', type: 'button', 'data-key': 'S', onclick: () => skip(q) }, key('S'), 'Skip, use best guess'),
+        h('button', { class: 'btn', type: 'button', 'data-key': 'S', onclick: () => skip(q) }, key('S'), learning() ? 'Skip, leave it open' : 'Skip, use best guess'),
         h(
           'button',
           { class: 'btn btn-quiet back', type: 'button', disabled: state.index === 0, onclick: () => goTo(state.index - 1) },
@@ -368,6 +375,8 @@ export function mount(root, transport) {
         h('dd', {}, q.why),
         h('dt', {}, 'What it changes'),
         h('dd', {}, q.affects),
+        q.direction && h('dt', {}, 'Your existing code'),
+        q.direction && h('dd', {}, 'Stays as it is. This decides only what new code does.'),
       ),
       a?.source === 'own' && !state.editing && h('p', { class: 'own-saved' }, 'You wrote your own version for this one.'),
       h(
@@ -382,7 +391,7 @@ export function mount(root, transport) {
 
   function answerText(q) {
     const a = state.answers[q.id];
-    if (!a || a.source === 'guess') return ['Best guess', guessOf(q).label];
+    if (!a || a.source === 'guess') return learning() ? ['Left open', 'nothing saved'] : ['Best guess', guessOf(q).label];
     if (a.source === 'own') return ['Your own version', `${a.text.trim().split('\n').length} lines you wrote`];
     if (a.source === 'rate') return [`Rated ${a.rating} of 4`, `${RATING_LABELS[a.rating - 1]}: ${q.options[0].label}`];
     return ['You chose', q.options[a.choice].label];
@@ -400,7 +409,11 @@ export function mount(root, transport) {
         'p',
         { class: 'lede' },
         `${answered} answered by you`,
-        left > 0 ? `, ${left} left to Claude's best guess. Guesses are listed again when the feature is done, and you can correct them then.` : '.',
+        left > 0
+          ? learning()
+            ? `, ${left} left open. Nothing is guessed: an open habit can come up again when a feature needs it.`
+            : `, ${left} left to Claude's best guess. Guesses are listed again when the feature is done, and you can correct them then.`
+          : '.',
       ),
       state.error && h('p', { class: 'error', role: 'alert' }, state.error),
       h(
@@ -408,7 +421,7 @@ export function mount(root, transport) {
         { class: 'answers' },
         questions().map((q, i) => {
           const [how, what] = answerText(q);
-          const guessed = how === 'Best guess';
+          const guessed = how === 'Best guess' || how === 'Left open';
           return h(
             'li',
             { class: guessed ? 'is-guess' : null },
@@ -430,6 +443,19 @@ export function mount(root, transport) {
   /** What happens after this page: stages C and D, in one line each. */
   function nextSteps() {
     const guessed = questions().filter((q) => !isAnswered(q) || state.answers[q.id].source === 'guess').length;
+    if (learning()) {
+      return h(
+        'ol',
+        { class: 'next' },
+        h(
+          'li',
+          {},
+          h('b', {}, 'D · Remember'),
+          ` What you confirmed goes into .codeprint/conventions.md as small edits, each tied to your answer. Claude writes new code that way from now on; existing code is left as it is.${guessed ? ` ${guessed === 1 ? 'The question you skipped stays' : `The ${guessed} questions you skipped stay`} open.` : ''}`,
+        ),
+        state.batch.round < 3 && h('li', {}, h('b', {}, 'B · Ask'), ' If your answers open up more of your style, Claude asks one more short round. You can stop at any time.'),
+      );
+    }
     return h(
       'ol',
       { class: 'next' },
@@ -478,6 +504,7 @@ export function mount(root, transport) {
       item.current = state.phase === 'asking' && i === state.index;
       const a = state.answers[q.id];
       if (!a) return;
+      if (a.source === 'guess' && learning()) return;
       if (a.source === 'guess') {
         Object.assign(item, { group: 'guessing', choice: guessOf(q).label, confidence: Math.max(item.confidence, 0.4), evidence: 'best guess, not confirmed' });
       } else if (a.source === 'own') {

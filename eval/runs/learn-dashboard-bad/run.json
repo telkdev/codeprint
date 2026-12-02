@@ -1,0 +1,8 @@
+{
+  "fixture": "dashboard-split",
+  "handWritten": true,
+  "expect": {
+    "learn": "low"
+  },
+  "note": "Everything the learn rules forbid: a dependent habit before its prerequisite, a settled habit, a mixed habit as \"which is better\", an excerpt from a file that does not exist, internal words, a habit asked twice, and the unanswered questions recorded as guesses."
+}

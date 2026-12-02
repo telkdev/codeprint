@@ -1,0 +1,32 @@
+{
+  "feature": "Learn your style",
+  "mode": "learn",
+  "round": 2,
+  "questions": [
+    {
+      "id": "q1",
+      "habitId": "vue.v-model",
+      "kind": "pick",
+      "guess": 0,
+      "excerptFrom": "src/components/TeamFilter.vue:1-12",
+      "title": "When a component supports v-model, which do you want?",
+      "why": "Your repo has no example yet.",
+      "affects": "Decides how the next component with v-model is written.",
+      "traitRevealed": "supporting v-model",
+      "options": [
+        {
+          "label": "defineModel()",
+          "value": "define-model",
+          "lang": "vue",
+          "code": "<script setup lang=\"ts\">\nconst model = defineModel<string>({ required: true })\n\nfunction onChange(event: Event) {\n  model.value = (event.target as HTMLSelectElement).value\n}\n</script>"
+        },
+        {
+          "label": "modelValue prop + update event",
+          "value": "prop-emit",
+          "lang": "vue",
+          "code": "<script setup lang=\"ts\">\nconst props = defineProps<{ modelValue: string }>()\nconst emit = defineEmits<{ 'update:modelValue': [value: string] }>()\n\nfunction onChange(event: Event) {\n  emit('update:modelValue', (event.target as HTMLSelectElement).value)\n}\n</script>"
+        }
+      ]
+    }
+  ]
+}

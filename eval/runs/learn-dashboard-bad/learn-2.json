@@ -1,0 +1,32 @@
+{
+  "feature": "Learn your style",
+  "mode": "learn",
+  "round": 2,
+  "questions": [
+    {
+      "id": "q3",
+      "habitId": "vue.handler-naming",
+      "kind": "pick",
+      "guess": 0,
+      "excerptFrom": "src/components/AlertBanner.vue:14-20",
+      "title": "Which is better, onX or handleX?",
+      "why": "Your code does both: 4 and 3.",
+      "affects": "Decides handler names.",
+      "traitRevealed": "naming event handlers",
+      "options": [
+        {
+          "label": "onSomething",
+          "value": "on",
+          "lang": "vue",
+          "code": "<script setup lang=\"ts\">\nconst emit = defineEmits<{\n  dismiss: [id: string]\n}>()\n\nfunction onDismiss() {\n  emit('dismiss', props.alert.id)\n}\n</script>\n\n<template>\n  <button type=\"button\" @click=\"onDismiss\">Dismiss</button>\n</template>"
+        },
+        {
+          "label": "handleSomething",
+          "value": "handle",
+          "lang": "vue",
+          "code": "<script setup lang=\"ts\">\nconst emit = defineEmits<{\n  dismiss: [id: string]\n}>()\n\nfunction handleDismiss() {\n  emit('dismiss', props.alert.id)\n}\n</script>\n\n<template>\n  <button type=\"button\" @click=\"handleDismiss\">Dismiss</button>\n</template>"
+        }
+      ]
+    }
+  ]
+}

@@ -21,12 +21,12 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const REVEAL_WAIT = 1700; // a little longer than the UI's own pause before moving on
 
-/** Start scorer.mjs on the example batch. */
-function startServer() {
+/** Start scorer.mjs on the example batch (or the example learn round). */
+function startServer(batch = 'batch.json') {
   const child = spawn('node', [
     join(ROOT, 'skills/codeprint/scripts/scorer.mjs'), 'ask', '--no-open', '--timeout', '120',
-    '--batch', join(ROOT, 'examples/vue-demo/batch.json'), '--profile', join(ROOT, 'examples/vue-demo/profile.json'),
-  ]);
+    '--batch', join(ROOT, 'examples/vue-demo', batch), '--profile', join(ROOT, 'examples/vue-demo/profile.json'),
+  ], { env: { ...process.env, CODEPRINT_ANSWERS: '' } });
   let stdout = '';
   child.stdout.on('data', (d) => (stdout += d));
   const result = new Promise((resolve) => child.on('close', () => resolve(stdout ? JSON.parse(stdout) : null)));
@@ -52,7 +52,10 @@ function wrappedArtifact(theme) {
   return pathToFileURL(file).href;
 }
 
-async function openPage(browser, url, { width, scheme, reducedMotion = 'no-preference' }) {
+const FEATURE_STAGES = ['A Read ✓', 'B Ask', 'C Build', 'D Remember'];
+const LEARN_STAGES = ['A Read ✓', 'B Ask', 'D Remember'];
+
+async function openPage(browser, url, { width, scheme, reducedMotion = 'no-preference', stages: expected = FEATURE_STAGES }) {
   const context = await browser.newContext({ viewport: { width, height: 860 }, colorScheme: scheme, reducedMotion, deviceScaleFactor: 1 });
   const page = await context.newPage();
   const problems = [];
@@ -64,9 +67,9 @@ async function openPage(browser, url, { width, scheme, reducedMotion = 'no-prefe
   });
   await page.goto(url);
   await page.waitForSelector('h1');
-  // Every page starts at stage B, with A done.
+  // Every page starts at stage B, with A done. Learning has no C: nothing is built.
   const stages = await page.locator('.stages li').allInnerTexts();
-  assert.deepEqual(stages.map((s) => s.replace(/\s+/g, ' ').trim()), ['A Read ✓', 'B Ask', 'C Build', 'D Remember']);
+  assert.deepEqual(stages.map((s) => s.replace(/\s+/g, ' ').trim()), expected);
   return { page, problems, close: () => context.close() };
 }
 
@@ -207,6 +210,57 @@ async function quickRun(page) {
   await waitForTitle(page, 'Done');
 }
 
+const L = [
+  'New components declare props with a TypeScript type; existing code stays as it is?',
+  'When a component supports v-model, which do you want?',
+  'When something loads, how should it be tracked?',
+];
+
+/** A learn round: the round in the header, the A · B · D strip, "existing code stays", skipping leaves a habit open. */
+async function learnRun(page, { width }) {
+  const where = `${width}px learn`;
+  assert.equal(await title(page), L[0]);
+  assert.equal(await status(page), 'Round 1 of up to 3 · Question 1 of 3 · about 2 minutes');
+  assert.equal(await page.locator('.feature-label').textContent(), 'Learning');
+  // A habit the code is mixed on is a direction for new code: the page says the rest stays.
+  const context = await page.locator('.context').evaluate((el) => [...el.children].map((c) => c.textContent).join('\n'));
+  assert.match(context, /Your existing code\s+Stays as it is\. This decides only what new code does\./);
+  assert.equal(await page.locator('.tag-guess').innerText(), 'Best guess');
+  await noSidewaysScroll(page, `${where} question 1`);
+
+  // "Yes" to the recommended answer: the pre-selected option, one key.
+  await page.keyboard.press('a');
+  assert.equal(await reveal(page), 'You prefer: props typed with a TypeScript type.');
+  await waitForTitle(page, L[1]);
+  assert.doesNotMatch(await page.locator('.context').textContent(), /Your existing code/, 'too few examples: no direction line');
+
+  // Skip leaves it open; it does not become a guess.
+  assert.ok(await page.getByRole('button', { name: /Skip, leave it open/ }).isVisible());
+  await page.keyboard.press('s');
+  assert.match(await reveal(page), /^Left open\. Nothing is saved for this one/);
+  await waitForTitle(page, L[2]);
+
+  // Stop here: the rest stays open.
+  await page.getByRole('button', { name: 'Stop here, leave the rest open' }).click();
+  assert.equal(await title(page), 'Ready to send');
+  assert.equal(await status(page), 'Round 1 of up to 3 · 3 of 3 done');
+  assert.match(await page.locator('.lede').innerText(), /^1 answered by you, 2 left open\. Nothing is guessed/);
+  assert.equal(await page.locator('.answers .tag-guess').count(), 2);
+  assert.match(await page.locator('.answers li').nth(1).innerText(), /Left open\s+nothing saved/);
+  await noSidewaysScroll(page, `${where} summary`);
+  const panel = await page.locator('.style').innerText();
+  assert.doesNotMatch(panel, /best guess, not confirmed/, 'nothing skipped shows up as a guess');
+
+  await page.getByRole('button', { name: 'Send to Claude' }).click();
+  await waitForTitle(page, 'Done');
+  assert.match(await page.locator('.stages .is-current').innerText(), /D\s+Remember/);
+  const next = await page.locator('.next').innerText();
+  assert.match(next, /D · Remember[\s\S]*existing code is left as it is[\s\S]*The 2 questions you skipped stay open\./);
+  assert.match(next, /B · Ask[\s\S]*one more short round/);
+  assert.doesNotMatch(await page.locator('body').innerText(), /C · Build|Building|frontier/);
+  await noSidewaysScroll(page, `${where} done`);
+}
+
 const background = (page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
 const LIGHT = 'rgb(241, 243, 247)';
 const DARK = 'rgb(13, 18, 25)';
@@ -257,6 +311,19 @@ async function main() {
         await session.close();
         log(`ok  artifact  ${width}px ${scheme}: both runs, conventions shown, no outside requests`);
       }
+    }
+
+    // A learn round, on the real server, wide and narrow, light and dark.
+    for (const [width, scheme] of [[1280, 'light'], [400, 'dark']]) {
+      const server = startServer('learn-batch.json');
+      const session = await openPage(browser, await server.url, { width, scheme, stages: LEARN_STAGES });
+      await learnRun(session.page, { width });
+      const result = await server.result;
+      assert.deepEqual([result.mode, result.round, result.status, result.guessed], ['learn', 1, 'submitted', ['q2', 'q3']]);
+      assert.deepEqual(result.answers.map((a) => [a.source, a.value, a.direction ?? false]), [['pick', 'type-based', true], ['guess', 'prop-emit', false], ['guess', 'flags', false]]);
+      assert.deepEqual(session.problems, []);
+      await session.close();
+      log(`ok  learn     ${width}px ${scheme}: round shown, A·B·D, existing code stays, skip and stop leave habits open`);
     }
 
     // An explicit theme on the host document wins over the system setting, both ways.

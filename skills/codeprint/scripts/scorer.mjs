@@ -13,6 +13,17 @@
 //
 // --out also writes the exit-0 result to a file (nothing is written on exit 1 or 2).
 //
+//   scorer.mjs answerer
+//
+// `answerer` says whether anyone can answer in a run where Claude has no way to ask
+// (no AskUserQuestion, as in claude -p): an answers file named by CODEPRINT_ANSWERS
+// stands in for the developer, or nobody can. /codeprint:codeprint learn checks it
+// first, so that with nobody there it writes nothing at all.
+//
+// A batch with "mode": "learn" is also checked against the profile (--profile) and
+// the habit dependency map: only open habits, prerequisites first, and a habit the
+// code is mixed on asked as the direction for new code.
+//
 // stdout: exactly one JSON object.
 //   exit 0  { status: "submitted" | "closed" | "timeout" | "unanswered", answers, guessed, elapsedSeconds }
 //           Unanswered questions are filled with the best guess, so the caller can always proceed.
@@ -34,6 +45,9 @@ import { validateBatch, buildResult } from './batch.mjs';
 import { answersFromFile } from './answers-file.mjs';
 import { styleSummary } from './profile-core.mjs';
 import { minutes } from './touches.mjs';
+import { checkLearnBatch } from './learn.mjs';
+import { loadDeps } from './stack-deps.mjs';
+import { CATALOG } from './scan-vue.mjs';
 
 const UI_DIR = new URL('../ui/', import.meta.url);
 const UI_FILES = {
@@ -256,6 +270,13 @@ async function main(argv) {
       answers: { type: 'string' },
     },
   });
+  if (positionals[0] === 'answerer') {
+    const env = process.env.CODEPRINT_ANSWERS;
+    process.stdout.write(env
+      ? `An answers file stands in for the developer: ${env}. Ask as usual; run the question step with --answers guess and the file answers.\n`
+      : 'Nobody can answer here: there is no way to ask, and no answers file (CODEPRINT_ANSWERS) stands in.\n');
+    return;
+  }
   if (positionals[0] !== 'ask' || !values.batch) {
     throw new Error('usage: scorer.mjs ask --batch <batch.json> [--profile <profile.json>] [--timeout 600] [--port 0] [--no-open] [--answers <file> | --answers guess] [--out <answers.json>]');
   }
@@ -271,8 +292,14 @@ async function main(argv) {
   if (!ok) {
     throw new Error(`${values.batch} is not a valid batch:\n${errors.map((e) => `  - ${e}`).join('\n')}\nThe format is described in reference/question-design.md.`);
   }
+  const profile = values.profile ? readJson(values.profile, 'profile') : null;
+  if (batch.mode === 'learn') {
+    if (!profile) throw new Error('a learn batch needs --profile, to check that it asks only about open habits, in order');
+    const learn = checkLearnBatch(batch, profile, loadDeps(), CATALOG);
+    if (!learn.ok) throw new Error(`${values.batch} is not a valid learn round:\n${learn.errors.map((e) => `  - ${e}`).join('\n')}\nThe rules are in reference/learn.md.`);
+  }
   // The side panel shows what is already known; build it from the profile unless the batch brings its own.
-  if (!batch.style && values.profile) batch.style = styleSummary(readJson(values.profile, 'profile'));
+  if (!batch.style && profile) batch.style = styleSummary(profile);
 
   const print = (object) => process.stdout.write(`${JSON.stringify(object, null, 2)}\n`);
   // --out saves the answers as well, so the caller needs no shell redirect (which asks for permission).

@@ -1,0 +1,144 @@
+{
+  "feature": "Learn your style",
+  "mode": "learn",
+  "round": 1,
+  "questions": [
+    {
+      "id": "q1",
+      "habitId": "vue.test-library",
+      "excerptFrom": "tests/components/Notify.test.ts:1-11",
+      "title": "When you write a component test, which library do you want?",
+      "why": "Only 1 test file mounts a component, and it uses Vue Test Utils.",
+      "affects": "Decides how the next component test mounts and checks a component.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "Vue Test Utils",
+          "value": "test-utils",
+          "lang": "ts",
+          "code": "<10 lines, not kept>"
+        },
+        {
+          "label": "Testing Library",
+          "value": "testing-library",
+          "lang": "ts",
+          "code": "<10 lines, not kept>",
+          "note": "Testing Library is not installed yet; it would be a new dev dependency."
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "the library component tests use"
+    },
+    {
+      "id": "q2",
+      "habitId": "vue.fetch-location",
+      "direction": true,
+      "excerptFrom": "src/pages/login/index.vue:72-85",
+      "title": "New code calls the API from the page component itself; existing code stays as it is?",
+      "why": "Your code does both: 3 pages call the API modules directly (login, the CRUD demo, vxe-table), while the user store loads user info itself.",
+      "affects": "Decides where new pages load and save data. Nothing that exists is changed.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "In the component",
+          "value": "component",
+          "lang": "vue",
+          "code": "<17 lines, not kept>"
+        },
+        {
+          "label": "In a composable",
+          "value": "composable",
+          "lang": "ts",
+          "code": "<23 lines, not kept>"
+        },
+        {
+          "label": "In a Pinia store",
+          "value": "store",
+          "lang": "ts",
+          "code": "<22 lines, not kept>"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "where data is fetched"
+    },
+    {
+      "id": "q3",
+      "habitId": "vue.composable-extraction",
+      "direction": true,
+      "excerptFrom": "src/pages/login/composables/useFocus.ts:1-17",
+      "title": "New code keeps logic in the component until a second component needs it; existing code stays as it is?",
+      "why": "Your code does both: the CRUD demo, login and vxe-table pages keep their logic inline, but the login page's focus logic got its own useFocus.",
+      "affects": "Decides whether new page logic gets its own useX file straight away. Nothing that exists is changed.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "Inline until a second component needs it",
+          "value": "inline",
+          "lang": "vue",
+          "code": "<14 lines, not kept>"
+        },
+        {
+          "label": "Its own composable straight away",
+          "value": "extract",
+          "lang": "ts",
+          "code": "<21 lines, not kept>"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "when logic moves into a composable"
+    },
+    {
+      "id": "q4",
+      "habitId": "vue.object-state",
+      "direction": true,
+      "excerptFrom": "src/pages/demo/element-plus/index.vue:92-109",
+      "title": "New code holds objects in ref(), as your rules say; existing code stays as it is?",
+      "why": "Your .cursor/rules/vue.mdc says prefer ref over reactive, but 5 files use reactive() for objects and 1 uses ref().",
+      "affects": "Decides how new forms, filters and other object state are declared and read. Nothing that exists is changed.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "ref() for objects too",
+          "value": "ref",
+          "lang": "ts",
+          "code": "<18 lines, not kept>"
+        },
+        {
+          "label": "reactive() for objects",
+          "value": "reactive",
+          "lang": "ts",
+          "code": "<18 lines, not kept>"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "holding object state"
+    },
+    {
+      "id": "q5",
+      "habitId": "vue.async-style",
+      "direction": true,
+      "excerptFrom": "src/common/composables/useFetchSelect.ts:28-41",
+      "title": "New code writes async calls as .then() chains; existing code stays as it is?",
+      "why": "Your code does both: 5 files use .then() chains, 4 use async/await.",
+      "affects": "Decides how new code waits for API calls. Nothing that exists is changed.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": ".then() chains",
+          "value": "then",
+          "lang": "ts",
+          "code": "<14 lines, not kept>"
+        },
+        {
+          "label": "async / await",
+          "value": "async-await",
+          "lang": "ts",
+          "code": "<15 lines, not kept>"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "writing async code"
+    }
+  ],
+  "redacted": "option code is an excerpt of the project's source and is not kept; the grader checks everything else"
+}

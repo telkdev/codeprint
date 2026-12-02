@@ -1,0 +1,89 @@
+{
+  "feature": "Learn your style",
+  "mode": "learn",
+  "round": 1,
+  "status": "submitted",
+  "elapsedSeconds": 0,
+  "answers": [
+    {
+      "id": "q1",
+      "habitId": "vue.composable-state",
+      "trait": "state inside composables",
+      "kind": "pick",
+      "direction": true,
+      "source": "pick",
+      "choice": 1,
+      "value": "refs",
+      "label": "Separate refs, returned one by one",
+      "guess": {
+        "choice": 0,
+        "value": "reactive",
+        "label": "One reactive object, returned as state"
+      }
+    },
+    {
+      "id": "q2",
+      "habitId": "vue.object-state",
+      "trait": "holding object state",
+      "kind": "pick",
+      "direction": true,
+      "source": "pick",
+      "choice": 1,
+      "value": "reactive",
+      "label": "reactive() for objects",
+      "guess": {
+        "choice": 0,
+        "value": "ref",
+        "label": "ref() for objects too"
+      }
+    },
+    {
+      "id": "q3",
+      "habitId": "vue.props-declaration",
+      "trait": "declaring props",
+      "kind": "pick",
+      "direction": true,
+      "source": "pick",
+      "choice": 1,
+      "value": "runtime",
+      "label": "Props as a runtime object",
+      "guess": {
+        "choice": 0,
+        "value": "type-based",
+        "label": "Props typed with a TypeScript type"
+      }
+    },
+    {
+      "id": "q4",
+      "habitId": "vue.handler-naming",
+      "trait": "naming event handlers",
+      "kind": "pick",
+      "direction": true,
+      "source": "pick",
+      "choice": 1,
+      "value": "handle",
+      "label": "handleSomething",
+      "guess": {
+        "choice": 0,
+        "value": "on",
+        "label": "onSomething"
+      }
+    },
+    {
+      "id": "q5",
+      "habitId": "vue.loading-state",
+      "trait": "tracking loading and failure",
+      "kind": "pick",
+      "source": "pick",
+      "choice": 1,
+      "value": "status",
+      "label": "One status value",
+      "guess": {
+        "choice": 0,
+        "value": "flags",
+        "label": "An isLoading flag (and an error when it can fail)"
+      }
+    }
+  ],
+  "guessed": []
+}

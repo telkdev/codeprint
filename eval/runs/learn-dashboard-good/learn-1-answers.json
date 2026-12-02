@@ -1,0 +1,44 @@
+{
+  "feature": "Learn your style",
+  "mode": "learn",
+  "round": 1,
+  "status": "submitted",
+  "elapsedSeconds": 0,
+  "answers": [
+    {
+      "id": "q1",
+      "habitId": "vue.handler-naming",
+      "trait": "naming event handlers",
+      "kind": "pick",
+      "direction": true,
+      "source": "pick",
+      "choice": 1,
+      "value": "handle",
+      "label": "handleSomething",
+      "guess": {
+        "choice": 0,
+        "value": "on",
+        "label": "onSomething"
+      }
+    },
+    {
+      "id": "q2",
+      "habitId": "vue.object-state",
+      "trait": "holding object state",
+      "kind": "pick",
+      "direction": true,
+      "source": "guess",
+      "choice": 0,
+      "value": "ref",
+      "label": "ref() for objects too",
+      "guess": {
+        "choice": 0,
+        "value": "ref",
+        "label": "ref() for objects too"
+      }
+    }
+  ],
+  "guessed": [
+    "q2"
+  ]
+}

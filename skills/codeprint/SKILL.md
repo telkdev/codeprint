@@ -1,7 +1,7 @@
 ---
 name: codeprint
-description: Build a feature while learning how this developer writes code. Reads the repo first, asks at most a handful of side-by-side "which of these is more you?" questions in one batch before coding, builds the feature, then records the confirmed conventions in .codeprint/conventions.md for later sessions. Use when the user runs /codeprint:codeprint, or asks to learn, capture, review or show their coding conventions.
-argument-hint: "<feature to build> [--terminal] | scan | review | profile"
+description: Build a feature while learning how this developer writes code. Reads the repo first, asks at most a handful of side-by-side "which of these is more you?" questions in one batch before coding, builds the feature, then records the confirmed conventions in .codeprint/conventions.md for later sessions. Also saves the rules the code already shows (scan) and asks about open habits before anything is built (learn). Use when the user runs /codeprint:codeprint, or asks to learn, capture, review or show their coding conventions.
+argument-hint: "<feature to build> [--terminal] | scan | learn | review | profile"
 disable-model-invocation: true
 allowed-tools: Read(/${CLAUDE_SKILL_DIR}/**), Bash(node "${CLAUDE_SKILL_DIR}/scripts/scan-vue.mjs":*), Bash(node "${CLAUDE_SKILL_DIR}/scripts/profile.mjs":*), Bash(node "${CLAUDE_SKILL_DIR}/scripts/scorer.mjs":*)
 ---
@@ -15,6 +15,7 @@ Request: `$ARGUMENTS`
 | Request starts with | Do |
 | --- | --- |
 | `scan` | Save the rules the code already shows, ask no style questions: [workflow, Scan](reference/workflow.md#scan-save-the-rules). |
+| `learn` | Ask about the habits the code leaves open, in up to 3 short rounds, and save the answers. Builds nothing: follow [reference/learn.md](reference/learn.md). |
 | `review` | The review flow in [reference/workflow.md](reference/workflow.md#review). |
 | `profile` | Run `node "${CLAUDE_SKILL_DIR}/scripts/profile.mjs" show --profile .codeprint/profile.json` and retell it in plain words, without the ids. Change nothing. |
 | anything else | It is a feature. Run stages A to D below. |
@@ -31,7 +32,7 @@ Request: `$ARGUMENTS`
 - **Always an exit.** Unanswered, skipped or timed out means: proceed with the guess, record it as a guess, do not ask again during this feature.
 - **Nobody to answer?** If you have no AskUserQuestion tool (as in `claude -p`), nobody can reply during this run. Never end your turn to wait for a yes or an answer: state the plan, go on, take the best guesses, and say so in the summary.
 - **Review later.** Guesses are listed at the end with `file:line` pointers. Correcting them is optional and never blocks.
-- **Plain language.** To the developer, say "habit", "question", "your style", "settled", "mixed", "no examples". Never "hypothesis", "dimension", "profile", "batch", "confidence score", "split", "silent".
+- **Plain language.** To the developer, say "habit", "question", "your style", "settled", "mixed", "no examples". Never "hypothesis", "dimension", "profile", "batch", "frontier", "confidence score", "split", "silent".
 
 ## Stages
 
@@ -88,5 +89,6 @@ A run has four stages, the same four the README and the question page show. Show
 - `${CLAUDE_SKILL_DIR}/scripts/`: `scan-vue.mjs`, `scorer.mjs`, `profile.mjs` (and the modules they import). Node 18+, no dependencies. Each prints usage when run without arguments. Run them exactly as written above: one command per Bash call, from the repo root, with no `cd`, no `; echo $?` and no shell variables, so they match the skill's `allowed-tools` and run without a permission prompt. The `.codeprint/` paths are relative to the repo root, so never `cd` elsewhere during the skill (the shell keeps its directory between calls); read files with Read, or by path.
 - [reference/workflow.md](reference/workflow.md): each stage in detail, the stage lines, the terminal fallback, `scan`, review, the CLAUDE.md offer.
 - [reference/question-design.md](reference/question-design.md): choosing and writing questions, the batch format.
+- [reference/learn.md](reference/learn.md): the `learn` rounds, adapted from Matt Pocock's grilling method (MIT, credited there); writing a question from the developer's own code.
 - [reference/profile-format.md](reference/profile-format.md): the profile, how answers change it, the conventions file.
-- [stacks/vue.md](stacks/vue.md): the Vue 3 habits. [stacks/node.md](stacks/node.md): planned, not usable yet.
+- [stacks/vue.md](stacks/vue.md): the Vue 3 habits; [stacks/vue-deps.json](stacks/vue-deps.json): which habits wait on others. [stacks/node.md](stacks/node.md): planned, not usable yet.

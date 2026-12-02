@@ -1,0 +1,8 @@
+{
+  "fixture": "dashboard-split",
+  "handWritten": true,
+  "expect": {
+    "learn": "high"
+  },
+  "note": "A good learn session: two rounds, open habits only, mixed ones as a direction, excerpts from files in the fixture; the skipped object-state question stays open."
+}

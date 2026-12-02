@@ -1,0 +1,218 @@
+{
+  "fixture": "dashboard-split",
+  "handWritten": false,
+  "prompt": "/codeprint:codeprint learn",
+  "codeprint": "none: .codeprint/ and its git history removed before the run",
+  "model": "default",
+  "date": "2026-12-02",
+  "claudeVersion": "2.1.334",
+  "answersFile": "eval/answers/learn-dashboard-split.json",
+  "allowedTools": "Read,Edit,Write,Glob,Grep,Skill,Bash(node:*),Bash(npm:*),Bash(npx:*),Bash(pnpm:*),Bash(git:*),Bash(ls:*),Bash(mkdir:*),Bash(cat:*),Bash(cp:*)",
+  "permissionMode": "acceptEdits",
+  "confirmed": {},
+  "checks": {
+    "exitCode": 0,
+    "timedOut": false,
+    "batchValid": null,
+    "questions": 0,
+    "learnRounds": 2,
+    "guessed": null,
+    "typecheck": null,
+    "test": null,
+    "profileWritten": true,
+    "conventionsWritten": true,
+    "changesFiles": [
+      "2026-12-02-learn-your-style-2.json",
+      "2026-12-02-learn-your-style.json"
+    ],
+    "claudeMdChanged": false,
+    "claudeMdImport": "unasked"
+  },
+  "stats": {
+    "turns": 41,
+    "costUsd": 1.1066024,
+    "durationSeconds": 116,
+    "usage": {
+      "input": 52,
+      "output": 13482,
+      "cacheRead": 1870132,
+      "cacheWrite": 57841
+    },
+    "resultSubtype": "success",
+    "isError": false
+  },
+  "skillListed": true,
+  "permissionDenials": [
+    {
+      "tool": "Bash",
+      "input": "{\"command\":\"sed -n 156,237p <plugin>/skills/codeprint/stacks/vue.md; for f in src/composables/*.ts src/stores/*.ts; do echo \\\"=== $f\\\"; cat -n $f; done\",\"description\":\"Read catalog details and composables and stores\"}"
+    }
+  ],
+  "toolErrors": [
+    "Exit code 2\n.\n..\n.git\n.gitignore\nnode_modules\npackage-lock.json\npackage.json\nsrc\ntsconfig.json\nvite.config.ts\n{\n  \"name\": \"dashboard-split\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"scripts\": {\n    \"dev\": \"vite\",\n    \"typecheck\": \"vue-tsc --noEmit\",\n    \"test\": \"vitest run\"\n  },\n  \"dependencies\": {",
+    "A variable in this command can't be checked before it runs"
+  ],
+  "toolUses": [
+    {
+      "tool": "Read",
+      "detail": "<plugin>/skills/codeprint/reference/learn.md"
+    },
+    {
+      "tool": "Read",
+      "detail": "<plugin>/skills/codeprint/reference/workflow.md"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/scorer.mjs\" answerer"
+    },
+    {
+      "tool": "Bash",
+      "detail": "ls -a; cat package.json; ls .codeprint 2>/dev/null; ls CLAUDE.md AGENTS.md CONTRIBUTING.md .cursor .github 2>/dev/null"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/scan-vue.mjs\" . --out .codeprint/tmp/scan.json"
+    },
+    {
+      "tool": "Read",
+      "detail": "<plugin>/skills/codeprint/reference/question-design.md"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" merge-scan --profile .codeprint/profile.json --scan .codeprint/tmp/scan.json --write"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" frontier --profile .codeprint/profile.json --round 1"
+    },
+    {
+      "tool": "Bash",
+      "detail": "find src -type f | sort; grep -n -A12 -E \"composable-extraction|composable-state|loading-state|error-reporting\" <plugin>/skills/codeprint/stacks/vue.md | head -120"
+    },
+    {
+      "tool": "Bash",
+      "detail": "sed -n 156,237p <plugin>/skills/codeprint/stacks/vue.md; for f in src/composables/*.ts src/stores/*.ts; do echo \"=== $f\"; cat -n $f; done"
+    },
+    {
+      "tool": "Bash",
+      "detail": "sed -n 156,237p <plugin>/skills/codeprint/stacks/vue.md"
+    },
+    {
+      "tool": "Read",
+      "detail": "<repo>/src/composables/useAlerts.ts"
+    },
+    {
+      "tool": "Read",
+      "detail": "<repo>/src/composables/useMetrics.ts"
+    },
+    {
+      "tool": "Read",
+      "detail": "<repo>/src/composables/useReportExport.ts"
+    },
+    {
+      "tool": "Read",
+      "detail": "<repo>/src/stores/reports.ts"
+    },
+    {
+      "tool": "Grep",
+      "detail": "use(Alerts|Metrics|ReportExport)\\(|try|catch|isLoading|status|error|fetch\\(|computed|async function"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" read --profile .codeprint/profile.json --habit vue.composable-state --counts refs=1,reactive=2 --examples src/composables/useAlerts.ts,src/composables/useMetrics.ts,src/composables/useReportExport.ts --write"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" read --profile .codeprint/profile.json --habit vue.loading-state --counts flags=1,status=0 --examples src/composables/useMetrics.ts --write"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" read --profile .codeprint/profile.json --habit vue.error-reporting --counts toast=0,error-state=0 --write"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" read --profile .codeprint/profile.json --habit vue.composable-extraction --counts extract=3,inline=0 --examples src/composables/useReportExport.ts,src/composables/useMetrics.ts,src/composables/useAlerts.ts --write"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" frontier --profile .codeprint/profile.json --round 1"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" excerpt --profile .codeprint/profile.json --habit vue.object-state"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" excerpt --profile .codeprint/profile.json --habit vue.props-declaration"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" excerpt --profile .codeprint/profile.json --habit vue.handler-naming"
+    },
+    {
+      "tool": "Read",
+      "detail": "<repo>/src/components/AlertBanner.vue"
+    },
+    {
+      "tool": "Read",
+      "detail": "<repo>/src/components/ExportButton.vue"
+    },
+    {
+      "tool": "Read",
+      "detail": "<repo>/src/components/SettingsPanel.vue"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/.codeprint/tmp/learn-1.json"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/scorer.mjs\" ask --batch .codeprint/tmp/learn-1.json --profile .codeprint/profile.json --timeout 540 --out .codeprint/tmp/learn-1-answers.json --answers guess"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" apply --profile .codeprint/profile.json --answers .codeprint/tmp/learn-1-answers.json --write"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" render --profile .codeprint/profile.json --out .codeprint/conventions.md"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" frontier --profile .codeprint/profile.json --round 2 --asked vue.composable-state,vue.object-state,vue.props-declaration,vue.handler-naming,vue.loading-state"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" excerpt --profile .codeprint/profile.json --habit vue.v-model"
+    },
+    {
+      "tool": "Read",
+      "detail": "<repo>/src/components/DateRangeSelect.vue"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/.codeprint/tmp/learn-2.json"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/scorer.mjs\" ask --batch .codeprint/tmp/learn-2.json --profile .codeprint/profile.json --timeout 540 --out .codeprint/tmp/learn-2-answers.json --answers guess"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" apply --profile .codeprint/profile.json --answers .codeprint/tmp/learn-2-answers.json --write"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" render --profile .codeprint/profile.json --out .codeprint/conventions.md"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" frontier --profile .codeprint/profile.json --round 3 --asked vue.composable-state,vue.object-state,vue.props-declaration,vue.handler-naming,vue.loading-state,vue.error-reporting,vue.v-model"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" claude-md --profile .codeprint/profile.json"
+    }
+  ],
+  "note": ""
+}

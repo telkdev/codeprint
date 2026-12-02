@@ -222,6 +222,14 @@ function confirmedFrom(answers) {
   return confirmed;
 }
 
+/** A batch with each option's code replaced by its line count, for recording runs on a real project. */
+export function redactCode(batch) {
+  const out = structuredClone(batch);
+  out.redacted = 'option code is an excerpt of the project\'s source and is not kept; the grader checks everything else';
+  for (const q of out.questions ?? []) for (const o of q.options ?? []) o.code = `<${String(o.code ?? '').trimEnd().split('\n').length} lines, not kept>`;
+  return out;
+}
+
 function copyIfExists(from, to) {
   if (!existsSync(from)) return false;
   mkdirSync(dirname(to), { recursive: true });
@@ -293,6 +301,7 @@ async function main(argv) {
     timedOut: run.timedOut,
     batchValid: batch ? validateBatch(batch).ok : null,
     questions: batch?.questions?.length ?? 0,
+    learnRounds: existsSync(tmp) ? readdirSync(tmp).filter((f) => /^learn-\d+\.json$/.test(f)).length : 0,
     guessed: answersOut?.guessed?.length ?? null,
     typecheck: files.length ? (real ? projectCheck(dir, real.checks.typecheck) : npmScript(dir, 'typecheck')) : null,
     ...(real ? { lint: files.length ? projectCheck(dir, real.checks.lint) : null } : {}),
@@ -341,6 +350,12 @@ async function main(argv) {
     mkdirSync(out, { recursive: true });
     if (batch) writeFileSync(join(out, 'batch.json'), `${JSON.stringify(batch, null, 2)}\n`);
     if (answersOut) writeFileSync(join(out, 'answers.json'), `${JSON.stringify(answersOut, null, 2)}\n`);
+    // A learn session leaves one batch and one answers file per round, and the profile it started from.
+    for (const f of existsSync(tmp) ? readdirSync(tmp).filter((f) => /^learn-(start|\d+(-answers)?)\.json$/.test(f)) : []) {
+      // A learn question's code is an excerpt of the project's own source: keep a real project's out of this repo.
+      if (real && /^learn-\d+\.json$/.test(f)) writeFileSync(join(out, f), `${JSON.stringify(redactCode(readJson(join(tmp, f))), null, 2)}\n`);
+      else copyIfExists(join(tmp, f), join(out, f));
+    }
     if (profileBefore) writeFileSync(join(out, 'profile-before.json'), profileBefore);
     // A real project's own source stays out of this repo: keep the files the skill created, and only
     // a diff for the ones it changed.
