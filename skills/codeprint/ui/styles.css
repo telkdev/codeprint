@@ -546,16 +546,20 @@ h1 {
 }
 
 .code code {
-  display: inline-block;
-  min-width: 100%;
+  display: block;
   font: inherit;
 }
 
+/* Long lines wrap with a hanging indent: the first row starts where the line's own indent puts it,
+   wrapped rows four columns further in, so they do not read as a nested line. The text keeps its leading spaces, so copying is unchanged. */
 .ln {
+  --hang: calc((var(--indent, 0) + 4) * 1ch);
   display: block;
-  padding: 0 14px;
+  padding: 0 14px 0 calc(14px + var(--hang));
+  text-indent: calc(-1 * var(--hang));
   border-left: 3px solid transparent;
-  white-space: pre;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .ln-diff {

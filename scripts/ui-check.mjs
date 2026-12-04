@@ -83,6 +83,31 @@ async function noSidewaysScroll(page, where) {
   assert.ok(scroll <= client, `${where}: the page scrolls sideways (${scroll} > ${client})`);
 }
 
+/**
+ * Code panes never hide part of a line behind a sideways scroll (a screenshot cannot show it):
+ * long lines wrap, a wrapped part starts further in than its line, and the diff marking covers it.
+ */
+async function codeWraps(page, where) {
+  const panes = await page.locator('.pane .code').evaluateAll((els) => els.map((el) => ({ scroll: el.scrollWidth, client: el.clientWidth })));
+  for (const { scroll, client } of panes) assert.ok(scroll <= client + 1, `${where}: a code pane scrolls sideways (${scroll} > ${client})`);
+  const wrapped = await page.locator('.pane .ln').evaluateAll((lines) => lines.map((ln) => {
+    const range = document.createRange();
+    range.selectNodeContents(ln);
+    const rows = [...range.getClientRects()].filter((r) => r.width > 0);
+    const tops = [...new Set(rows.map((r) => Math.round(r.top)))];
+    if (tops.length < 2) return null;
+    const firstText = ln.textContent.match(/^\s*/)[0].length;
+    const left = (top) => Math.min(...rows.filter((r) => Math.round(r.top) === top).map((r) => r.left));
+    const box = ln.getBoundingClientRect();
+    return { firstRow: left(tops[0]), nextRow: left(tops[1]), indent: firstText, diff: ln.classList.contains('ln-diff'), bg: getComputedStyle(ln).backgroundColor, height: box.height, rows: tops.length };
+  }).filter(Boolean));
+  for (const w of wrapped) {
+    assert.ok(w.nextRow > w.firstRow, `${where}: a wrapped row hangs in from the start of its line`);
+    assert.ok(w.height > 30, `${where}: the line box (and its diff marking) covers every wrapped row`);
+  }
+  return wrapped.length;
+}
+
 const Q = [
   'How should the new components declare their props?',
   'How should useSavedFilters hold its state?',
@@ -99,6 +124,8 @@ async function fullRun(page, { width }) {
   assert.equal(await page.locator('.tag-guess').innerText(), 'Best guess');
   assert.ok((await page.locator('.ln-diff').count()) > 0, 'differing lines are marked');
   await noSidewaysScroll(page, `${where} question 1`);
+  const wrappedLines = await codeWraps(page, `${where} question 1`);
+  if (width <= 400) assert.ok(wrappedLines > 0, `${where}: the sample has lines long enough to wrap at this width`);
 
   // Code is text, never markup: the "<script setup>" in the sample must not become an element.
   assert.equal(await page.locator('.pane script').count(), 0);

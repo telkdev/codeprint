@@ -549,16 +549,20 @@ h1 {
 }
 
 .code code {
-  display: inline-block;
-  min-width: 100%;
+  display: block;
   font: inherit;
 }
 
+/* Long lines wrap with a hanging indent: the first row starts where the line's own indent puts it,
+   wrapped rows four columns further in, so they do not read as a nested line. The text keeps its leading spaces, so copying is unchanged. */
 .ln {
+  --hang: calc((var(--indent, 0) + 4) * 1ch);
   display: block;
-  padding: 0 14px;
+  padding: 0 14px 0 calc(14px + var(--hang));
+  text-indent: calc(-1 * var(--hang));
   border-left: 3px solid transparent;
-  white-space: pre;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .ln-diff {
@@ -2033,6 +2037,14 @@ function midSentence(label) {
   return /^[A-Z][a-z]+(\s|$)/.test(label) ? label[0].toLowerCase() + label.slice(1) : label;
 }
 
+/** Columns of leading whitespace (a tab is 2, as tab-size in the CSS), so a wrapped line can hang under its own start. */
+const indentOf = (text) => [...(text.match(/^[ \t]*/)?.[0] ?? '')].reduce((n, c) => n + (c === '\t' ? 2 : 1), 0);
+
+/**
+ * A code pane. Long lines wrap rather than run off the pane (a screenshot or a narrow
+ * window never shows a sideways scroll); a wrapped part hangs in from where
+ * its line starts (four columns, so it does not read as a nested line), and the whole line, wrapped parts too, keeps its diff marking.
+ */
 function codeBlock(option, differing) {
   const lines = toLines(tokenize(option.code.trimEnd(), option.lang));
   return h(
@@ -2041,14 +2053,17 @@ function codeBlock(option, differing) {
     h(
       'code',
       {},
-      lines.map((tokens, n) =>
-        h(
+      lines.map((tokens, n) => {
+        const line = h(
           'span',
           { class: differing?.has(n) ? 'ln ln-diff' : 'ln' },
           tokens.length ? tokens.map((t) => (t.type === 'plain' ? t.text : h('span', { class: `t-${t.type}` }, t.text))) : '​',
           '\n',
-        ),
-      ),
+        );
+        // Through the CSSOM: the page's CSP allows no inline style attributes.
+        line.style.setProperty('--indent', String(Math.min(40, indentOf(tokens.map((t) => t.text).join('')))));
+        return line;
+      }),
     ),
   );
 }
