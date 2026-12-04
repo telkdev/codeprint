@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-04",
+  "feature": "Learn your style",
+  "cap": 3,
+  "edits": [
+    {
+      "op": "replace",
+      "habitId": "vue.test-mount",
+      "before": {
+        "status": "silent",
+        "choice": "shallow",
+        "confidence": 0.2
+      },
+      "after": {
+        "status": "confirmed",
+        "choice": "shallow",
+        "confidence": 0.8
+      },
+      "reason": "chose \"shallowMount()\" (the best guess)",
+      "sourceAnswerId": "q1"
+    }
+  ],
+  "learned": [
+    "Now sure: mount components with shallowMount() and stub children."
+  ]
+}
