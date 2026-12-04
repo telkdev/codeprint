@@ -25,6 +25,34 @@ const TEST_FILE = /\.(spec|test)\.[jt]sx?$/;
 const FETCH_CALL = /(?:\bfetch|\$fetch|\buseFetch|\baxios(?:\.(?!create\b)\w+)?|\bapi\.\w+)\s*\(/;
 // A handler is a function, a const, or (in the Options API) a method: `handleSave() {`.
 const handlerNamed = (prefix) => new RegExp(`(?:function\\s+|const\\s+)${prefix}[A-Z]\\w*|^\\s*(?:async\\s+)?${prefix}[A-Z]\\w*\\s*\\([^)]*\\)\\s*\\{`, 'm');
+// A template event bound to a name: `@click="save"`, `@change="setLayer($event)"`, `v-on:submit.prevent="send"`.
+const EVENT_BINDING = /(?:\s@|\sv-on:)[\w.:-]+="\s*([A-Za-z_$][\w$]*)\s*(?:\([^"]*\))?\s*"/g;
+// Calls in a binding that are not the component's own handlers.
+const NOT_HANDLERS = new Set(['emit', '$emit', 'emits', 'router', '$router']);
+const declaredIn = (script, name) => new RegExp(`(?:function\\s+${name}\\b|(?:const|let)\\s+${name}\\s*=|^\\s*(?:async\\s+)?${name}\\s*\\([^)]*\\)\\s*\\{)`, 'm').test(script);
+/** Which way a handler name goes: onX, handleX, or a plain verb with neither prefix (changeLayer, save). */
+export const handlerStyle = (name) => (/^on[A-Z]/.test(name) ? 'on' : /^handle[A-Z]/.test(name) ? 'handle' : 'verb');
+
+/**
+ * The handler-naming options a component shows: every onX or handleX function it declares,
+ * and every function its template binds to an event, by the prefix of its name. A handler
+ * with neither prefix counts as "verb", so a repo of changeX and setX handlers is not read
+ * as a handleX repo from the few files that use a prefix.
+ */
+export function handlerOptions(src, scripts = []) {
+  const found = new Set();
+  if (handlerNamed('on').test(src)) found.add('on');
+  if (handlerNamed('handle').test(src)) found.add('handle');
+  const template = src.match(/<template\b[\s\S]*<\/template>/)?.[0] ?? '';
+  const script = scripts.map((s) => s.body).join('\n');
+  for (const m of template.matchAll(EVENT_BINDING)) {
+    const name = m[1];
+    if (NOT_HANDLERS.has(name) || !declaredIn(script, name.replace('$', '\\$'))) continue;
+    found.add(handlerStyle(name));
+  }
+  return ['on', 'handle', 'verb'].filter((o) => found.has(o));
+}
+export const V_MODEL_EMIT = /['"`]update:[A-Za-z][\w-]*['"`]/;
 const DEFAULT_ALIAS = /from\s+['"][@~#]{1,2}\//;
 const KEY_ATTR = /(?::|v-bind:)key="([^"]*)"/g;
 // A module that wraps the network (`import { getUserApi } from '@/apis/users'`, `import { request } from '@/http/axios'`),
@@ -120,7 +148,10 @@ const DETECTORS = [
       { id: 'define-model', label: 'defineModel()', rule: 'Support v-model with defineModel().' },
       { id: 'prop-emit', label: 'modelValue prop + update event', rule: 'Support v-model with a modelValue prop and an update:modelValue emit.' },
     ],
-    detect: ({ src }) => flags(src, { 'define-model': /\bdefineModel\s*[<(]/, 'prop-emit': /update:modelValue/ }),
+    // prop-emit: the component emits an update:x event, named in an emit call or a defineEmits list or type
+    // (update:modelValue, or a named model such as update:currentPage). A parent listening with
+    // @update:x="..." is not counted: that attribute has no quote before update:.
+    detect: ({ src }) => flags(src, { 'define-model': /\bdefineModel\s*[<(]/, 'prop-emit': V_MODEL_EMIT }),
   },
   {
     id: 'vue.object-state',
@@ -201,8 +232,9 @@ const DETECTORS = [
     options: [
       { id: 'on', label: 'onSomething', rule: 'Name event handlers onX (onSubmit, onSelect).' },
       { id: 'handle', label: 'handleSomething', rule: 'Name event handlers handleX (handleSubmit, handleSelect).' },
+      { id: 'verb', label: 'Plain verb names', rule: 'Name event handlers for what they do, with no on or handle prefix (save, changeLayer).' },
     ],
-    detect: ({ src }) => flags(src, { on: handlerNamed('on'), handle: handlerNamed('handle') }),
+    detect: ({ src, scripts }) => handlerOptions(src, scripts),
   },
   {
     id: 'vue.file-naming',

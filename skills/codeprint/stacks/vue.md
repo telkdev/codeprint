@@ -349,8 +349,9 @@ Worth asking: when the feature adds visible components and the repo is split, wh
 ### 20. `vue.handler-naming`: How event handlers are named
 
 - `on`: `onSubmit`, `onSelect`. `handle`: `handleSubmit`, `handleSelect`.
+- `verb`: plain verb names with neither prefix: `save`, `changeLayer`, `setDates`.
 
-Find out: counted, from function, const and method names.
+Find out: counted, from onX and handleX function, const and method names, and from the names the template binds to events (`@click="changeLayer"`), each counted by its prefix or as `verb` when it has none. Without `verb`, a repo of `changeX` handlers with a few `handleX` files read as "handleX, 28 of 30 files".
 Worth asking: only when split and nothing more important is open. A wrong guess is one rename.
 
 ### 23. `vue.comments`: How much is commented

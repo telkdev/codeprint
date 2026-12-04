@@ -14,7 +14,7 @@ Before codeprint touched it: `pnpm install --frozen-lockfile` (with `--registry=
 | Shared state | Pinia setup stores, `defineStore` auto-imported (no `import ... from "pinia"` anywhere) | `src/pinia/stores/*.ts` (5) |
 | Block order | Script first (44); 3 components have no script | |
 | Styling | `<style lang="scss" scoped>` (36 of 37 style blocks); UnoCSS utility classes on some templates as well | |
-| Handlers | `handleX` (9 files, no `onX`) | `pages/login/index.vue` |
+| Handlers | Mixed: `handleX` in 9 files, no `onX`, and plain verbs in 8 (`toggleSidebar`, `closeSelectedTag` in the layouts; `resetSearch`, `getTableData` beside `handleSearch` in the demo table page). Until 0.5.2 this said consistent `handleX`, counting only the two prefixes | `pages/login/index.vue` |
 | File names | Components are PascalCase, either `Name.vue` or `Name/index.vue`; route pages are kebab-case under `pages/` | `common/components/Notify/index.vue`, `layouts/components/Sidebar/Item.vue` |
 | Folders | By feature: `pages/<feature>/` holds that page's `apis/`, `components/`, `composables/`; shared code in `common/` | `pages/login/{apis,components,composables}` |
 | Imports | Aliases `@/` and `@@/` (= `src/common`) | `tsconfig.json`, `vite.config.ts` |

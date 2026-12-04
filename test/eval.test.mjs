@@ -33,7 +33,7 @@ test('fixtures: the split repo is split exactly where it was built to be', () =>
   assert.deepEqual(split, ['vue.props-declaration', 'vue.object-state', 'vue.handler-naming']);
   const counts = Object.fromEntries(gradeScan(join(EVAL, 'fixtures', 'dashboard-split')).habits.map((h) => [h.id, h.counts]));
   assert.deepEqual(counts['vue.props-declaration'], { 'type-based': 5, runtime: 4 });
-  assert.deepEqual(counts['vue.handler-naming'], { on: 4, handle: 3 });
+  assert.deepEqual(counts['vue.handler-naming'], { on: 4, handle: 3, verb: 0 });
   assert.deepEqual(counts['vue.object-state'], { ref: 3, reactive: 3 });
 });
 

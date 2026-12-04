@@ -40,8 +40,7 @@
       "status": "split"
     },
     "vue.handler-naming": {
-      "status": "consistent",
-      "choice": "on"
+      "status": "split"
     },
     "vue.file-naming": {
       "status": "consistent",

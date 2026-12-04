@@ -5,7 +5,8 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { scanVue } from '../skills/codeprint/scripts/scan-vue.mjs';
+import { handlerStyle, scanFiles, scanVue } from '../skills/codeprint/scripts/scan-vue.mjs';
+import { mergeScan } from '../skills/codeprint/scripts/profile-core.mjs';
 
 const FIXTURE = fileURLToPath(new URL('./fixtures/vue-app', import.meta.url));
 const CLI = fileURLToPath(new URL('../skills/codeprint/scripts/scan-vue.mjs', import.meta.url));
@@ -33,7 +34,7 @@ test('counts the habits of the fixture repo', () => {
     'vue.state-library': { pinia: 1, vuex: 0 },
     'vue.block-order': { 'script-first': 3, 'template-first': 1 },
     'vue.styling': { scoped: 3, modules: 0, utility: 0, global: 0 },
-    'vue.handler-naming': { on: 2, handle: 1 },
+    'vue.handler-naming': { on: 2, handle: 1, verb: 0 },
     'vue.file-naming': { pascal: 3, kebab: 1 },
     'vue.folder-layout': { 'by-feature': 0, 'by-type': 4 },
     'vue.import-style': { alias: 3, relative: 0 },
@@ -148,4 +149,40 @@ test('components inside a page folder count as by feature; shared component fold
   writeFileSync(join(dir, 'package.json'), JSON.stringify({ dependencies: { vue: '^3.4.0' } }));
   const habit = scanVue(dir).habits.find((h) => h.id === 'vue.folder-layout');
   assert.deepEqual(habit.counts, { 'by-feature': 3, 'by-type': 0 });
+});
+
+test('handlers with neither prefix count as plain verbs, so a few handleX files do not make a rule', () => {
+  const component = (script, template) => `<template>\n${template}\n</template>\n<script setup lang="ts">\n${script}\n</script>\n`;
+  const files = [
+    { path: 'src/views/A.vue', src: component('function handleSave() {}', '  <button @click="handleSave">Save</button>') },
+    { path: 'src/views/B.vue', src: component('function changeLayer(v: string) {}\nconst setDates = () => {};', '  <Picker @change="changeLayer($event)" @pick="setDates" />') },
+    { path: 'src/views/C.vue', src: component('function toggle() {}', '  <button v-on:click.stop="toggle">x</button>') },
+    { path: 'src/views/D.vue', src: component('function changeTab() {}', '  <Tabs @select="changeTab" />') },
+    // Bound to emit or to something the script does not declare: not this component's handler.
+    { path: 'src/views/E.vue', src: component('const emit = defineEmits(["x"]);\nconst { save } = useThing();', '  <button @click="emit(\'x\')" @dblclick="save">x</button>') },
+  ];
+  const { habits } = scanFiles(files, {});
+  const naming = habits.find((h) => h.id === 'vue.handler-naming');
+  assert.deepEqual(naming.counts, { on: 0, handle: 1, verb: 3 });
+  assert.deepEqual(naming.examples.verb, ['src/views/B.vue', 'src/views/C.vue', 'src/views/D.vue']);
+  assert.equal(naming.options.find((o) => o.id === 'verb').label, 'Plain verb names');
+  assert.equal(handlerStyle('onSelect'), 'on');
+  assert.equal(handlerStyle('handleSelect'), 'handle');
+  assert.equal(handlerStyle('online'), 'verb', 'a word starting with "on" is not the prefix');
+  // Before 0.5.2 only the prefixes were counted, and this repo read as "handleX, 1 of 1 files".
+  const profile = mergeScan(null, { stack: 'vue', habits }, '2026-12-04');
+  const h = profile.habits.find((x) => x.id === 'vue.handler-naming');
+  assert.equal(h.status, 'split');
+  assert.equal(h.choice, 'verb');
+});
+
+test('a component that emits update:x counts as prop + emit for v-model; a parent listening to it does not', () => {
+  const files = [
+    { path: 'src/Pagination.vue', src: '<template><el-pagination v-model:current-page="page" /></template>\n<script setup lang="ts">\nconst emits = defineEmits<{ (e: "update:currentPage", page: number): void }>();\n</script>\n' },
+    { path: 'src/Box.vue', src: '<script setup>\nconst emit = defineEmits(["update:modelValue"]);\n</script>\n<template><input /></template>\n' },
+    { path: 'src/Parent.vue', src: '<template><Pagination @update:currentPage="go" /></template>\n<script setup>\nfunction go() {}\n</script>\n' },
+  ];
+  const vModel = scanFiles(files, {}).habits.find((h) => h.id === 'vue.v-model');
+  assert.deepEqual(vModel.counts, { 'define-model': 0, 'prop-emit': 2 });
+  assert.deepEqual(vModel.examples['prop-emit'], ['src/Pagination.vue', 'src/Box.vue']);
 });

@@ -339,11 +339,17 @@
           "id": "handle",
           "label": "handleSomething",
           "rule": "Name event handlers handleX (handleSubmit, handleSelect)."
+        },
+        {
+          "id": "verb",
+          "label": "Plain verb names",
+          "rule": "Name event handlers for what they do, with no on or handle prefix (save, changeLayer)."
         }
       ],
       "counts": {
         "on": 36,
-        "handle": 3
+        "handle": 3,
+        "verb": 96
       },
       "examples": {
         "on": [
@@ -355,6 +361,11 @@
           "resources/assets/js/components/ai/AiAssistantScreen.vue",
           "resources/assets/js/components/layout/ModalWrapper.vue",
           "resources/assets/js/components/ui/equalizer/EqualizerBands.vue"
+        ],
+        "verb": [
+          "resources/assets/js/components/ai/AiAssistantScreen.vue",
+          "resources/assets/js/components/ai/AiPromptBox.vue",
+          "resources/assets/js/components/album/AlbumListSorter.vue"
         ]
       }
     },

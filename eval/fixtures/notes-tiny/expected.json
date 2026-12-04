@@ -35,7 +35,7 @@
       "status": "silent"
     },
     "vue.handler-naming": {
-      "status": "silent"
+      "status": "split"
     },
     "vue.file-naming": {
       "status": "consistent",

@@ -13,7 +13,7 @@ This one is held out. Its `expected.json` was written after the scanner was chan
 | Shared state | Neither Pinia nor Vuex: stores are plain objects with a `reactive()` state | `stores/*.ts` |
 | Block order | Template first in all 371 | |
 | Styling | Both: Tailwind classes in the template, and `<style lang="postcss" scoped>` in about 140 components | |
-| Handlers | `onX` (69 files) against `handleX` (5) | |
+| Handlers | Mixed: `onX` (69 files) against `handleX` (5), and more files whose template binds plain verbs (`play`, `shuffle`, `createPlaylist`, `removeRule`). Until 0.5.2 this said consistent `onX`, counting only the two prefixes; the scan of 600 sampled files now reads on 36, handle 3, plain verbs 96 | |
 | File names | PascalCase | |
 | Folders | By type at the top (`components/`, `composables/`, `stores/`, `services/`), with domain subfolders inside `components/` | |
 | Imports | `@/` alias (447 files) against `../` (2) | |

@@ -240,7 +240,7 @@ Twenty-nine, in [stacks/vue.md](skills/codeprint/stacks/vue.md). "Counted" means
 | Folder layout | by type, by feature | counted |
 | Block order | script first, template first | counted |
 | Styling | scoped CSS, CSS modules, utility classes | counted |
-| Handler names | `onX`, `handleX` | counted |
+| Handler names | `onX`, `handleX`, plain verbs (`save`, `changeLayer`) | counted |
 | Derived state | computed, watchers | read |
 | Conditions in script | early return, nested | read |
 | Comments | doc comments, sparse | read |

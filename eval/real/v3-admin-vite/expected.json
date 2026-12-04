@@ -41,8 +41,7 @@
       "choice": "scoped"
     },
     "vue.handler-naming": {
-      "status": "consistent",
-      "choice": "handle"
+      "status": "split"
     },
     "vue.file-naming": {
       "status": "consistent",

@@ -14,7 +14,7 @@ Before codeprint touched it: `pnpm install --frozen-lockfile`, `pnpm type-check`
 | Shared state | Pinia, one setup store | `src/store/user.ts` |
 | Block order | Template first, then script, then (rarely) style | all 22 components |
 | Styling | Mostly no style block (the RealWorld theme is a global stylesheet). The 3 components that have styles use `<style scoped>` | `ArticleDetailMeta.vue`, `pages/Article.vue`, `pages/Profile.vue` |
-| Handlers | `onX` where a handler is named for its event (`onSubmit`, `onLogout`, `onPageChange`, `onDelete`); many others are plain verbs (`submitComment`, `favoriteArticle`) | `pages/Settings.vue`, `components/AppPagination.vue` |
+| Handlers | Mixed: `onX` where a handler is named for its event (`onSubmit`, `onLogout`, `onPageChange`, `onDelete`) in 4 files; plain verbs (`submitComment`, `login`, `addTag`) in 6. Until 0.5.2 this said consistent `onX`, because the scanner counted only the two prefixes | `pages/Settings.vue`, `components/AppPagination.vue` |
 | File names | PascalCase components; composables kebab-case (`use-profile.ts`) | |
 | Folders | By type: `components/`, `pages/`, `composable/`, `store/`, `utils/` | |
 | Imports | An alias rooted at `src/` (`import { api } from 'src/services'`): 128 imports, 1 relative `../` | `tsconfig.json` paths |
@@ -28,4 +28,4 @@ Before codeprint touched it: `pnpm install --frozen-lockfile`, `pnpm type-check`
 | Failure (read) | Kept in state and listed next to the form (`errors` ref) | `pages/Settings.vue`, `pages/Login.vue` |
 | Vue imports (read) | Imported by hand | every file |
 
-Judgement calls: "consistent `on`" for handlers rests on 4 files; a reader could call it silent. "Consistent `scoped`" rests on the 3 files that have any style at all.
+"Consistent `scoped`" rests on the 3 files that have any style at all.

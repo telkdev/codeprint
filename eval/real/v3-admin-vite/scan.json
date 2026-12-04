@@ -336,11 +336,17 @@
           "id": "handle",
           "label": "handleSomething",
           "rule": "Name event handlers handleX (handleSubmit, handleSelect)."
+        },
+        {
+          "id": "verb",
+          "label": "Plain verb names",
+          "rule": "Name event handlers for what they do, with no on or handle prefix (save, changeLayer)."
         }
       ],
       "counts": {
         "on": 0,
-        "handle": 9
+        "handle": 9,
+        "verb": 8
       },
       "examples": {
         "on": [],
@@ -348,6 +354,11 @@
           "src/common/components/Notify/index.vue",
           "src/common/components/Screenfull/index.vue",
           "src/common/components/SearchMenu/index.vue"
+        ],
+        "verb": [
+          "src/layouts/components/Hamburger/index.vue",
+          "src/layouts/components/NavigationBar/index.vue",
+          "src/layouts/components/Settings/index.vue"
         ]
       }
     },
