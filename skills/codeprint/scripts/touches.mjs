@@ -6,6 +6,8 @@
 // habit only when both options would give the same code for this feature.
 // Pure functions with no Node imports.
 
+import { answerTime } from './answer-time.mjs';
+
 /** What kind of file a planned path is. */
 export function fileKind(path) {
   const p = path.replace(/\\/g, '/');
@@ -72,13 +74,8 @@ const OPEN = new Set(['split', 'silent', 'guessed', 'rejected']);
 // Habits only reading can settle. Before Claude has read them they show no evidence at all.
 export const READ = new Set(['vue.composable-extraction', 'vue.composable-state', 'vue.loading-state', 'vue.error-reporting', 'vue.template-conditions', 'vue.derived-state', 'vue.early-return', 'vue.comments', 'vue.auto-imports']);
 
-const SECONDS_PER_QUESTION = 30;
-export function minutes(questions) {
-  const seconds = questions * SECONDS_PER_QUESTION;
-  if (seconds <= 30) return 'under a minute';
-  const m = Math.round(seconds / 60);
-  return `about ${m} minute${m === 1 ? '' : 's'}`;
-}
+// One estimate for every place that says how long the questions take.
+export const minutes = answerTime;
 
 /**
  * @param {object} profile

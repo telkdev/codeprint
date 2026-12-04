@@ -18,6 +18,7 @@ const read = (path) => readFileSync(new URL(path, ROOT), 'utf8');
 
 // In dependency order.
 const MODULES = [
+  'skills/codeprint/scripts/answer-time.mjs',
   'skills/codeprint/scripts/batch.mjs',
   'skills/codeprint/scripts/profile-core.mjs',
   'skills/codeprint/ui/highlight.js',

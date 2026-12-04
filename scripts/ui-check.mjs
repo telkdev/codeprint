@@ -94,7 +94,7 @@ const Q = [
 async function fullRun(page, { width }) {
   const where = `${width}px`;
   assert.equal(await title(page), Q[0]);
-  assert.equal(await status(page), 'Question 1 of 4 · about 2 minutes');
+  assert.equal(await status(page), 'Question 1 of 4 · about 2 minutes in all');
   assert.equal(await page.locator('.pane').count(), 2);
   assert.equal(await page.locator('.tag-guess').innerText(), 'Best guess');
   assert.ok((await page.locator('.ln-diff').count()) > 0, 'differing lines are marked');
@@ -220,7 +220,7 @@ const L = [
 async function learnRun(page, { width }) {
   const where = `${width}px learn`;
   assert.equal(await title(page), L[0]);
-  assert.equal(await status(page), 'Round 1 of up to 3 · Question 1 of 3 · about 2 minutes');
+  assert.equal(await status(page), 'Round 1 of up to 3 · Question 1 of 3 · about 2 minutes in all');
   assert.equal(await page.locator('.feature-label').textContent(), 'Learning');
   // A habit the code is mixed on is a direction for new code: the page says the rest stays.
   const context = await page.locator('.context').evaluate((el) => [...el.children].map((c) => c.textContent).join('\n'));

@@ -10,7 +10,7 @@ Print one short line as each stage starts or ends, so the developer can follow t
 | --- | --- | --- | --- |
 | A | `merge-scan` | `A · Read — <n> files, <c> components: <s> habits settled, <m> mixed, <z> with too few examples` | `A · Read — 74 files, 22 components: 13 habits settled, 2 mixed, 5 with too few examples` |
 | A (no scan needed) | you | `A · Read — using what I learned on <date>: <s> settled, <m> mixed, <z> with too few examples` | `A · Read — using what I learned on 2026-12-02: 14 settled, 1 mixed, 4 with too few examples` |
-| B | `open` | `B · Ask — <n> questions, about <t> minutes` or `B · Ask — nothing to ask: ...` | `B · Ask — 3 questions, about 2 minutes` |
+| B | `open` | `B · Ask — <n> questions, <time>` or `B · Ask — nothing to ask: ...` | `B · Ask — 3 questions, about 2 minutes` |
 | B (after) | `scorer.mjs` | `B · Ask — <a> answered, <g> left to the best guess` | `B · Ask — 2 answered, 1 left to the best guess` |
 | C | you | `C · Build — <files>; <checks>` | `C · Build — 3 files added, 1 changed; lint, type check and 72 tests pass` |
 | D | `apply` | `D · Remember — <c> confirmed, <g> still a guess; see .codeprint/conventions.md` | `D · Remember — 2 confirmed, 1 still a guess; see .codeprint/conventions.md` |

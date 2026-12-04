@@ -9,6 +9,7 @@
 // code; only decisions go to the developer.
 
 import { READ, WEIGHT } from './touches.mjs';
+import { answerTime } from './answer-time.mjs';
 
 export const LEARN_BUDGET = 5; // questions per round
 export const LEARN_ROUNDS = 3; // rounds per session
@@ -160,7 +161,7 @@ export function frontier(profile, deps, { round = 1, asked = [], catalog = {} } 
   return result;
 }
 
-const minutesFor = (n) => (n * 30 <= 30 ? 'under a minute' : `about ${Math.round((n * 30) / 60)} minute${Math.round((n * 30) / 60) === 1 ? '' : 's'}`);
+const minutesFor = answerTime;
 const countsText = (counts) => Object.entries(counts).filter(([, n]) => n > 0).map(([id, n]) => `${id} ${n}`).join(', ');
 
 /** The text Claude reads: the round's B line, then the lists. Plain words; ids only where a question needs them. */

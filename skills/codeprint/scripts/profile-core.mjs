@@ -4,6 +4,8 @@
 // inlines this file). The rules are documented in reference/profile-format.md;
 // keep the two in step.
 
+import { answerTime } from './answer-time.mjs';
+
 export const PROFILE_VERSION = 1;
 export const STATUSES = ['consistent', 'split', 'silent', 'confirmed', 'guessed', 'rejected'];
 export const SOURCES = ['scan', 'pick', 'rate', 'own', 'review', 'guess'];
@@ -551,7 +553,7 @@ export function scanHint(profile, { isOpen = () => true } = {}) {
     n('rejected') && `${n('rejected')} with an option ruled out`,
   ].filter(Boolean);
   const asked = Math.min(open.length, 15);
-  const time = asked * 30 <= 60 ? 'about a minute' : `about ${Math.round((asked * 30) / 60)} minutes`;
+  const time = answerTime(asked);
   return `${plural(open.length, 'habit')} ${open.length === 1 ? 'is' : 'are'} still open (${parts.join(', ')}). To settle ${open.length === 1 ? 'it' : 'them'} now, run /codeprint:codeprint learn (${time}); otherwise codeprint asks when a feature touches ${open.length === 1 ? 'it' : 'them'}.`;
 }
 

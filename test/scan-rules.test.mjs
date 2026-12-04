@@ -44,8 +44,8 @@ test('scan route: render writes conventions.md from the scan alone and says what
 
 test('the hint: one fixed line when habits are open, nothing when the code settles everything', () => {
   const open = mergeScan(null, scanOf({ 'x.one': { a: 2, b: 2 }, 'x.two': { a: 1 }, 'x.three': { a: 5 } }), '2026-12-01');
-  assert.equal(scanHint(open), '2 habits are still open (1 mixed, 1 with too few examples). To settle them now, run /codeprint:codeprint learn (about a minute); otherwise codeprint asks when a feature touches them.');
-  assert.equal(scanHint(open, { isOpen: (h) => h.id !== 'x.two' }), '1 habit is still open (1 mixed). To settle it now, run /codeprint:codeprint learn (about a minute); otherwise codeprint asks when a feature touches it.');
+  assert.equal(scanHint(open), '2 habits are still open (1 mixed, 1 with too few examples). To settle them now, run /codeprint:codeprint learn (about 1 minute); otherwise codeprint asks when a feature touches them.');
+  assert.equal(scanHint(open, { isOpen: (h) => h.id !== 'x.two' }), '1 habit is still open (1 mixed). To settle it now, run /codeprint:codeprint learn (under a minute); otherwise codeprint asks when a feature touches it.');
   assert.equal(scanHint(mergeScan(null, scanOf({ 'x.three': { a: 5 } }), '2026-12-01')), null);
 
   const dir = scanned('shop-consistent');

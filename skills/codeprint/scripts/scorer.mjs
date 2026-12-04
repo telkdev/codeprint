@@ -57,6 +57,8 @@ const UI_FILES = {
   'app.js': ['app.js', 'text/javascript; charset=utf-8'],
   'highlight.js': ['highlight.js', 'text/javascript; charset=utf-8'],
   'transport.js': ['transport.js', 'text/javascript; charset=utf-8'],
+  // Shared with the scripts, so the page and the terminal give the same time for the same questions.
+  'answer-time.mjs': ['../scripts/answer-time.mjs', 'text/javascript; charset=utf-8'],
 };
 const MAX_BODY_BYTES = 1_000_000;
 const DEFAULT_TIMEOUT_S = 600;

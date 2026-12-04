@@ -959,6 +959,25 @@ h1 {
 (() => {
 'use strict';
 const modules = {};
+modules['answer-time'] = (() => {
+// How long answering takes, said one way everywhere: the B lines from `open`, `frontier` and
+// the scorer, the hint after a scan, and the question page (which loads this file too).
+// No Node imports: the browser and the demo build use it as it is.
+
+/** About how long one question takes to answer: read the two versions, press a key. */
+const SECONDS_PER_QUESTION = 30;
+
+/** "under a minute", "about 1 minute", "about 3 minutes" for this many questions. */
+function answerTime(questions) {
+  const seconds = Math.max(0, questions) * SECONDS_PER_QUESTION;
+  if (seconds <= 30) return 'under a minute';
+  const m = Math.round(seconds / 60);
+  return `about ${m} minute${m === 1 ? '' : 's'}`;
+}
+
+return { SECONDS_PER_QUESTION, answerTime };
+})();
+
 modules['batch'] = (() => {
 // The question batch: its shape, validation, and how raw answers become the
 // result Claude reads. Pure functions with no Node imports, so the browser
@@ -1170,6 +1189,8 @@ modules['profile-core'] = (() => {
 // as conventions.md. Pure functions with no Node imports (the browser demo
 // inlines this file). The rules are documented in reference/profile-format.md;
 // keep the two in step.
+
+const { answerTime } = modules['answer-time'];
 
 const PROFILE_VERSION = 1;
 const STATUSES = ['consistent', 'split', 'silent', 'confirmed', 'guessed', 'rejected'];
@@ -1718,7 +1739,7 @@ function scanHint(profile, { isOpen = () => true } = {}) {
     n('rejected') && `${n('rejected')} with an option ruled out`,
   ].filter(Boolean);
   const asked = Math.min(open.length, 15);
-  const time = asked * 30 <= 60 ? 'about a minute' : `about ${Math.round((asked * 30) / 60)} minutes`;
+  const time = answerTime(asked);
   return `${plural(open.length, 'habit')} ${open.length === 1 ? 'is' : 'are'} still open (${parts.join(', ')}). To settle ${open.length === 1 ? 'it' : 'them'} now, run /codeprint:codeprint learn (${time}); otherwise codeprint asks when a feature touches ${open.length === 1 ? 'it' : 'them'}.`;
 }
 
@@ -1962,12 +1983,12 @@ modules['app'] = (() => {
 // from it. Code from the batch only ever reaches the DOM as text nodes.
 
 const { tokenize, toLines, differingLines } = modules['highlight'];
+const { answerTime } = modules['answer-time'];
 
 // Same labels as RATINGS in scripts/batch.mjs.
 const RATING_LABELS = ['Not me', 'Off', 'Close', "That's me"];
 const LETTERS = ['A', 'B', 'C'];
 const REVEAL_MS = 1300;
-const SECONDS_PER_QUESTION = 30;
 // The four stages of a codeprint run. The page is stage B; the letters match the README and the terminal.
 const STAGES = [
   ['A', 'Read'],
@@ -2149,8 +2170,8 @@ function mount(root, transport) {
     const total = questions().length;
     const left = unanswered().length;
     const onSummary = state.index >= total;
-    const seconds = left * SECONDS_PER_QUESTION;
-    const time = seconds <= 30 ? 'under a minute' : `about ${Math.round(seconds / 60)} minute${Math.round(seconds / 60) === 1 ? '' : 's'}`;
+    // The same estimate as the B line in the terminal, for the questions still unanswered.
+    const time = `${answerTime(left)} ${left === total ? 'in all' : 'left'}`;
 
     const { round: roundNumber } = state.batch;
     const round = learning() ? `Round ${roundNumber} of up to 3 · ` : '';

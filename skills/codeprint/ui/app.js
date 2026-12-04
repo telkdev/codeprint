@@ -2,12 +2,12 @@
 // from it. Code from the batch only ever reaches the DOM as text nodes.
 
 import { tokenize, toLines, differingLines } from './highlight.js';
+import { answerTime } from './answer-time.mjs';
 
 // Same labels as RATINGS in scripts/batch.mjs.
 const RATING_LABELS = ['Not me', 'Off', 'Close', "That's me"];
 const LETTERS = ['A', 'B', 'C'];
 const REVEAL_MS = 1300;
-const SECONDS_PER_QUESTION = 30;
 // The four stages of a codeprint run. The page is stage B; the letters match the README and the terminal.
 const STAGES = [
   ['A', 'Read'],
@@ -189,8 +189,8 @@ export function mount(root, transport) {
     const total = questions().length;
     const left = unanswered().length;
     const onSummary = state.index >= total;
-    const seconds = left * SECONDS_PER_QUESTION;
-    const time = seconds <= 30 ? 'under a minute' : `about ${Math.round(seconds / 60)} minute${Math.round(seconds / 60) === 1 ? '' : 's'}`;
+    // The same estimate as the B line in the terminal, for the questions still unanswered.
+    const time = `${answerTime(left)} ${left === total ? 'in all' : 'left'}`;
 
     const { round: roundNumber } = state.batch;
     const round = learning() ? `Round ${roundNumber} of up to 3 · ` : '';
