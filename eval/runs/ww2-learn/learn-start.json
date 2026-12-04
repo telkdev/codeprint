@@ -1,0 +1,975 @@
+{
+  "version": 1,
+  "stack": "vue",
+  "updated": "2026-12-04",
+  "scannedAt": "2026-12-04",
+  "budget": 5,
+  "claudeMdImport": "unasked",
+  "habits": [
+    {
+      "id": "vue.component-api",
+      "stack": "vue",
+      "title": "How components are written",
+      "options": [
+        {
+          "id": "script-setup",
+          "label": "<script setup>",
+          "rule": "Write components with <script setup>."
+        },
+        {
+          "id": "define-component",
+          "label": "defineComponent()",
+          "rule": "Write components with defineComponent() and a setup() function."
+        },
+        {
+          "id": "options-api",
+          "label": "Options API",
+          "rule": "Write components with the Options API."
+        }
+      ],
+      "status": "consistent",
+      "choice": "script-setup",
+      "confidence": 0.9,
+      "evidence": {
+        "counts": {
+          "script-setup": 44,
+          "define-component": 0,
+          "options-api": 0
+        },
+        "examples": [
+          "src/App.vue",
+          "src/common/components/Notify/index.vue",
+          "src/common/components/Notify/List.vue"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-04",
+          "feature": null,
+          "source": "scan",
+          "detail": "44 of 44 files use \"<script setup>\""
+        }
+      ]
+    },
+    {
+      "id": "vue.script-lang",
+      "stack": "vue",
+      "title": "TypeScript or JavaScript in components",
+      "options": [
+        {
+          "id": "ts",
+          "label": "TypeScript",
+          "rule": "Use TypeScript in components (lang=\"ts\")."
+        },
+        {
+          "id": "js",
+          "label": "JavaScript",
+          "rule": "Use plain JavaScript in components."
+        }
+      ],
+      "status": "consistent",
+      "choice": "ts",
+      "confidence": 0.9,
+      "evidence": {
+        "counts": {
+          "ts": 44,
+          "js": 0
+        },
+        "examples": [
+          "src/App.vue",
+          "src/common/components/Notify/index.vue",
+          "src/common/components/Notify/List.vue"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-04",
+          "feature": null,
+          "source": "scan",
+          "detail": "44 of 44 files use \"TypeScript\""
+        }
+      ]
+    },
+    {
+      "id": "vue.props-declaration",
+      "stack": "vue",
+      "title": "How props are declared",
+      "options": [
+        {
+          "id": "type-based",
+          "label": "Props typed with a TypeScript type",
+          "rule": "Declare props with a TypeScript type: defineProps<Props>()."
+        },
+        {
+          "id": "runtime",
+          "label": "Props as a runtime object",
+          "rule": "Declare props with a runtime object: defineProps({ ... })."
+        }
+      ],
+      "status": "consistent",
+      "choice": "type-based",
+      "confidence": 0.83,
+      "evidence": {
+        "counts": {
+          "type-based": 10,
+          "runtime": 0
+        },
+        "examples": [
+          "src/common/components/Notify/List.vue",
+          "src/common/components/Screenfull/index.vue",
+          "src/common/components/SearchMenu/Footer.vue"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-04",
+          "feature": null,
+          "source": "scan",
+          "detail": "10 of 10 files use \"Props typed with a TypeScript type\""
+        }
+      ]
+    },
+    {
+      "id": "vue.emits-declaration",
+      "stack": "vue",
+      "title": "How emitted events are declared",
+      "options": [
+        {
+          "id": "typed",
+          "label": "Emits typed with a TypeScript type",
+          "rule": "Declare emits with a TypeScript type: defineEmits<{ ... }>()."
+        },
+        {
+          "id": "runtime",
+          "label": "Emits as a list of names",
+          "rule": "Declare emits as a list of event names: defineEmits([...])."
+        }
+      ],
+      "status": "silent",
+      "choice": "typed",
+      "confidence": 0.2,
+      "evidence": {
+        "counts": {
+          "typed": 1,
+          "runtime": 0
+        },
+        "examples": [
+          "src/layouts/components/Hamburger/index.vue"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-04",
+          "feature": null,
+          "source": "scan",
+          "detail": "1 of 1 files use \"Emits typed with a TypeScript type\""
+        }
+      ]
+    },
+    {
+      "id": "vue.v-model",
+      "stack": "vue",
+      "title": "How a component supports v-model",
+      "options": [
+        {
+          "id": "define-model",
+          "label": "defineModel()",
+          "rule": "Support v-model with defineModel()."
+        },
+        {
+          "id": "prop-emit",
+          "label": "modelValue prop + update event",
+          "rule": "Support v-model with a modelValue prop and an update:modelValue emit."
+        }
+      ],
+      "status": "silent",
+      "choice": "define-model",
+      "confidence": 0.2,
+      "evidence": {
+        "counts": {
+          "define-model": 2,
+          "prop-emit": 0
+        },
+        "examples": [
+          "src/common/components/SearchMenu/Modal.vue",
+          "src/common/components/SearchMenu/Result.vue"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-04",
+          "feature": null,
+          "source": "scan",
+          "detail": "2 of 2 files use \"defineModel()\""
+        }
+      ]
+    },
+    {
+      "id": "vue.object-state",
+      "stack": "vue",
+      "title": "How object state is held",
+      "options": [
+        {
+          "id": "ref",
+          "label": "ref() for objects too",
+          "rule": "Hold object state in ref(), not reactive()."
+        },
+        {
+          "id": "reactive",
+          "label": "reactive() for objects",
+          "rule": "Hold object state in reactive()."
+        }
+      ],
+      "status": "split",
+      "choice": "reactive",
+      "confidence": 0.42,
+      "evidence": {
+        "counts": {
+          "ref": 1,
+          "reactive": 5
+        },
+        "examples": [
+          "src/common/composables/usePagination.ts",
+          "src/pages/demo/element-plus/index.vue",
+          "src/pages/demo/vxe-table/index.vue"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-04",
+          "feature": null,
+          "source": "scan",
+          "detail": "5 of 6 files use \"reactive() for objects\""
+        }
+      ]
+    },
+    {
+      "id": "vue.store-style",
+      "stack": "vue",
+      "title": "How Pinia stores are written",
+      "options": [
+        {
+          "id": "setup",
+          "label": "Setup stores (a function)",
+          "rule": "Write Pinia stores as setup stores: defineStore(id, () => { ... })."
+        },
+        {
+          "id": "options",
+          "label": "Option stores (state/getters/actions)",
+          "rule": "Write Pinia stores as option stores with state, getters and actions."
+        }
+      ],
+      "status": "consistent",
+      "choice": "setup",
+      "confidence": 0.71,
+      "evidence": {
+        "counts": {
+          "setup": 5,
+          "options": 0
+        },
+        "examples": [
+          "src/pinia/stores/app.ts",
+          "src/pinia/stores/permission.ts",
+          "src/pinia/stores/settings.ts"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-04",
+          "feature": null,
+          "source": "scan",
+          "detail": "5 of 5 files use \"Setup stores (a function)\""
+        }
+      ]
+    },
+    {
+      "id": "vue.state-library",
+      "stack": "vue",
+      "title": "Which library holds shared state",
+      "options": [
+        {
+          "id": "pinia",
+          "label": "Pinia",
+          "rule": "Keep shared state in Pinia stores."
+        },
+        {
+          "id": "vuex",
+          "label": "Vuex",
+          "rule": "Keep shared state in the Vuex store."
+        }
+      ],
+      "status": "consistent",
+      "choice": "pinia",
+      "confidence": 0.85,
+      "evidence": {
+        "counts": {
+          "pinia": 11,
+          "vuex": 0
+        },
+        "examples": [
+          "src/layouts/components/NavigationBar/index.vue",
+          "src/layouts/components/Settings/index.vue",
+          "src/layouts/index.vue"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-04",
+          "feature": null,
+          "source": "scan",
+          "detail": "11 of 11 files use \"Pinia\""
+        }
+      ]
+    },
+    {
+      "id": "vue.block-order",
+      "stack": "vue",
+      "title": "Order of blocks in a component file",
+      "options": [
+        {
+          "id": "script-first",
+          "label": "Script, then template",
+          "rule": "Order component blocks: <script>, <template>, <style>."
+        },
+        {
+          "id": "template-first",
+          "label": "Template, then script",
+          "rule": "Order component blocks: <template>, <script>, <style>."
+        }
+      ],
+      "status": "consistent",
+      "choice": "script-first",
+      "confidence": 0.9,
+      "evidence": {
+        "counts": {
+          "script-first": 44,
+          "template-first": 0
+        },
+        "examples": [
+          "src/App.vue",
+          "src/common/components/Notify/index.vue",
+          "src/common/components/Notify/List.vue"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-04",
+          "feature": null,
+          "source": "scan",
+          "detail": "44 of 44 files use \"Script, then template\""
+        }
+      ]
+    },
+    {
+      "id": "vue.styling",
+      "stack": "vue",
+      "title": "How components are styled",
+      "options": [
+        {
+          "id": "scoped",
+          "label": "Scoped CSS",
+          "rule": "Style components with <style scoped>."
+        },
+        {
+          "id": "modules",
+          "label": "CSS modules",
+          "rule": "Style components with CSS modules (<style module>)."
+        },
+        {
+          "id": "utility",
+          "label": "Utility classes",
+          "rule": "Style components with utility classes in the template, not <style> blocks."
+        },
+        {
+          "id": "global",
+          "label": "Plain, unscoped style blocks",
+          "rule": "Style components with a plain <style> block, not scoped and not a CSS module."
+        }
+      ],
+      "status": "consistent",
+      "choice": "scoped",
+      "confidence": 0.9,
+      "evidence": {
+        "counts": {
+          "scoped": 36,
+          "modules": 0,
+          "utility": 1,
+          "global": 1
+        },
+        "examples": [
+          "src/common/components/Notify/index.vue",
+          "src/common/components/Notify/List.vue",
+          "src/common/components/Screenfull/index.vue"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-04",
+          "feature": null,
+          "source": "scan",
+          "detail": "36 of 38 files use \"Scoped CSS\""
+        }
+      ]
+    },
+    {
+      "id": "vue.handler-naming",
+      "stack": "vue",
+      "title": "How event handlers are named",
+      "options": [
+        {
+          "id": "on",
+          "label": "onSomething",
+          "rule": "Name event handlers onX (onSubmit, onSelect)."
+        },
+        {
+          "id": "handle",
+          "label": "handleSomething",
+          "rule": "Name event handlers handleX (handleSubmit, handleSelect)."
+        },
+        {
+          "id": "verb",
+          "label": "Plain verb names",
+          "rule": "Name event handlers for what they do, with no on or handle prefix (save, changeLayer)."
+        }
+      ],
+      "status": "split",
+      "choice": "handle",
+      "confidence": 0.26,
+      "evidence": {
+        "counts": {
+          "on": 0,
+          "handle": 9,
+          "verb": 8
+        },
+        "examples": [
+          "src/common/components/Notify/index.vue",
+          "src/common/components/Screenfull/index.vue",
+          "src/common/components/SearchMenu/index.vue"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-04",
+          "feature": null,
+          "source": "scan",
+          "detail": "9 of 17 files use \"handleSomething\""
+        }
+      ]
+    },
+    {
+      "id": "vue.file-naming",
+      "stack": "vue",
+      "title": "How component files are named",
+      "options": [
+        {
+          "id": "pascal",
+          "label": "PascalCase.vue",
+          "rule": "Name component files in PascalCase (OrderRow.vue)."
+        },
+        {
+          "id": "kebab",
+          "label": "kebab-case.vue",
+          "rule": "Name component files in kebab-case (order-row.vue)."
+        }
+      ],
+      "status": "consistent",
+      "choice": "pascal",
+      "confidence": 0.86,
+      "evidence": {
+        "counts": {
+          "pascal": 12,
+          "kebab": 0
+        },
+        "examples": [
+          "src/App.vue",
+          "src/common/components/Notify/List.vue",
+          "src/common/components/SearchMenu/Footer.vue"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-04",
+          "feature": null,
+          "source": "scan",
+          "detail": "12 of 12 files use \"PascalCase.vue\""
+        }
+      ]
+    },
+    {
+      "id": "vue.folder-layout",
+      "stack": "vue",
+      "title": "Where components live",
+      "options": [
+        {
+          "id": "by-feature",
+          "label": "Grouped by feature",
+          "rule": "Put a component in its feature folder, next to the code it belongs with."
+        },
+        {
+          "id": "by-type",
+          "label": "Grouped by type",
+          "rule": "Put components under components/, composables under composables/, stores under stores/."
+        }
+      ],
+      "status": "consistent",
+      "choice": "by-feature",
+      "confidence": 0.71,
+      "evidence": {
+        "counts": {
+          "by-feature": 5,
+          "by-type": 0
+        },
+        "examples": [
+          "src/pages/dashboard/components/Admin.vue",
+          "src/pages/dashboard/components/Editor.vue",
+          "src/pages/demo/permission/components/SwitchUser.vue"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-04",
+          "feature": null,
+          "source": "scan",
+          "detail": "5 of 5 files use \"Grouped by feature\""
+        }
+      ]
+    },
+    {
+      "id": "vue.import-style",
+      "stack": "vue",
+      "title": "How files import from other folders",
+      "options": [
+        {
+          "id": "alias",
+          "label": "Alias imports (@/...)",
+          "rule": "Import across folders with the repo's path alias (such as @/), not ../ paths."
+        },
+        {
+          "id": "relative",
+          "label": "Relative imports (../...)",
+          "rule": "Import across folders with relative ../ paths."
+        }
+      ],
+      "status": "consistent",
+      "choice": "alias",
+      "confidence": 0.83,
+      "evidence": {
+        "counts": {
+          "alias": 49,
+          "relative": 8
+        },
+        "examples": [
+          "src/App.vue",
+          "src/common/apis/tables/index.ts",
+          "src/common/apis/users/index.ts"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-04",
+          "feature": null,
+          "source": "scan",
+          "detail": "49 of 57 files use \"Alias imports (@/...)\""
+        }
+      ]
+    },
+    {
+      "id": "vue.async-style",
+      "stack": "vue",
+      "title": "How async code is written",
+      "options": [
+        {
+          "id": "async-await",
+          "label": "async / await",
+          "rule": "Write async code with async/await."
+        },
+        {
+          "id": "then",
+          "label": ".then() chains",
+          "rule": "Write async code with .then() chains."
+        }
+      ],
+      "status": "split",
+      "choice": "then",
+      "confidence": 0.28,
+      "evidence": {
+        "counts": {
+          "async-await": 4,
+          "then": 5
+        },
+        "examples": [
+          "src/common/composables/useFetchSelect.ts",
+          "src/main.ts",
+          "src/pages/demo/element-plus/index.vue"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-04",
+          "feature": null,
+          "source": "scan",
+          "detail": "5 of 9 files use \".then() chains\""
+        }
+      ]
+    },
+    {
+      "id": "vue.fetch-location",
+      "stack": "vue",
+      "title": "Where data is fetched",
+      "options": [
+        {
+          "id": "component",
+          "label": "In the component",
+          "rule": "Fetch data in the component that shows it."
+        },
+        {
+          "id": "composable",
+          "label": "In a composable",
+          "rule": "Fetch data in a composable; components call the composable."
+        },
+        {
+          "id": "store",
+          "label": "In a store",
+          "rule": "Fetch data in a store action; components read the store."
+        },
+        {
+          "id": "service",
+          "label": "In an API module",
+          "rule": "Fetch data through a plain API module; components and stores call it."
+        }
+      ],
+      "status": "split",
+      "choice": "component",
+      "confidence": 0.38,
+      "evidence": {
+        "counts": {
+          "component": 3,
+          "composable": 0,
+          "store": 1,
+          "service": 0
+        },
+        "examples": [
+          "src/pages/demo/element-plus/index.vue",
+          "src/pages/demo/vxe-table/index.vue",
+          "src/pages/login/index.vue"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-04",
+          "feature": null,
+          "source": "scan",
+          "detail": "3 of 4 files use \"In the component\""
+        }
+      ]
+    },
+    {
+      "id": "vue.vfor-key",
+      "stack": "vue",
+      "title": "What v-for uses as a key",
+      "options": [
+        {
+          "id": "id",
+          "label": "The item's own id",
+          "rule": "Key v-for lists by a stable id from the item, never the index."
+        },
+        {
+          "id": "index",
+          "label": "The loop index",
+          "rule": "Key v-for lists by index."
+        }
+      ],
+      "status": "split",
+      "choice": "index",
+      "confidence": 0.32,
+      "evidence": {
+        "counts": {
+          "id": 4,
+          "index": 7
+        },
+        "examples": [
+          "src/common/components/Notify/index.vue",
+          "src/common/components/Notify/List.vue",
+          "src/common/components/SearchMenu/Result.vue"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-04",
+          "feature": null,
+          "source": "scan",
+          "detail": "7 of 11 files use \"The loop index\""
+        }
+      ]
+    },
+    {
+      "id": "vue.test-library",
+      "stack": "vue",
+      "title": "Which library component tests use",
+      "options": [
+        {
+          "id": "test-utils",
+          "label": "Vue Test Utils",
+          "rule": "Test components with Vitest and Vue Test Utils."
+        },
+        {
+          "id": "testing-library",
+          "label": "Testing Library",
+          "rule": "Test components with Vitest and Testing Library."
+        }
+      ],
+      "status": "silent",
+      "choice": "test-utils",
+      "confidence": 0.2,
+      "evidence": {
+        "counts": {
+          "test-utils": 1,
+          "testing-library": 0
+        },
+        "examples": [
+          "tests/components/Notify.test.ts"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-04",
+          "feature": null,
+          "source": "scan",
+          "detail": "1 of 1 files use \"Vue Test Utils\""
+        }
+      ]
+    },
+    {
+      "id": "vue.test-mount",
+      "stack": "vue",
+      "title": "How tests mount a component",
+      "options": [
+        {
+          "id": "mount",
+          "label": "mount()",
+          "rule": "Mount components fully in tests with mount()."
+        },
+        {
+          "id": "shallow",
+          "label": "shallowMount()",
+          "rule": "Mount components with shallowMount() and stub children."
+        }
+      ],
+      "status": "silent",
+      "choice": "shallow",
+      "confidence": 0.2,
+      "evidence": {
+        "counts": {
+          "mount": 0,
+          "shallow": 1
+        },
+        "examples": [
+          "tests/components/Notify.test.ts"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-04",
+          "feature": null,
+          "source": "scan",
+          "detail": "1 of 1 files use \"shallowMount()\""
+        }
+      ]
+    },
+    {
+      "id": "vue.test-naming",
+      "stack": "vue",
+      "title": "How test cases are declared",
+      "options": [
+        {
+          "id": "it",
+          "label": "it('does something')",
+          "rule": "Declare test cases with it('...')."
+        },
+        {
+          "id": "test",
+          "label": "test('does something')",
+          "rule": "Declare test cases with test('...')."
+        }
+      ],
+      "status": "consistent",
+      "choice": "it",
+      "confidence": 0.6,
+      "evidence": {
+        "counts": {
+          "it": 3,
+          "test": 0
+        },
+        "examples": [
+          "tests/components/Notify.test.ts",
+          "tests/demo.test.ts",
+          "tests/utils/validate.test.ts"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-04",
+          "feature": null,
+          "source": "scan",
+          "detail": "3 of 3 files use \"it('does something')\""
+        }
+      ]
+    },
+    {
+      "id": "vue.loading-state",
+      "stack": "vue",
+      "title": "How loading and failure are tracked",
+      "options": [
+        {
+          "id": "flags",
+          "label": "A boolean loading flag",
+          "rule": "Track a request with a boolean ref named loading, set to true before the call and back to false in finally."
+        },
+        {
+          "id": "status",
+          "label": "One status value ('idle' | 'loading' | ...)",
+          "rule": "Track a request with a single status value ('idle' | 'loading' | ...), not separate flags."
+        }
+      ],
+      "status": "consistent",
+      "choice": "flags",
+      "confidence": 0.67,
+      "evidence": {
+        "counts": {
+          "flags": 4,
+          "status": 0
+        },
+        "examples": [
+          "src/pages/demo/element-plus/index.vue",
+          "src/pages/login/index.vue",
+          "src/common/composables/useFetchSelect.ts"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-04",
+          "feature": null,
+          "source": "scan",
+          "detail": "4 of 4 files use \"A boolean loading flag\""
+        }
+      ]
+    },
+    {
+      "id": "vue.error-reporting",
+      "stack": "vue",
+      "title": "What the user sees when an action fails",
+      "options": [
+        {
+          "id": "toast",
+          "label": "A toast or message",
+          "rule": "The request wrapper in src/http already shows ElMessage.error when a request fails; handlers only show ElMessage.success when it works and add no second error message."
+        },
+        {
+          "id": "error-state",
+          "label": "Keep it in state and show it inline",
+          "rule": "When a user action fails, keep the error in state and show it next to the control."
+        }
+      ],
+      "status": "consistent",
+      "choice": "toast",
+      "confidence": 0.67,
+      "evidence": {
+        "counts": {
+          "toast": 4,
+          "error-state": 0
+        },
+        "examples": [
+          "src/http/axios.ts",
+          "src/pages/demo/element-plus/index.vue",
+          "src/pages/demo/vxe-table/index.vue"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-04",
+          "feature": null,
+          "source": "scan",
+          "detail": "4 of 4 files use \"A toast or message\""
+        }
+      ]
+    },
+    {
+      "id": "vue.composable-state",
+      "stack": "vue",
+      "title": "How a composable holds and returns its state",
+      "options": [
+        {
+          "id": "refs",
+          "label": "Separate refs, returned as an object",
+          "rule": "Hold each piece of state in its own ref and return them in an object, as useFetchSelect and useFocus do."
+        },
+        {
+          "id": "reactive",
+          "label": "One reactive object",
+          "rule": "In composables, keep state in one reactive() object and return it."
+        }
+      ],
+      "status": "split",
+      "choice": "refs",
+      "confidence": 0.42,
+      "evidence": {
+        "counts": {
+          "refs": 5,
+          "reactive": 1
+        },
+        "examples": [
+          "src/common/composables/useFetchSelect.ts",
+          "src/pages/login/composables/useFocus.ts",
+          "src/common/composables/usePagination.ts"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-04",
+          "feature": null,
+          "source": "scan",
+          "detail": "5 of 6 files use \"Separate refs, returned as an object\""
+        }
+      ]
+    },
+    {
+      "id": "vue.composable-extraction",
+      "stack": "vue",
+      "title": "When logic moves into a composable",
+      "options": [
+        {
+          "id": "inline",
+          "label": "Inline until a second component needs it",
+          "rule": "Fetching and handlers for a page stay in the page; composables hold logic shared across pages, such as usePagination."
+        },
+        {
+          "id": "extract",
+          "label": "Extract into a composable early",
+          "rule": "Move anything beyond wiring (fetching, derived state, handlers) into a useX composable straight away."
+        }
+      ],
+      "status": "split",
+      "choice": "inline",
+      "confidence": 0.38,
+      "evidence": {
+        "counts": {
+          "inline": 3,
+          "extract": 1
+        },
+        "examples": [
+          "src/pages/demo/element-plus/index.vue",
+          "src/pages/demo/vxe-table/index.vue",
+          "src/pages/login/composables/useFocus.ts"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-04",
+          "feature": null,
+          "source": "scan",
+          "detail": "3 of 4 files use \"Inline until a second component needs it\""
+        }
+      ]
+    }
+  ]
+}

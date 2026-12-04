@@ -42,6 +42,16 @@ For each, `expected.json` was written by hand from reading the code before the s
 
 Results, habit by habit, are in the report. In short: the scanner as it was at the start of this round read 51 of 60 habits right (85%). The misses were real bugs: a `src/` alias declared in `tsconfig.json` was read as relative imports; `await x.then(res => res.data)` counted as `.then()` style; Pinia used through auto-imports was invisible; calls through an imported API client (`api.articles.get()`, `getTableDataApi()`) were not seen as fetching; end-to-end and build scripts were scanned as app code; and on a repo over the 600-file cap only the first 600 files alphabetically were read, so `stores/` was never reached. After fixing those, 56 of 60 (93.3%); a later fix for feature folders under `pages/` brought it to 57 of 60 (95%). Two of the three projects were used to find the fixes, so the honest held-out number is koel, scanned after the first fixes and before its own two: 18 of 20 (90%). The three misses left are judgment calls a regex cannot make: object state at 5 to 1 (just under the 85% line), and two repos where fetching goes through an API module called from both components and stores.
 
+**Handler names (0.5.2).** Until 0.5.1 the scanner counted only `onX` and `handleX`, so a repo whose handlers are mostly plain verbs (`save`, `changeLayer`) read as consistent on whichever prefix the few others used. 0.5.2 adds a third option, `verb`: a function bound with `@event="name"` and declared in the same file, with no `on` or `handle` prefix (emit and router calls are not handlers). Counts (`onX` / `handleX` / verb files): koel 36 / 3 / 96, v3-admin-vite 0 / 9 / 8, vue3-realworld 4 / 0 / 6, skywalking-booster-ui 2 / 28 / 129. Re-read by hand, all three real projects are mixed, so their `expected.json` changed from consistent (koel `on`, v3-admin-vite `handle`, vue3-realworld `on`) to split; the fixture `notes-tiny` (2 `onX`, 1 verb) changed the same way. That makes the expectations more truthful, not the scanner look better:
+
+| | Fixtures | Real projects |
+| --- | --- | --- |
+| 0.5.1 scanner, old expectations | 80 / 80 | 57 / 60 |
+| 0.5.2 scanner, old expectations | 79 / 80 (`notes-tiny`) | 54 / 60 (handler naming on all three) |
+| 0.5.2 scanner, corrected expectations | 80 / 80 | 57 / 60 |
+
+The three misses left are the same three as before. The verb count is still a regex: a verb that only forwards to an emit is counted, and a handler declared in another file is not.
+
 ### Fixtures
 
 | Fixture | Built to be |
@@ -206,7 +216,7 @@ Recorded on 2026-12-02 with Claude Code 2.1.334, with the default model except o
 | `real-vue3-realworld-scan`, `real-v3-admin-vite-scan` | `scan` on real projects | - | - | 7 and 10 turns. The realworld summary noticed the alias is `src/`, and that most styling comes from a global theme. |
 | `real-vue3-realworld-1` | Bookmark button, Pinia store, nav count; answers disagree with the guess on store style | 1 (4 open) | type check, lint, tests pass | Asked only store style. Options were a setup store and an option store, 4 of 31 lines shared: a fair question that the old `one-thing-differs` rule failed. |
 | `real-vue3-realworld-2-after-1` | Loading and error state for tags, second feature | 1 (5 open) | pass | Asked where fetching lives; read loading and failure for itself and recorded them. |
-| `real-v3-admin-vite-1` | Notes page with an API module, dialog, menu entry | 2 (8 open) | pass | Asked async style and object state. Its "why" quoted the repo's `.cursor/rules` ("prefer ref") against the counts. Followed `AGENTS.md` into a feature folder although the scan said "by type". |
+| `real-v3-admin-vite-1` | Notes page with an API module, dialog, menu entry | 2 (8 open) | pass | Asked async style and object state. Its "why" quoted the repo's `.cursor/rules` ("prefer ref") against the counts. Followed `AGENTS.md` into a feature folder although the scan said "by type". Conformance 85.7 since 0.5.2: its profile had "handleX" settled, and its new handlers are plain verbs, which the grader could not see before |
 | `real-v3-admin-vite-2-after-1` | Recent pages in the search menu | 0 (4 open) | pass | Asked nothing. |
 | `real-vue3-realworld-1-after-fixes` | Same as `-1`, after `profile.mjs open` and the stricter options check | 3 (4 open) | pass | Store style, extracting a composable, template conditions. Dropped fetching with a reason ("this feature fetches nothing"). |
 | `real-vue3-realworld-2-after-fixes` | Same as `-2-after-1` | 1 (3 open) | pass | Dropped template conditions with a reason. |
@@ -321,7 +331,21 @@ The run behind [docs/guide.md](../docs/guide.md). Project: [skywalking-booster-u
 | `guide-5-profile` | `profile` | 2, $0.19 | Changed nothing; called the v-model pick a "guess" it was not |
 | `guide-6-later-*`, `guide-7-later-*` | Plain sessions, plugin not loaded, `--probe`; 2 prompts x 3 repeats x (with the line / `--without-codeprint`) | 27-45 turns, $0.61-1.03 each | Probe quoted the rule 6/6 with, NONE 6/6 without. `defineModel()`: 6/6 with, 0/6 without. Id keys: 6/6 with, 3/6 without (0/3 on the header-rows prompt). Typed emits: with 3/3, without 6/6, so no effect. `handleX` 6/6 with; feature folder 5/6 with, 0/6 without. No session opened `.codeprint/`. Checks pass 12/12 |
 
-Found and fixed on the way: the scanner did not see a GraphQL client as fetching (17 stores call `graphql.query(...)`), so the habit read as "too few examples"; fixed before `scan` ran, so this project is not held out for that habit. Not fixed: "handleX, 28 of 30 files" counts only files using `on` or `handle`; most handlers here are `changeX` and others, so the rule overstates the repo. The "without" sessions started from the repo after `guide-3-feature`, which had added one component with typed emits and id keys; that may be why they typed emits. The prompts load no data, so the loading-state wording fix is shown only in how `learn` recorded it, not in later code. Answering time was not measured with a person. Total: $12.89 ($3.39 for steps a-d, $9.27 for the 12 sessions, $0.23 for probes).
+Found and fixed on the way: the scanner did not see a GraphQL client as fetching (17 stores call `graphql.query(...)`), so the habit read as "too few examples"; fixed before `scan` ran, so this project is not held out for that habit. Not fixed in 0.5.1: "handleX, 28 of 30 files" counted only files using `on` or `handle`; most handlers here are `changeX` and others, so the rule overstated the repo. Fixed in 0.5.2 (see "Handler names" above and the 0.5.2 run below), but the `guide-6/7-later` sessions ran on the overstated rule, so their `handleX` 6/6 is a rule followed, not the repo's style. The "without" sessions started from the repo after `guide-3-feature`, which had added one component with typed emits and id keys; that may be why they typed emits. The prompts load no data, so the loading-state wording fix is shown only in how `learn` recorded it, not in later code. Answering time was not measured with a person. Total: $12.89 ($3.39 for steps a-d, $9.27 for the 12 sessions, $0.23 for probes).
+
+#### Real run for the walkthrough, 0.5.2 (`guide2-*`)
+
+Steps 1 to 5 again, on the same commit and the same answers files, with 0.5.2, on 2026-12-04. Each run records `stageLines` (stage lines found in Claude's own messages, not in tool output) and `stagesSaid`.
+
+| Run | Request | Turns, cost, time | What happened |
+| --- | --- | --- | --- |
+| `guide2-1-scan` | `scan` | 10, $0.31, 18 s | A. 14 rules, 6 open (5 mixed, 1 too few). Handler names read as mixed (2 / 28 / 129) and go under Tentative, not into a rule |
+| `guide2-2-learn` | `learn`, same answers | 52, $1.39, 140 s | A, B and D for each of 2 rounds (5 + 2 questions), then a closing B and D. Asked about handler names; the verb guess was accepted. Round 2 asked about v-model from `Pagination.vue` and noted that Vue `^3.2.45` predates `defineModel()` |
+| `guide2-3-feature` | Saved searches on the Alarm page | 38, $1.10, 156 s | A, B, C and D all said (0.5.1: no B). Nothing to ask. 2 files added, 5 changed; type check, lint, 603 tests pass. New handlers `apply`, `remove`, `saveSearch` |
+| `guide2-4-review` | `review`, v-model through `defineModel()` | 14, $0.36, 26 s | D. Ran `profile.mjs uses`, named `src/views/components/Pagination.vue:57` and `:94`, searched on its own, changed nothing and asked before converting it. Did not repeat the Vue 3.4 caveat. Marked the rule "for new code", and the rule text then said "existing code is mixed", which it is not (one file, the old way); that wording was fixed after this run |
+| `guide2-5-profile` | `profile` | 2, $0.20 | "You changed this in review; before, you had chosen a modelValue prop with an update event". Called nothing a guess. No stage line (none expected) |
+
+Total $3.36. Not re-run with 0.5.2: the 12 later sessions (`guide-6/7-later-*`).
 
 ### Calibration runs
 

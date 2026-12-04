@@ -304,11 +304,11 @@ Everything runs on your machine.
 | | Result |
 | --- | --- |
 | Scan accuracy, scanner as it was | 51 of 60 habit readings (85%) |
-| Scan accuracy after the fixes those misses led to | 57 of 60 (95%). Two of the three projects were used to find the fixes; on the one held out, 18 of 20 before its own fixes |
+| Scan accuracy after the fixes those misses led to | 57 of 60 (95%), also after 0.5.2 changed handler naming on all three to mixed (the expected readings were corrected from the code; with the old ones it is 54 of 60). Two of the three projects were used to find the fixes; on the one held out, 18 of 20 before its own fixes |
 | Features built (2 per project, each recorded twice) | 8 of 8 passed the project's own type check, lint and tests. `CLAUDE.md` was never touched |
 | Questions asked, before and after making stage B mechanical | first feature: 1 and 2, then 3 and 3. On the small fixture where the last round asked 1 of 8 open habits: 4 |
 | Question rules (budget, evidence, best guess, one difference, plain words) | 100 on 6 of the 7 real-project question sets; in the seventh, one question gave no count as evidence |
-| New code follows the settled habits | 100 on every real-project run that wrote new files |
+| New code follows the settled habits | 100 on every real-project run that wrote new files but one. Since 0.5.2 counts plain-verb handlers, `real-v3-admin-vite-1` reads 85.7: its profile said `handleX` (a rule the 0.5.1 scanner overstated) and its handlers are verbs |
 
 What the real projects found, and what changed because of it:
 

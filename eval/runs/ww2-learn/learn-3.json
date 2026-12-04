@@ -1,0 +1,33 @@
+{
+  "feature": "Learn your style",
+  "mode": "learn",
+  "round": 3,
+  "questions": [
+    {
+      "id": "q1",
+      "habitId": "vue.test-mount",
+      "excerptFrom": "tests/components/Notify.test.ts:1-11",
+      "title": "When a test mounts a component, should child components render too?",
+      "why": "Only 1 test file mounts a component, and it uses shallowMount().",
+      "affects": "Decides how the next component test mounts what it tests.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "shallowMount(): children are stubbed",
+          "value": "shallow",
+          "lang": "ts",
+          "code": "<10 lines, not kept>"
+        },
+        {
+          "label": "mount(): children render too",
+          "value": "mount",
+          "lang": "ts",
+          "code": "<10 lines, not kept>"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "mounting components in tests"
+    }
+  ],
+  "redacted": "option code is an excerpt of the project's source and is not kept; the grader checks everything else"
+}

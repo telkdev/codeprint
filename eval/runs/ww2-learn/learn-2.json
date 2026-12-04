@@ -1,0 +1,142 @@
+{
+  "feature": "Learn your style",
+  "mode": "learn",
+  "round": 2,
+  "questions": [
+    {
+      "id": "q1",
+      "habitId": "vue.async-style",
+      "direction": true,
+      "excerptFrom": "src/pages/login/index.vue:72-82",
+      "title": "New code writes requests as .then() chains; existing code stays as it is?",
+      "why": "Your code does both: 5 files use .then() chains, 4 use async/await.",
+      "affects": "Decides how new code waits for requests. Nothing that exists is changed.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": ".then() chains",
+          "value": "then",
+          "lang": "ts",
+          "code": "<11 lines, not kept>"
+        },
+        {
+          "label": "async/await",
+          "value": "async-await",
+          "lang": "ts",
+          "code": "<10 lines, not kept>"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "writing async code"
+    },
+    {
+      "id": "q2",
+      "habitId": "vue.handler-naming",
+      "direction": true,
+      "excerptFrom": "src/common/components/Screenfull/index.vue:32-41",
+      "title": "New code names event handlers handleX; existing code stays as it is?",
+      "why": "Your code does both: 9 files use handleX, 8 use plain verbs like toggleClick.",
+      "affects": "Decides how new code names handlers. Nothing that exists is changed.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "handleSomething",
+          "value": "handle",
+          "lang": "ts",
+          "code": "<8 lines, not kept>"
+        },
+        {
+          "label": "onSomething",
+          "value": "on",
+          "lang": "ts",
+          "code": "<8 lines, not kept>"
+        },
+        {
+          "label": "A plain verb",
+          "value": "verb",
+          "lang": "ts",
+          "code": "<8 lines, not kept>"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "naming event handlers"
+    },
+    {
+      "id": "q3",
+      "habitId": "vue.vfor-key",
+      "direction": true,
+      "excerptFrom": "src/common/components/Notify/index.vue:67-76",
+      "title": "New v-for loops key on the item's own id; existing code stays as it is?",
+      "why": "Your .cursor/rules/vue.mdc says not to use the index as key, but 7 files do and 4 use the item's own id.",
+      "affects": "Decides the key of every new v-for. Nothing that exists is changed.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "The item's own id",
+          "value": "id",
+          "lang": "vue",
+          "code": "<11 lines, not kept>"
+        },
+        {
+          "label": "The loop index",
+          "value": "index",
+          "lang": "vue",
+          "code": "<11 lines, not kept>"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "keying v-for"
+    },
+    {
+      "id": "q4",
+      "habitId": "vue.v-model",
+      "excerptFrom": "src/common/components/SearchMenu/Modal.vue:10-11",
+      "title": "When a component supports v-model, which do you want?",
+      "why": "Only 2 files show it, both with defineModel().",
+      "affects": "Decides how the next component with v-model is written.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "defineModel()",
+          "value": "define-model",
+          "lang": "ts",
+          "code": "<6 lines, not kept>"
+        },
+        {
+          "label": "A modelValue prop and an update emit",
+          "value": "prop-emit",
+          "lang": "ts",
+          "code": "<7 lines, not kept>"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "supporting v-model"
+    },
+    {
+      "id": "q5",
+      "habitId": "vue.emits-declaration",
+      "excerptFrom": "src/layouts/components/Hamburger/index.vue:10-17",
+      "title": "When a component emits events, how should it declare them?",
+      "why": "Only 1 file declares emits, with a TypeScript type.",
+      "affects": "Decides how the next component declares its events.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "Emits typed with a TypeScript type",
+          "value": "typed",
+          "lang": "ts",
+          "code": "<7 lines, not kept>"
+        },
+        {
+          "label": "Emits as a runtime array",
+          "value": "runtime",
+          "lang": "ts",
+          "code": "<7 lines, not kept>"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "declaring emits"
+    }
+  ],
+  "redacted": "option code is an excerpt of the project's source and is not kept; the grader checks everything else"
+}

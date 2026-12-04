@@ -1,0 +1,25 @@
+{
+  "feature": "Learn your style",
+  "mode": "learn",
+  "round": 3,
+  "status": "submitted",
+  "elapsedSeconds": 0,
+  "answers": [
+    {
+      "id": "q1",
+      "habitId": "vue.test-mount",
+      "trait": "mounting components in tests",
+      "kind": "pick",
+      "source": "pick",
+      "choice": 0,
+      "value": "shallow",
+      "label": "shallowMount(): children are stubbed",
+      "guess": {
+        "choice": 0,
+        "value": "shallow",
+        "label": "shallowMount(): children are stubbed"
+      }
+    }
+  ],
+  "guessed": []
+}
