@@ -10,6 +10,7 @@
 
 import { READ, WEIGHT } from './touches.mjs';
 import { answerTime } from './answer-time.mjs';
+import { sayLine } from './say-line.mjs';
 
 export const LEARN_BUDGET = 5; // questions per round
 export const LEARN_ROUNDS = 3; // rounds per session
@@ -168,8 +169,7 @@ const countsText = (counts) => Object.entries(counts).filter(([, n]) => n > 0).m
 export function frontierReport(f) {
   const out = [];
   if (f.done === 'last-round') {
-    out.push(`B · Ask — that was the last round (${f.rounds} of ${f.rounds}). Anything still open stays open; codeprint asks when a feature touches it.`);
-    return `${out.join('\n')}\n`;
+    return sayLine(`B · Ask — that was the last round (${f.rounds} of ${f.rounds}). Anything still open stays open; codeprint asks when a feature touches it.`).trimStart();
   }
   const n = f.ask.length;
   if (f.read.length) {
@@ -177,11 +177,10 @@ export function frontierReport(f) {
     for (const h of f.read) out.push(`- ${h.id}: ${h.title}`);
     return `${out.join('\n')}\n`;
   }
-  if (n) {
-    out.push(`B · Ask — round ${f.round} of up to ${f.rounds}: ${n} question${n === 1 ? '' : 's'}, ${minutesFor(n)}`, '');
-  } else {
-    out.push(`B · Ask — nothing left to ask: ${f.done === 'stuck' ? 'what is still open waits on habits already asked this session' : 'your code and your answers settle every habit codeprint can ask about here'}`, '');
-  }
+  const bLine = n
+    ? `B · Ask — round ${f.round} of up to ${f.rounds}: ${n} question${n === 1 ? '' : 's'}, ${minutesFor(n)}`
+    : `B · Ask — nothing left to ask: ${f.done === 'stuck' ? 'what is still open waits on habits already asked this session' : 'your code and your answers settle every habit codeprint can ask about here'}`;
+  out.push(bLine, '');
   if (n) {
     out.push(`Ask, in this order. Write one question for each, from an excerpt of the developer's own code (\`profile.mjs excerpt --habit <id>\`):`);
     f.ask.forEach((h, i) => {
@@ -199,7 +198,7 @@ export function frontierReport(f) {
   if (f.waiting.length) out.push(`Waiting on an earlier answer (not this round): ${f.waiting.map((h) => `${h.id} (after ${h.waitingOn.join(', ')})`).join('; ')}.`, '');
   if (f.ruledOut.length) out.push(`Not asked, the code already decides them: ${f.ruledOut.map((h) => `${h.id} (${h.reasons[0] ?? 'only one option is possible'})`).join('; ')}.`, '');
   if (f.askedBefore.length) out.push(`Already asked this session, not asked again: ${f.askedBefore.map((h) => h.id).join(', ')}.`, '');
-  return `${out.join('\n').trimEnd()}\n`;
+  return `${out.join('\n').trimEnd()}\n${sayLine(bLine)}`;
 }
 
 /** For the hint after a scan: is this habit one `learn` could still ask about? */

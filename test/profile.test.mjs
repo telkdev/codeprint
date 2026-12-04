@@ -304,7 +304,8 @@ test('cli: apply --write saves the profile and a cited change file, and prints w
 
   const run = () => execFileSync('node', [CLI, 'apply', '--profile', profilePath, '--answers', example('answers.json'), '--date', DATE, '--write'], { encoding: 'utf8' });
   const out = run();
-  assert.match(out, /^D · Remember — 3 confirmed, 1 still a guess; see \.codeprint\/conventions\.md\n\nWhat I learned this time\n- Now sure: declare props with a TypeScript type/);
+  assert.match(out, /^What I learned this time\n- Now sure: declare props with a TypeScript type/);
+  assert.match(out, /\nSay this line to the developer, word for word, as the first line of your next message \(they do not see tool output\):\nD · Remember — 3 confirmed, 1 still a guess; see \.codeprint\/conventions\.md\n$/);
   assert.match(out, /4 edit\(s\) saved to .*changes[\\/]2026-11-18-add-a-saved-filters-dropdown-to-the-orders-table\.json/);
   assert.deepEqual(JSON.parse(readFileSync(profilePath, 'utf8')), readExample('profile-after.json'));
 
@@ -373,8 +374,9 @@ test('cli: show lists every habit by what is known, with the ids a question need
   const printed = execFileSync('node', [CLI, 'merge-scan', '--profile', profile, '--scan', scan, '--write'], { encoding: 'utf8' });
   assert.match(printed, /Your code does both\. Ask only if the feature touches it\.\n- How it is done: Way A \(files: a 3, b 3\) \[x\.habit: a \| b\]/);
   assert.equal(readFileSync(join(dir, '.codeprint', '.gitignore'), 'utf8'), 'tmp/\n');
-  assert.match(printed, /^A · Read — 0 habits settled, 1 mixed, 0 with too few examples\n\nSaved /);
-  assert.equal(execFileSync('node', [CLI, 'show', '--profile', profile], { encoding: 'utf8' }), printed.split('\n\n').slice(2).join('\n\n'));
+  assert.match(printed, /^Saved /);
+  assert.match(printed, /\nSay this line to the developer[^\n]*\nA · Read — 0 habits settled, 1 mixed, 0 with too few examples\n$/);
+  assert.ok(printed.includes(execFileSync('node', [CLI, 'show', '--profile', profile], { encoding: 'utf8' })), 'merge-scan prints what show prints');
 });
 
 test('cli: read records a habit Claude counted by reading, in the repo\'s own words, with the scan\'s thresholds', () => {
@@ -466,7 +468,9 @@ test('cli: open lists the open habits the planned files touch, ranked, filled up
   const profilePath = join(dir, 'profile.json');
   copyFileSync(example('profile.json'), profilePath);
   const out = execFileSync('node', [CLI, 'open', '--profile', profilePath, '--files', 'src/components/SavedFilters.vue,src/composables/useSavedFilters.ts,src/components/SavedFilters.spec.ts', '--feature', 'Add a saved-filters dropdown that loads filters from the server'], { encoding: 'utf8' });
-  assert.match(out, /^B · Ask — \d questions?, (about \d minutes?|under a minute)\n/);
+  // The example profile has read habits nobody has read: no B line until they are recorded.
+  assert.match(out, /No B line yet/);
+  assert.doesNotMatch(out, /B · Ask —/);
   const asked = [...out.matchAll(/^\d\. (vue\.[a-z-]+):/gm)].map((m) => m[1]);
   assert.ok(asked.length >= 1 && asked.length <= 5, out);
   assert.ok(!asked.includes('vue.vfor-key') && !asked.includes('vue.import-style'), 'never asks what is never worth a question');
@@ -506,3 +510,14 @@ function execShow(profile) {
   writeFileSync(join(dir, 'profile.json'), JSON.stringify(profile));
   return execFileSync('node', [CLI, 'show', '--profile', join(dir, 'profile.json')], { cwd: dir, encoding: 'utf8' });
 }
+
+test('cli: show --stage and render --stage give the A and D lines when no scan and no question were needed', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'codeprint-stage-'));
+  const profilePath = join(dir, 'profile.json');
+  copyFileSync(example('profile-after.json'), profilePath);
+  const show = execFileSync('node', [CLI, 'show', '--profile', profilePath, '--stage'], { encoding: 'utf8' });
+  assert.match(show, /\nSay this line to the developer[^\n]*\nA · Read — using what I learned on \d{4}-\d\d-\d\d: \d+ settled \(\d+ from your code, \d+ you confirmed\), \d+ mixed, \d+ with too few examples(, \d+ still a guess)?\n$/);
+  assert.doesNotMatch(execFileSync('node', [CLI, 'show', '--profile', profilePath], { encoding: 'utf8' }), /Say this line/, 'plain show, as for /codeprint:codeprint profile, has no stage line');
+  const render = execFileSync('node', [CLI, 'render', '--profile', profilePath, '--out', join(dir, 'conventions.md'), '--stage'], { encoding: 'utf8' });
+  assert.match(render, /\nSay this line to the developer[^\n]*\nD · Remember — no questions this time; \d+ rules?( and \d+ tentative)? in \.codeprint\/conventions\.md\n$/);
+});

@@ -515,6 +515,21 @@ export function readStageLine(profile, scan) {
   return `A · Read — ${files}${plural(settled, 'habit')} settled, ${mixed} mixed, ${none} with too few examples`;
 }
 
+/** The A line when no scan is needed: "A · Read — using what I learned on 2026-12-04: 24 settled (18 from your code, 6 you confirmed), 0 mixed, 1 with too few examples" */
+export function knownStageLine(profile) {
+  const n = (status) => profile.habits.filter((h) => h.status === status).length;
+  const fromCode = n('consistent');
+  const told = n('confirmed');
+  const guesses = n('guessed');
+  return `A · Read — using what I learned on ${profile.scannedAt ?? profile.updated ?? 'an earlier run'}: ${fromCode + told} settled (${fromCode} from your code, ${told} you confirmed), ${n('split')} mixed, ${n('silent')} with too few examples${guesses ? `, ${guesses} still a guess` : ''}`;
+}
+
+/** The D line after a feature that asked nothing: what conventions.md now holds. */
+export function nothingAskedStageLine(profile) {
+  const { rules, tentative } = conventionsCounts(profile);
+  return `D · Remember — no questions this time; ${plural(rules, 'rule')}${tentative ? ` and ${tentative} tentative` : ''} in .codeprint/conventions.md`;
+}
+
 /** "D · Remember — 2 confirmed, 1 still a guess; see .codeprint/conventions.md" */
 export function rememberStageLine(result) {
   const answers = result.answers ?? [];

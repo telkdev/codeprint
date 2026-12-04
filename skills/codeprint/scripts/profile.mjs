@@ -61,14 +61,15 @@ import { parseArgs } from 'node:util';
 import { CATALOG, READ_HABITS, scanVue } from './scan-vue.mjs';
 import { excerpts, frontier, frontierReport, learnable } from './learn.mjs';
 import { loadDeps } from './stack-deps.mjs';
-import { applyEdits, conventionsCounts, editCap, learnedLines, mergeScan, planEdits, profileOverview, readStageLine, rememberStageLine, renderConventions, scanHint } from './profile-core.mjs';
+import { applyEdits, conventionsCounts, editCap, knownStageLine, learnedLines, mergeScan, nothingAskedStageLine, planEdits, profileOverview, readStageLine, rememberStageLine, renderConventions, scanHint } from './profile-core.mjs';
+import { sayLine } from './say-line.mjs';
 import { openHabits, openReport } from './touches.mjs';
 
 const USAGE = `Usage:
   profile.mjs merge-scan --profile <file> --scan <file> [--write]
   profile.mjs apply      --profile <file> --answers <file> [--own <id=option,...>] [--edits <file>] [--feature <name>] [--write]
-  profile.mjs render     --profile <file> [--out <file>] [--hint]
-  profile.mjs show       --profile <file>
+  profile.mjs render     --profile <file> [--out <file>] [--hint] [--stage]
+  profile.mjs show       --profile <file> [--stage]
   profile.mjs read       --profile <file> --habit <id> --counts <option=n,...> --rule <sentence> [--examples <file,...>] [--title <text>] [--write]
   profile.mjs example    --profile <file> --habit <id> --file <path> --lines <from-to> [--write]
   profile.mjs open       --profile <file> --files <path,...> [--feature <request>]
@@ -145,7 +146,7 @@ function apply(values, existing, date) {
   // A learn round where nothing was answered saves nothing at all: no guesses, no empty change file.
   if (result.mode === 'learn' && edits.length === 0) {
     const nobody = (result.answers ?? []).every((a) => a.source === 'guess');
-    process.stdout.write(`${rememberStageLine(result)}\n\n${nobody ? 'Nobody answered in this round, so nothing new was saved. Nothing is guessed: the habits stay open.' : 'Nothing new: the answers matched what was already known. Nothing was saved.'}\n`);
+    process.stdout.write(`${nobody ? 'Nobody answered in this round, so nothing new was saved. Nothing is guessed: the habits stay open.' : 'Nothing new: the answers matched what was already known. Nothing was saved.'}\n${sayLine(rememberStageLine(result))}`);
     return;
   }
 
@@ -157,7 +158,7 @@ function apply(values, existing, date) {
   const path = changesPath(values.profile, date, feature);
   save(path, `${JSON.stringify(changes, null, 2)}\n`);
   const lines = learned.length ? learned.map((l) => `- ${l}`) : ['- Nothing new: the answers matched what was already known.'];
-  process.stdout.write(`${rememberStageLine(result)}\n\nWhat I learned this time\n${lines.join('\n')}\n\n${edits.length} edit(s) saved to ${path}\n`);
+  process.stdout.write(`What I learned this time\n${lines.join('\n')}\n\n${edits.length} edit(s) saved to ${path}\n${sayLine(rememberStageLine(result))}`);
 }
 
 const IMPORT_LINE = '@.codeprint/conventions.md';
@@ -356,6 +357,7 @@ function main(argv) {
       files: { type: 'string' },
       out: { type: 'string' },
       hint: { type: 'boolean', default: false },
+      stage: { type: 'boolean', default: false },
       add: { type: 'boolean', default: false },
       decline: { type: 'boolean', default: false },
       write: { type: 'boolean', default: false },
@@ -367,7 +369,9 @@ function main(argv) {
   const date = values.date ?? new Date().toISOString().slice(0, 10);
 
   if (command === 'show') {
-    process.stdout.write(profileOverview(readJson(values.profile, 'profile')));
+    const profile = readJson(values.profile, 'profile');
+    // --stage: a feature that needs no scan gets its A line from what is already known.
+    process.stdout.write(`${profileOverview(profile)}${values.stage ? sayLine(knownStageLine(profile)) : ''}`);
     return;
   }
   if (command === 'open') {
@@ -386,7 +390,8 @@ function main(argv) {
     save(values.out, text);
     const { rules, tentative, avoid } = conventionsCounts(profile);
     const hint = values.hint ? scanHint(profile, { isOpen: learnable(profile, loadDeps(), CATALOG) }) : null;
-    process.stdout.write(`Saved ${values.out}: ${rules} rule${rules === 1 ? '' : 's'}, ${tentative} tentative${avoid ? `, ${avoid} to avoid` : ''}.\n${hint ? `${hint}\n` : ''}`);
+    // --stage: after a feature that asked nothing (so `apply` did not run), the D line comes from here.
+    process.stdout.write(`Saved ${values.out}: ${rules} rule${rules === 1 ? '' : 's'}, ${tentative} tentative${avoid ? `, ${avoid} to avoid` : ''}.\n${hint ? `${hint}\n` : ''}${values.stage ? sayLine(nothingAskedStageLine(profile)) : ''}`);
     return;
   }
 
@@ -423,7 +428,7 @@ function main(argv) {
   // Working files for the feature in progress stay out of git.
   const ignore = join(dirname(values.profile), '.gitignore');
   if (!existsSync(ignore)) save(ignore, 'tmp/\n');
-  process.stdout.write(`${scan ? `${readStageLine(next, scan)}\n\n` : ''}Saved ${values.profile}.\n\n${profileOverview(next)}`);
+  process.stdout.write(`Saved ${values.profile}.\n\n${profileOverview(next)}${scan ? sayLine(readStageLine(next, scan)) : ''}`);
 }
 
 try {

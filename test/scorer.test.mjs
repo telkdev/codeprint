@@ -166,6 +166,7 @@ test('cli end to end: prints the URL on stderr and one JSON result on stdout, ex
   const { code, stdout, stderr } = await cli.ended;
   assert.equal(code, 0);
   assert.match(stderr, /^B · Ask — \d+ questions?, [a-z0-9 ]+; the page is open at http:\/\/127\.0\.0\.1:/);
+  assert.match(stderr, /\nSay this line to the developer[^\n]*\nB · Ask — \d+ answered, \d+ left to the best guess\n$/, "the after-line is the last thing on stderr, marked");
 
   const result = JSON.parse(stdout);
   assert.equal(result.status, 'submitted');

@@ -45,6 +45,7 @@ import { validateBatch, buildResult } from './batch.mjs';
 import { answersFromFile } from './answers-file.mjs';
 import { styleSummary } from './profile-core.mjs';
 import { minutes } from './touches.mjs';
+import { sayLine } from './say-line.mjs';
 import { checkLearnBatch } from './learn.mjs';
 import { loadDeps } from './stack-deps.mjs';
 import { CATALOG } from './scan-vue.mjs';
@@ -312,7 +313,8 @@ async function main(argv) {
     }
     print(result);
     const guessed = result.guessed.length;
-    process.stderr.write(`B · Ask — ${result.answers.length - guessed} answered, ${guessed} left to the best guess\n`);
+    // In learn a question left unanswered stays open; in a feature it takes the best guess.
+    process.stderr.write(sayLine(`B · Ask — ${result.answers.length - guessed} answered, ${guessed} ${batch.mode === 'learn' ? 'left open' : 'left to the best guess'}`));
   };
 
   // An answers file named by whoever started the run beats "guess": guess only means nobody is at the keyboard.

@@ -7,6 +7,7 @@
 // Pure functions with no Node imports.
 
 import { answerTime } from './answer-time.mjs';
+import { sayLine } from './say-line.mjs';
 
 /** What kind of file a planned path is. */
 export function fileKind(path) {
@@ -127,7 +128,8 @@ const stateText = (h) => (h.status === 'split' ? `your code does both (${countsT
 export function openReport(result) {
   const out = [];
   const n = result.ask.length;
-  out.push(n ? `B · Ask — ${n} question${n === 1 ? '' : 's'}, ${minutes(n)}` : 'B · Ask — nothing to ask: your code already answers everything this feature touches', '');
+  const bLine = n ? `B · Ask — ${n} question${n === 1 ? '' : 's'}, ${minutes(n)}` : 'B · Ask — nothing to ask: your code already answers everything this feature touches';
+  // With habits still to read, the list can change, so there is no B line yet: the next `open` gives it.
   if (result.unread.length) {
     out.push('Read these first (open up to eight relevant files, record each with `profile.mjs read`, its --rule in the repo\'s own words and no more than the files show), then run `open` again:');
     for (const h of result.unread) out.push(`- ${h.id}: ${h.title} [touched by ${h.because}]`);
@@ -144,5 +146,9 @@ export function openReport(result) {
     out.push('');
   }
   out.push(`Settled, follow these: ${result.settled.map((h) => h.id.replace('vue.', '')).join(', ') || 'none'}.`);
-  return `${out.join('\n')}\n`;
+  if (result.unread.length) {
+    out.push('', 'No B line yet: read and record the habits above, then run `open` again. That run ends with the B line to say.');
+    return `${out.join('\n')}\n`;
+  }
+  return `${out.join('\n')}\n${sayLine(bLine)}`;
 }

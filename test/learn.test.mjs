@@ -121,9 +121,10 @@ test('rounds ask at most five, never a settled habit, and stop after round three
   assert.ok(one.ask.filter((h) => h.status === 'split').every((h) => h.mixed));
 
   assert.equal(frontier(many, DEPS, { round: 4 }).done, 'last-round');
-  assert.match(frontierReport(frontier(many, DEPS, { round: 4 })), /^B · Ask — that was the last round \(3 of 3\)/);
+  assert.match(frontierReport(frontier(many, DEPS, { round: 4 })), /^Say this line to the developer.*\nB · Ask — that was the last round \(3 of 3\)/);
   const report = frontierReport(one);
   assert.match(report, /^B · Ask — round 1 of up to 3: 5 questions, about 3 minutes\n/);
+  assert.ok(report.endsWith('\nSay this line to the developer, word for word, as the first line of your next message (they do not see tool output):\nB · Ask — round 1 of up to 3: 5 questions, about 3 minutes\n'), 'and ends with it, marked');
   assert.match(report, /ask it as the direction for new code, "direction": true/);
   assert.doesNotMatch(report, /frontier|hypothes|dimension/i, 'the round text Claude relays is plain');
 });
@@ -253,7 +254,7 @@ test('cli: with nobody to answer, a learn round saves nothing and says so', () =
   assert.equal(JSON.parse(ask.stdout).status, 'unanswered');
   const apply = run('profile.mjs', ['apply', ...P, '--answers', '.codeprint/tmp/learn-1-answers.json', '--write']);
   assert.equal(apply.status, 0, apply.stderr);
-  assert.match(apply.stdout, /^D · Remember — 0 confirmed, 3 left open; see \.codeprint\/conventions\.md\n\nNobody answered in this round, so nothing new was saved\./);
+  assert.match(apply.stdout, /^Nobody answered in this round, so nothing new was saved\..*\n\nSay this line to the developer[^\n]*\nD · Remember — 0 confirmed, 3 left open; see \.codeprint\/conventions\.md\n$/);
   assert.equal(readFileSync(join(dir, '.codeprint/profile.json'), 'utf8'), profileBefore, 'the profile is untouched');
   assert.ok(!existsSync(join(dir, '.codeprint/changes')) || readdirSync(join(dir, '.codeprint/changes')).length === 0, 'no change file');
 });

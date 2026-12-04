@@ -36,7 +36,13 @@ Request: `$ARGUMENTS`
 
 ## Stages
 
-A run has four stages, the same four the README and the question page show. Show each stage's line in your own message as you reach it, because tool output is often folded away: copy the line a script printed, or write it from the template in [reference/workflow.md](reference/workflow.md#stage-lines). Details for every stage are in the workflow. Read it before the first run in a session.
+A run has four stages, the same four the README and the question page show. The developer follows the run by one line per stage, and they do not see tool output: a line that is only in a script's output was never shown to them.
+
+- **Every script that has a stage line ends its output with "Say this line to the developer, word for word, as the first line of your next message" and the line.** Start your next message with that line, exactly as printed. Do it every time, even when you have nothing else to say yet.
+- The C line has no script: write it yourself when the checks have run (template in [reference/workflow.md](reference/workflow.md#stage-lines)).
+- Before your final message, check: your own messages in this run contain an A, a B, a C and a D line, in that order (`learn`: A, one B per round, D). If one is missing, say it now.
+
+Details for every stage are in the workflow. Read it before the first run in a session.
 
 ### A · Read
 
@@ -48,7 +54,7 @@ A run has four stages, the same four the README and the question page show. Show
    node "${CLAUDE_SKILL_DIR}/scripts/profile.mjs" merge-scan --profile .codeprint/profile.json --scan .codeprint/tmp/scan.json --write
    ```
 
-   `merge-scan` prints the A line, then every habit grouped by what is known, with its id. The scan is regex counting: for the habits this feature touches, open two or three of the example files it lists and check the counts mean what they say. Also read the repo's own notes on style (`CLAUDE.md`, `AGENTS.md`, `.cursor/rules/`): where they say something the counts do not, say so in the question's "why".
+   `merge-scan` prints every habit grouped by what is known, with its id, and ends with the A line to say. With no scan needed, run `node "${CLAUDE_SKILL_DIR}/scripts/profile.mjs" show --profile .codeprint/profile.json --stage` instead: the same list, ending with the A line. The scan is regex counting: for the habits this feature touches, open two or three of the example files it lists and check the counts mean what they say. Also read the repo's own notes on style (`CLAUDE.md`, `AGENTS.md`, `.cursor/rules/`): where they say something the counts do not, say so in the question's "why".
 
 ### B · Ask
 
@@ -59,7 +65,7 @@ A run has four stages, the same four the README and the question page show. Show
    node "${CLAUDE_SKILL_DIR}/scripts/profile.mjs" open --profile .codeprint/profile.json --files <file,file,...> --feature "<the request>"
    ```
 
-   If it lists habits to read first, read them and record each with `profile.mjs read` (workflow, stage A), then run `open` again. Then write one question for every habit on its "Ask" list. Drop one only if this feature does not do that thing at all, or both options would give the same code; say which and why in one line. Everything else takes its best guess.
+   If it lists habits to read first, it gives no B line yet: read them, record each with `profile.mjs read` (workflow, stage A), then run `open` again, and say the B line that run ends with. Then write one question for every habit on its "Ask" list. Drop one only if this feature does not do that thing at all, or both options would give the same code; say which and why in one line. Everything else takes its best guess.
 5. **Ask once.** Write `.codeprint/tmp/batch.json` with the Write tool following [reference/question-design.md](reference/question-design.md). Each option is the real code you are about to write, and the options differ only in the habit asked about. Then:
 
    ```bash
@@ -81,7 +87,7 @@ A run has four stages, the same four the README and the question page show. Show
    node "${CLAUDE_SKILL_DIR}/scripts/profile.mjs" render --profile .codeprint/profile.json --out .codeprint/conventions.md
    ```
 
-   `apply` prints the D line and "What I learned this time". For an answer the developer wrote themselves, add `--own <question id>=<option id>` (see the workflow). If nothing was asked, skip `apply` but still run `render`. Then the CLAUDE.md offer: run `node "${CLAUDE_SKILL_DIR}/scripts/profile.mjs" claude-md --profile .codeprint/profile.json` and do what it says ([workflow](reference/workflow.md#the-claudemd-offer)). Never edit `CLAUDE.md` yourself.
+   `apply` prints "What I learned this time" and ends with the D line to say. For an answer the developer wrote themselves, add `--own <question id>=<option id>` (see the workflow). If nothing was asked, skip `apply` and run `render` with `--stage` added: it ends with the D line. Then the CLAUDE.md offer: run `node "${CLAUDE_SKILL_DIR}/scripts/profile.mjs" claude-md --profile .codeprint/profile.json` and do what it says ([workflow](reference/workflow.md#the-claudemd-offer)). Never edit `CLAUDE.md` yourself.
 8. **Summarise**, starting with the D line: what shipped, the "What I learned this time" lines, and "Decisions I made for you": each guess with a `file:line` pointer and the reminder that `/codeprint:codeprint review` can correct any of them.
 
 ## Files

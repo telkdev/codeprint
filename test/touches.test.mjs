@@ -1,8 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fileKind, openHabits, openReport, minutes } from '../skills/codeprint/scripts/touches.mjs';
+import { fileKind, openHabits, openReport, minutes, READ } from '../skills/codeprint/scripts/touches.mjs';
+import { SAY } from '../skills/codeprint/scripts/say-line.mjs';
 
 const habit = (id, status, choice = null, counts = {}, history = [{ source: 'scan' }]) => ({ id, title: id, status, choice, evidence: { counts }, history, options: [] });
+// Every read habit already read and settled, so `open` can give its B line.
+const allRead = () => [...READ].map((id) => habit(id, 'consistent', 'x'));
+/** The report ends with the marker and the B line, the last thing Claude reads. */
+const endsWithSay = (report, line) => assert.ok(report.endsWith(`\n${SAY}\n${line}\n`), report);
 
 test('planned files are sorted into kinds', () => {
   assert.equal(fileKind('src/components/TagFilter.vue'), 'component');
@@ -24,6 +29,7 @@ test('open habits the files and the request touch are ranked and fill the budget
       habit('vue.fetch-location', 'split', 'store', { store: 3, component: 2 }),
       habit('vue.vfor-key', 'split', 'id', { id: 3, index: 2 }),
       habit('vue.styling', 'consistent', 'scoped'),
+      ...allRead(),
     ],
   };
   const result = openHabits(profile, { files: ['src/components/Tags.vue'], feature: 'Load the tags from the server and list them' });
@@ -33,7 +39,7 @@ test('open habits the files and the request touch are ranked and fill the budget
   assert.match(guessed['vue.emits-declaration'], /match the props question/);
   assert.match(guessed['vue.handler-naming'], /outside the budget/);
   assert.ok(result.settled.some((h) => h.id === 'vue.styling'));
-  assert.match(openReport(result), /^B · Ask — 2 questions, about 1 minute\n/);
+  endsWithSay(openReport(result), 'B · Ask — 2 questions, about 1 minute');
 });
 
 test('habits only reading can settle are listed to read first, once; Testing Library makes the mount question moot', () => {
@@ -45,9 +51,19 @@ test('habits only reading can settle are listed to read first, once; Testing Lib
 });
 
 test('nothing open means nothing to ask, and says so', () => {
-  const result = openHabits({ habits: [habit('vue.props-declaration', 'consistent', 'type-based')] }, { files: ['src/components/A.vue'] });
+  const result = openHabits({ habits: [habit('vue.props-declaration', 'consistent', 'type-based'), ...allRead()] }, { files: ['src/components/A.vue'] });
   assert.equal(result.ask.length, 0);
-  assert.match(openReport(result), /^B · Ask — nothing to ask/);
+  endsWithSay(openReport(result), 'B · Ask — nothing to ask: your code already answers everything this feature touches');
   assert.equal(minutes(1), 'under a minute');
   assert.equal(minutes(5), 'about 3 minutes');
+});
+
+test('with habits still to read, open gives no B line yet, so Claude cannot report one too early', () => {
+  // The guide run printed "B · Ask — nothing to ask" from an open that still listed a habit to read, then never ran open again.
+  const result = openHabits({ habits: [habit('vue.props-declaration', 'consistent', 'type-based')] }, { files: ['src/components/A.vue'] });
+  assert.ok(result.unread.length > 0);
+  const report = openReport(result);
+  assert.doesNotMatch(report, /B · Ask —/);
+  assert.doesNotMatch(report, new RegExp(SAY.replace(/[()]/g, '\\$&')));
+  assert.match(report, /No B line yet: read and record the habits above, then run `open` again\. That run ends with the B line to say\.\n$/);
 });

@@ -9,13 +9,13 @@ Print one short line as each stage starts or ends, so the developer can follow t
 | Stage | Printed by | Template | Example |
 | --- | --- | --- | --- |
 | A | `merge-scan` | `A · Read — <n> files, <c> components: <s> habits settled, <m> mixed, <z> with too few examples` | `A · Read — 74 files, 22 components: 13 habits settled, 2 mixed, 5 with too few examples` |
-| A (no scan needed) | you | `A · Read — using what I learned on <date>: <s> settled, <m> mixed, <z> with too few examples` | `A · Read — using what I learned on 2026-12-02: 14 settled, 1 mixed, 4 with too few examples` |
-| B | `open` | `B · Ask — <n> questions, <time>` or `B · Ask — nothing to ask: ...` | `B · Ask — 3 questions, about 2 minutes` |
-| B (after) | `scorer.mjs` | `B · Ask — <a> answered, <g> left to the best guess` | `B · Ask — 2 answered, 1 left to the best guess` |
+| A (no scan needed) | `show --stage` | `A · Read — using what I learned on <date>: <s> settled (<x> from your code, <y> you confirmed), <m> mixed, <z> with too few examples` | `A · Read — using what I learned on 2026-12-02: 14 settled (12 from your code, 2 you confirmed), 1 mixed, 4 with too few examples` |
+| B | `open` (once nothing is left to read) or `frontier` | `B · Ask — <n> questions, <time>` or `B · Ask — nothing to ask: ...` | `B · Ask — 3 questions, about 2 minutes` |
+| B (after) | `scorer.mjs` | `B · Ask — <a> answered, <g> left to the best guess` (`learn`: `left open`) | `B · Ask — 2 answered, 1 left to the best guess` |
 | C | you | `C · Build — <files>; <checks>` | `C · Build — 3 files added, 1 changed; lint, type check and 72 tests pass` |
-| D | `apply` | `D · Remember — <c> confirmed, <g> still a guess; see .codeprint/conventions.md` | `D · Remember — 2 confirmed, 1 still a guess; see .codeprint/conventions.md` |
+| D | `apply`, or `render --stage` when nothing was asked | `D · Remember — <c> confirmed, <g> still a guess; see .codeprint/conventions.md` | `D · Remember — 2 confirmed, 1 still a guess; see .codeprint/conventions.md` |
 
-Show each line in your own message, as the first line of what you say next; a line that only appears in a tool's output is easy to miss. If you drop a question from the B list, the line counts the questions actually asked. Keep the lines to one line each; the summary at the end carries the detail.
+Each script ends its output with `Say this line to the developer, word for word, as the first line of your next message (they do not see tool output):` and the line. Do that: start your next message with it, exactly. The developer does not see tool output, so a line you do not repeat was never shown. If you drop a question from the B list, the line counts the questions actually asked (change the number, nothing else). Keep the lines to one line each; the summary at the end carries the detail. Before your last message, check that your own messages hold an A, a B, a C and a D line.
 
 Paths: `SKILL.md` gives the absolute path of the skill folder in its commands. Wherever this file writes `<skill>`, use that path.
 
@@ -88,14 +88,14 @@ node "<skill>/scripts/profile.mjs" open --profile .codeprint/profile.json --file
 
 `--files` is every file the plan adds or changes; `--feature` is the request in the developer's words. It maps each file to the habits that kind of file has to choose (a component: props, emits, styling, handler names...; a composable: how it holds state, when to extract; a store: store style; a spec: test library and mounting), adds the habits the request's words bring in ("load", "save" and "delete" bring fetching, loading and failure; "form" and "filter" bring v-model and object state; "list" and "table" bring v-for keys), keeps the open ones (`split`, `silent`, `guessed`, `rejected`), ranks them by how much a wrong guess would cost (stacks/vue.md, "Worth asking") and fills the budget. It prints:
 
-- the B line;
-- **Read these first**: habits only reading can settle, which nobody has read yet. Read them (stage A, step 2.2), record them with `profile.mjs read`, and run `open` again: some will turn out settled.
+- **Read these first**: habits only reading can settle, which nobody has read yet. Read them (stage A, step 2.2), record them with `profile.mjs read`, and run `open` again: some will turn out settled. While this list is there, `open` gives no B line ("No B line yet"); the run after the reads does.
 - **Ask**: the habits to write questions for, in order.
 - **Do not ask**: habits outside the budget, or never worth a question (v-for keys, import style). Use the best guess and list them in the summary.
+- last, the B line to say.
 
 Write one question for every habit on the Ask list. Drop one only if this feature does not do that thing at all (a request that says "save" but only saves to the browser does not fetch), or if both options would give the same code. Say which you dropped and why in one line. Do not drop one because it seems minor: the ranking already put minor ones last.
 
-If the list is empty, print its B line ("nothing to ask") and go to C.
+If the list is empty, say its B line ("nothing to ask") and go to C.
 
 ### 5. Ask once
 
@@ -105,7 +105,7 @@ Write `.codeprint/tmp/batch.json` and run the scorer:
 node "<skill>/scripts/scorer.mjs" ask --batch .codeprint/tmp/batch.json --profile .codeprint/profile.json --timeout 540 --out .codeprint/tmp/answers.json
 ```
 
-Print the B line (`open` gave it) and say in one line that the page has opened. Then wait: the command blocks until they finish. Give the tool call a 600000 ms timeout so the script's own 540 second timeout fires first and exits cleanly.
+Say the B line (`open` gave it) and, in one line, that the page has opened. Then wait: the command blocks until they finish. Give the tool call a 600000 ms timeout so the script's own 540 second timeout fires first and exits cleanly.
 
 What comes back:
 
@@ -179,7 +179,7 @@ node "<skill>/scripts/profile.mjs" apply --profile .codeprint/profile.json --ans
 node "<skill>/scripts/profile.mjs" render --profile .codeprint/profile.json --out .codeprint/conventions.md
 ```
 
-Add `--own <id>=<option>` to `apply` for each own-version answer you matched to an option. `apply` does not rewrite the profile. It turns the answers into a short list of edits (`add`, `replace`, `delete`, `demote`), each naming the answer that caused it, checks the list, applies it, and saves it as `.codeprint/changes/<date>-<feature>.json`. It prints the D line and a "What I learned this time" block; keep both for the summary.
+Add `--own <id>=<option>` to `apply` for each own-version answer you matched to an option. `apply` does not rewrite the profile. It turns the answers into a short list of edits (`add`, `replace`, `delete`, `demote`), each naming the answer that caused it, checks the list, applies it, and saves it as `.codeprint/changes/<date>-<feature>.json`. It prints a "What I learned this time" block and ends with the D line to say; keep both for the summary. If nothing was asked, skip `apply` and add `--stage` to `render`: it ends with the D line.
 
 If the developer's own-version answer taught you something about a second habit, you may add an edit for it by hand: run `apply` without `--write` to get the planned edits, add yours (it must cite the same answer in `sourceAnswerId` and give a `reason`), and pass the list back with `--edits`. The cap is the number of answers plus two. An edit without a cause is refused.
 
@@ -226,7 +226,7 @@ If there were no guesses, leave the third part out.
 `/codeprint:codeprint scan` answers "write down what my code already shows, so the next session follows it". It asks no style questions, builds nothing, and leaves three things: `.codeprint/profile.json`, `.codeprint/conventions.md`, and (after a yes) the import line in `CLAUDE.md`.
 
 1. **Detect the stack** as in stage A. No Vue 3 in `package.json` and no `.vue` files: say in one line that codeprint only knows Vue 3 so far, write nothing, and stop.
-2. **Scan**, always (the developer asked for it), with the two commands from stage A. Print the A line.
+2. **Scan**, always (the developer asked for it), with the two commands from stage A. Say the A line `merge-scan` ends with.
 3. **Read the repo's own notes on style** (stage A, step 3). Change nothing for them; where one disagrees with a settled habit, say so in the summary in one line.
 4. **Save the rules**:
 

@@ -37,7 +37,7 @@ Nobody is here to answer, so I saved nothing new. Run /codeprint:codeprint learn
 
 ### 1. A · Read
 
-As stage A in [workflow.md](workflow.md#a--read): detect the stack (Vue 3 only; otherwise say so and stop), scan if there is no profile or it is over 14 days old, and read the repo's own notes on style. Print the A line.
+As stage A in [workflow.md](workflow.md#a--read): detect the stack (Vue 3 only; otherwise say so and stop), scan if there is no profile or it is over 14 days old, and read the repo's own notes on style. Say the A line the script ends with (`merge-scan`, or `show --stage` when no scan is needed).
 
 ### 2. B · Ask, one round at a time
 
@@ -50,7 +50,7 @@ node "<skill>/scripts/profile.mjs" frontier --profile .codeprint/profile.json --
 Leave `--asked` out in round 1. It prints one of:
 
 - **Read these first**: habits only reading can settle. Read up to eight relevant files for each, record it with `profile.mjs read` (as in the workflow, stage A), then run `frontier` again. Some turn out settled and are never asked.
-- **The round's B line and an "Ask" list**: write one question for each habit on it, in that order. Print the B line.
+- **The round's B line and an "Ask" list**: write one question for each habit on it, in that order. Say the B line `frontier` ends with, as the first line of your next message.
 - **Nothing left to ask**, or **the last round**: go to step 3.
 
 For each habit on the Ask list, get real code from the repo:
@@ -78,7 +78,7 @@ node "<skill>/scripts/profile.mjs" apply --profile .codeprint/profile.json --ans
 node "<skill>/scripts/profile.mjs" render --profile .codeprint/profile.json --out .codeprint/conventions.md
 ```
 
-`apply` prints the round's D line and what it learned. For an own-version answer, map it with `--own` as in the workflow.
+`apply` prints what it learned and ends with the round's D line; say it. For an own-version answer, map it with `--own` as in the workflow.
 
 Then decide whether there is another round:
 
