@@ -112,6 +112,12 @@ test('real-project readings: tsconfig aliases, .then() inside await, auto-import
   assert.deepEqual(c['vue.state-library'], { pinia: 1, vuex: 0 });
   // The API module only counts when nothing else calls the network.
   assert.deepEqual(c['vue.fetch-location'], { component: 1, composable: 0, store: 0, service: 0 });
+  // A GraphQL client imported from its own module: store actions that call it fetch (skywalking-booster-ui).
+  const g = counts([
+    { path: 'src/store/modules/alarm.ts', src: "import { defineStore } from 'pinia'\nimport graphql from '@/graphql'\nexport const alarmStore = defineStore({ id: 'alarm', actions: { async getAlarms(params) {\n  const res = await graphql.query('queryAlarms').params(params)\n  return res\n} } })" },
+    { path: 'src/utils/format.ts', src: "import { graphqlLabel } from '@/constants'\nexport const f = (x) => graphqlLabel(x)" },
+  ], { aliases: ['@'], pinia: true });
+  assert.deepEqual(g['vue.fetch-location'], { component: 0, composable: 0, store: 1, service: 0 });
 });
 
 test('a capped scan reads an even spread of the tree, not the first files in alphabetical order', () => {

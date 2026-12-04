@@ -29,9 +29,10 @@ const DEFAULT_ALIAS = /from\s+['"][@~#]{1,2}\//;
 const KEY_ATTR = /(?::|v-bind:)key="([^"]*)"/g;
 // A module that wraps the network (`import { getUserApi } from '@/apis/users'`, `import { request } from '@/http/axios'`),
 // or a client imported by a name that says so (`import { api } from 'src/services'`). A `services/` folder alone
-// says nothing: it often holds playback, caching or formatting code.
-const API_MODULE = /(?:^|[/@~])(?:apis?|http|requests?)(?:\/|$)/;
-const API_NAME = /^(?:api|apiClient|http|httpClient|request|\w+Api)$/;
+// says nothing: it often holds playback, caching or formatting code. A GraphQL client counts too
+// (`import graphql from '@/graphql'`, then `graphql.query('x').params(...)`).
+const API_MODULE = /(?:^|[/@~])(?:apis?|http|requests?|graphql)(?:\/|$)/;
+const API_NAME = /^(?:api|apiClient|http|httpClient|request|graphql|gql|\w+Api)$/;
 const IMPORT_NAMES = /import\s+(?:type\s+)?([\w$]+)?\s*,?\s*(?:\{([^}]*)\})?\s*from\s+['"]([^'"]+)['"]/g;
 
 /** Does the file make a request: a fetch-like call, or a call into an imported API module? */
