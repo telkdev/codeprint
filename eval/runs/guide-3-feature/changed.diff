@@ -1,0 +1,127 @@
+diff --git a/src/locales/lang/en.ts b/src/locales/lang/en.ts
+index f5006ff..98136b4 100644
+--- a/src/locales/lang/en.ts
++++ b/src/locales/lang/en.ts
+@@ -428,0 +429,4 @@ const msg = {
++  saveSearch: "Save",
++  savedSearches: "Saved",
++  savedSearchName: "Name this search",
++  savedSearchNameRequired: "Please enter a name",
+diff --git a/src/locales/lang/es.ts b/src/locales/lang/es.ts
+index b7ccca1..92fe4a0 100644
+--- a/src/locales/lang/es.ts
++++ b/src/locales/lang/es.ts
+@@ -428,0 +429,4 @@ const msg = {
++  saveSearch: "Guardar",
++  savedSearches: "Guardadas",
++  savedSearchName: "Nombre de la búsqueda",
++  savedSearchNameRequired: "Introduzca un nombre",
+diff --git a/src/locales/lang/zh.ts b/src/locales/lang/zh.ts
+index c7300bb..5ca2d4d 100644
+--- a/src/locales/lang/zh.ts
++++ b/src/locales/lang/zh.ts
+@@ -424,0 +425,4 @@ const msg = {
++  saveSearch: "保存",
++  savedSearches: "已保存",
++  savedSearchName: "为此搜索命名",
++  savedSearchNameRequired: "请输入名称",
+diff --git a/src/store/modules/alarm.ts b/src/store/modules/alarm.ts
+index cd3c84b..0f6c71f 100644
+--- a/src/store/modules/alarm.ts
++++ b/src/store/modules/alarm.ts
+@@ -20 +20 @@ import graphql from "@/graphql";
+-import type { Alarm } from "@/types/alarm";
++import type { Alarm, SavedAlarmSearch } from "@/types/alarm";
+@@ -23,0 +24 @@ const { getDurationTime } = useDuration();
++const SavedSearchesKey = "alarm-saved-searches";
+@@ -28,0 +30,10 @@ interface AlarmState {
++  savedSearches: SavedAlarmSearch[];
++}
++
++function loadSavedSearches(): SavedAlarmSearch[] {
++  try {
++    const saved = JSON.parse(localStorage.getItem(SavedSearchesKey) || "[]");
++    return Array.isArray(saved) ? saved : [];
++  } catch {
++    return [];
++  }
+@@ -36,0 +48 @@ export const alarmStore = defineStore({
++    savedSearches: loadSavedSearches(),
+@@ -38,0 +51,9 @@ export const alarmStore = defineStore({
++    saveSearch(search: Omit<SavedAlarmSearch, "id">) {
++      const others = this.savedSearches.filter((d: SavedAlarmSearch) => d.name !== search.name);
++      this.savedSearches = [...others, { ...search, id: `${Date.now()}${Math.random().toString(36).slice(2, 8)}` }];
++      localStorage.setItem(SavedSearchesKey, JSON.stringify(this.savedSearches));
++    },
++    removeSearch(id: string) {
++      this.savedSearches = this.savedSearches.filter((d: SavedAlarmSearch) => d.id !== id);
++      localStorage.setItem(SavedSearchesKey, JSON.stringify(this.savedSearches));
++    },
+diff --git a/src/types/alarm.ts b/src/types/alarm.ts
+index 6e7f453..08884e2 100644
+--- a/src/types/alarm.ts
++++ b/src/types/alarm.ts
+@@ -48,0 +49,7 @@ export interface Source {
++
++export interface SavedAlarmSearch {
++  id: string;
++  name: string;
++  layer: string;
++  keyword: string;
++}
+diff --git a/src/views/alarm/Header.vue b/src/views/alarm/Header.vue
+index 8f1cb0e..e17ac67 100644
+--- a/src/views/alarm/Header.vue
++++ b/src/views/alarm/Header.vue
+@@ -21,0 +22 @@ limitations under the License. -->
++          :value="entity"
+@@ -54,3 +55,8 @@ limitations under the License. -->
+-      <el-button size="small" type="primary" @click="refreshAlarms({ pageNum: 1 })">
+-        {{ t("runQuery") }}
+-      </el-button>
++      <div>
++        <el-button size="small" @click="handleSaveSearch">
++          {{ t("saveSearch") }}
++        </el-button>
++        <el-button size="small" type="primary" @click="refreshAlarms({ pageNum: 1 })">
++          {{ t("runQuery") }}
++        </el-button>
++      </div>
+@@ -57,0 +64 @@ limitations under the License. -->
++    <SavedSearches :searches="alarmStore.savedSearches" @apply="handleApplySearch" @remove="handleRemoveSearch" />
+@@ -63 +70,2 @@ limitations under the License. -->
+-  import { ElMessage } from "element-plus";
++  import { ElMessage, ElMessageBox } from "element-plus";
++  import type { MessageBoxData } from "element-plus";
+@@ -65,0 +74 @@ limitations under the License. -->
++  import SavedSearches from "@/views/alarm/components/SavedSearches.vue";
+@@ -71,0 +81 @@ limitations under the License. -->
++  import type { SavedAlarmSearch } from "@/types/alarm";
+@@ -127,0 +138,27 @@ limitations under the License. -->
++  async function handleSaveSearch() {
++    let result: MessageBoxData;
++    try {
++      result = await ElMessageBox.prompt(t("savedSearchName"), t("saveSearch"), {
++        confirmButtonText: "OK",
++        cancelButtonText: "Cancel",
++        inputPattern: /\S/,
++        inputErrorMessage: t("savedSearchNameRequired"),
++      });
++    } catch {
++      return;
++    }
++    const { value } = result as { value: string };
++    alarmStore.saveSearch({ name: value.trim(), layer: entity.value, keyword: keyword.value });
++  }
++
++  function handleApplySearch(search: SavedAlarmSearch) {
++    entity.value = search.layer;
++    keyword.value = search.keyword;
++    pageNum.value = 1;
++    refreshAlarms({ pageNum: 1 });
++  }
++
++  function handleRemoveSearch(search: SavedAlarmSearch) {
++    alarmStore.removeSearch(search.id);
++  }
++

@@ -1,0 +1,5 @@
+{
+  "*": "accept",
+  "vue.vfor-key": "id",
+  "vue.emits-declaration": "typed"
+}

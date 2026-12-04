@@ -1,0 +1,109 @@
+{
+  "real": "skywalking-booster-ui",
+  "repo": {
+    "url": "https://github.com/apache/skywalking-booster-ui",
+    "commit": "2d2eeb4da79a96d356bd4bd0e7c44d61a850b5a5",
+    "licence": "Apache-2.0"
+  },
+  "stack": {
+    "vue": "^3.2.45",
+    "typescript": true,
+    "pinia": true,
+    "vuex": false,
+    "utilityCss": false,
+    "autoImports": true,
+    "vitest": true
+  },
+  "handWritten": false,
+  "prompt": "/codeprint:codeprint review new components should support v-model with defineModel(), not a prop and an update emit",
+  "model": "default",
+  "date": "2026-12-04",
+  "claudeVersion": "2.1.336",
+  "answersFile": null,
+  "allowedTools": "Read,Edit,Write,Glob,Grep,Skill,Bash(node:*),Bash(npm:*),Bash(npx:*),Bash(pnpm:*),Bash(git:*),Bash(ls:*),Bash(mkdir:*),Bash(cat:*),Bash(cp:*)",
+  "permissionMode": "acceptEdits",
+  "profile": "profile-before.json",
+  "confirmed": {
+    "vue.v-model": "define-model"
+  },
+  "checks": {
+    "exitCode": 0,
+    "timedOut": false,
+    "batchValid": null,
+    "questions": 0,
+    "learnRounds": 0,
+    "guessed": null,
+    "typecheck": null,
+    "lint": null,
+    "test": null,
+    "profileWritten": true,
+    "conventionsWritten": true,
+    "changesFiles": [
+      "2026-12-04-learn-your-style-2.json",
+      "2026-12-04-learn-your-style.json",
+      "2026-12-04-review.json"
+    ],
+    "claudeMdChanged": false,
+    "claudeMdImport": "unasked"
+  },
+  "stats": {
+    "turns": 11,
+    "costUsd": 0.3085326,
+    "durationSeconds": 19,
+    "usage": {
+      "input": 18,
+      "output": 1805,
+      "cacheRead": 437483,
+      "cacheWrite": 23108
+    },
+    "resultSubtype": "success",
+    "isError": false
+  },
+  "skillListed": true,
+  "permissionDenials": [],
+  "toolErrors": [],
+  "toolUses": [
+    {
+      "tool": "Bash",
+      "detail": "grep -n \"## Review\" -A 40 <plugin>/skills/codeprint/reference/workflow.md"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" show --profile .codeprint/profile.json"
+    },
+    {
+      "tool": "Bash",
+      "detail": "grep -n -i \"v-model\\|defineModel\" -B2 -A6 <plugin>/skills/codeprint/stacks/vue.md"
+    },
+    {
+      "tool": "Bash",
+      "detail": "grep -n '\"vue\"\\|\"@vitejs/plugin-vue\"\\|\"vue-tsc\"' package.json; grep -rln \"defineModel(\\|update:modelValue\" src --include=*.vue | head -20"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node -e \"console.log(require('vue/package.json').version)\"; git status --short"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/.codeprint/tmp/answers.json"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" apply --profile .codeprint/profile.json --answers .codeprint/tmp/answers.json --write"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" render --profile .codeprint/profile.json --out .codeprint/conventions.md"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" claude-md --profile .codeprint/profile.json"
+    },
+    {
+      "tool": "Grep",
+      "detail": "v-model"
+    }
+  ],
+  "openedCodeprint": 5,
+  "note": ""
+}

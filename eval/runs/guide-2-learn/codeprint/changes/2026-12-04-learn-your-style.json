@@ -1,0 +1,94 @@
+{
+  "date": "2026-12-04",
+  "feature": "Learn your style",
+  "cap": 7,
+  "edits": [
+    {
+      "op": "replace",
+      "habitId": "vue.composable-extraction",
+      "before": {
+        "status": "split",
+        "choice": "inline",
+        "confidence": 0.32
+      },
+      "after": {
+        "status": "confirmed",
+        "choice": "inline",
+        "confidence": 0.8
+      },
+      "reason": "chose \"Inline until a second component needs it\", for new code; existing code stays as it is",
+      "sourceAnswerId": "q1"
+    },
+    {
+      "op": "replace",
+      "habitId": "vue.object-state",
+      "before": {
+        "status": "split",
+        "choice": "ref",
+        "confidence": 0.29
+      },
+      "after": {
+        "status": "confirmed",
+        "choice": "ref",
+        "confidence": 0.8
+      },
+      "reason": "chose \"ref() for objects too\", for new code; existing code stays as it is",
+      "sourceAnswerId": "q2"
+    },
+    {
+      "op": "replace",
+      "habitId": "vue.emits-declaration",
+      "before": {
+        "status": "split",
+        "choice": "runtime",
+        "confidence": 0.4
+      },
+      "after": {
+        "status": "confirmed",
+        "choice": "typed",
+        "confidence": 0.8
+      },
+      "reason": "chose \"Emits typed with a TypeScript type\", for new code; existing code stays as it is",
+      "sourceAnswerId": "q3"
+    },
+    {
+      "op": "replace",
+      "habitId": "vue.import-style",
+      "before": {
+        "status": "split",
+        "choice": "alias",
+        "confidence": 0.37
+      },
+      "after": {
+        "status": "confirmed",
+        "choice": "alias",
+        "confidence": 0.8
+      },
+      "reason": "chose \"Alias imports (@/...)\", for new code; existing code stays as it is",
+      "sourceAnswerId": "q4"
+    },
+    {
+      "op": "replace",
+      "habitId": "vue.vfor-key",
+      "before": {
+        "status": "split",
+        "choice": "index",
+        "confidence": 0.28
+      },
+      "after": {
+        "status": "confirmed",
+        "choice": "id",
+        "confidence": 0.8
+      },
+      "reason": "chose \"The item's own id\", for new code; existing code stays as it is",
+      "sourceAnswerId": "q5"
+    }
+  ],
+  "learned": [
+    "Now sure: keep logic in the component; move it to a useX file in src/hooks once a second component needs it.",
+    "Now sure: hold object state in ref(), not reactive().",
+    "Now sure: declare emits with a TypeScript type: defineEmits<{ ... }>().",
+    "Now sure: import across folders with the repo's path alias (such as @/), not ../ paths.",
+    "Now sure: key v-for lists by a stable id from the item, never the index."
+  ]
+}

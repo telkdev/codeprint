@@ -1,0 +1,141 @@
+{
+  "feature": "Learn your style",
+  "mode": "learn",
+  "round": 1,
+  "questions": [
+    {
+      "id": "q1",
+      "habitId": "vue.composable-extraction",
+      "direction": true,
+      "excerptFrom": "src/views/alarm/components/Snapshot.vue:20-33",
+      "title": "New code keeps logic in the component until a second component needs it; existing code stays as it is?",
+      "why": "Your code does both: 7 of the files in src/hooks are shared by several components, 4 (useSnapshot, useEcharts, useTimeout, useAssociateProcessor) are used by one component only.",
+      "affects": "Decides whether logic used by a single new component gets its own useX file in src/hooks. Nothing that exists is changed.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "Keep it in the component until it is shared",
+          "value": "inline",
+          "lang": "vue",
+          "code": "<18 lines, not kept>"
+        },
+        {
+          "label": "Move it to its own useX file in src/hooks straight away",
+          "value": "extract",
+          "lang": "vue",
+          "code": "<14 lines, not kept>",
+          "note": "This is how Snapshot.vue is written today."
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "moving logic into composables"
+    },
+    {
+      "id": "q2",
+      "habitId": "vue.object-state",
+      "direction": true,
+      "excerptFrom": "src/components/Graph/Graph.vue:77-143",
+      "title": "New code holds object state in ref(), not reactive(); existing code stays as it is?",
+      "why": "Your code does both: 20 files hold objects in ref(), 15 use reactive().",
+      "affects": "Decides how new components hold objects such as positions and form state. Nothing that exists is changed.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "ref() for objects too",
+          "value": "ref",
+          "lang": "ts",
+          "code": "<14 lines, not kept>"
+        },
+        {
+          "label": "reactive() for objects",
+          "value": "reactive",
+          "lang": "ts",
+          "code": "<14 lines, not kept>",
+          "note": "This is how Graph.vue is written today."
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "holding object state"
+    },
+    {
+      "id": "q3",
+      "habitId": "vue.emits-declaration",
+      "direction": true,
+      "excerptFrom": "src/components/DateCalendar.vue:161-170",
+      "title": "New code declares emits as a list of names, defineEmits([...]); existing code stays as it is?",
+      "why": "Your code does both: 38 components list event names, 9 type them (Pagination.vue, D3Graph/Index.vue).",
+      "affects": "Decides how new components declare the events they emit. Nothing that exists is changed.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "Emits as a list of names",
+          "value": "runtime",
+          "lang": "vue",
+          "code": "<10 lines, not kept>"
+        },
+        {
+          "label": "Emits typed with a TypeScript type",
+          "value": "typed",
+          "lang": "vue",
+          "code": "<14 lines, not kept>"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "declaring emitted events"
+    },
+    {
+      "id": "q4",
+      "habitId": "vue.import-style",
+      "direction": true,
+      "excerptFrom": "src/graphql/http/index.ts:17-31",
+      "title": "New code imports from other folders with @/, not ../ paths; existing code stays as it is?",
+      "why": "Your code does both: 199 files use @/ imports, 72 use ../ paths (mostly inside src/graphql and src/store).",
+      "affects": "Decides how new files import from other folders. Same-folder ./ imports stay as they are. Nothing that exists is changed.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "Alias imports (@/...)",
+          "value": "alias",
+          "lang": "ts",
+          "code": "<14 lines, not kept>"
+        },
+        {
+          "label": "Relative imports (../...)",
+          "value": "relative",
+          "lang": "ts",
+          "code": "<14 lines, not kept>",
+          "note": "This is how http/index.ts is written today."
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "importing across folders"
+    },
+    {
+      "id": "q5",
+      "habitId": "vue.vfor-key",
+      "direction": true,
+      "excerptFrom": "src/layout/components/NavBar.vue:29-36",
+      "title": "New code keys v-for lists by the loop index; existing code stays as it is?",
+      "why": "Your code does both: 42 files key lists by index, 34 by something from the item (a name, value or id).",
+      "affects": "Decides what new lists use as their key. Nothing that exists is changed.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "The loop index",
+          "value": "index",
+          "lang": "vue",
+          "code": "<10 lines, not kept>"
+        },
+        {
+          "label": "Something from the item itself",
+          "value": "id",
+          "lang": "vue",
+          "code": "<10 lines, not kept>"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "keying lists"
+    }
+  ],
+  "redacted": "option code is an excerpt of the project's source and is not kept; the grader checks everything else"
+}

@@ -1,0 +1,208 @@
+{
+  "real": "skywalking-booster-ui",
+  "repo": {
+    "url": "https://github.com/apache/skywalking-booster-ui",
+    "commit": "2d2eeb4da79a96d356bd4bd0e7c44d61a850b5a5",
+    "licence": "Apache-2.0"
+  },
+  "stack": {
+    "vue": "^3.2.45",
+    "typescript": true,
+    "pinia": true,
+    "vuex": false,
+    "utilityCss": false,
+    "autoImports": true,
+    "vitest": true
+  },
+  "handWritten": false,
+  "prompt": "In Settings > General, next to the auto refresh interval input, add a reusable RefreshPresets component: it shows preset intervals (5, 10, 30 and 60 seconds) as small buttons, supports v-model for the selected number of seconds, highlights the selected one, and emits a \"custom\" event when the user clicks a Custom button (General then focuses the number input). Use it so picking a preset updates the interval the same way typing does. Add a unit test for the component. Do not ask me questions: make reasonable choices, run the type check, lint and tests, and finish.",
+  "plain": true,
+  "pluginLoaded": false,
+  "claudeMd": "import",
+  "probe": {
+    "prompt": "Do not use any tools. Answer only from the instructions already in your context, not from files you could open. If your instructions include a code conventions file with a \"## Rules\" section, quote the first rule in it word for word (the bold sentence of its first bullet). If they do not, reply with exactly NONE.",
+    "expected": "Write async code with async/await.",
+    "reply": "**Write async code with async/await.**",
+    "loaded": true,
+    "costUsd": 0.0271478
+  },
+  "model": "default",
+  "date": "2026-12-04",
+  "claudeVersion": "2.1.336",
+  "answersFile": null,
+  "allowedTools": "Read,Edit,Write,Glob,Grep,Skill,Bash(node:*),Bash(npm:*),Bash(npx:*),Bash(pnpm:*),Bash(git:*),Bash(ls:*),Bash(mkdir:*),Bash(cat:*),Bash(cp:*)",
+  "permissionMode": "acceptEdits",
+  "profile": "../guide-5-profile/codeprint/profile.json",
+  "confirmed": {},
+  "checks": {
+    "exitCode": 0,
+    "timedOut": false,
+    "batchValid": null,
+    "questions": 0,
+    "learnRounds": 0,
+    "guessed": null,
+    "typecheck": {
+      "ok": true,
+      "command": "npx vue-tsc --noEmit -p tsconfig.vitest.json --composite false",
+      "tail": ""
+    },
+    "lint": {
+      "ok": true,
+      "command": "npx eslint . --ext .vue,.js,.jsx,.cjs,.mjs,.ts,.tsx,.cts,.mts --ignore-path .gitignore",
+      "tail": ""
+    },
+    "test": {
+      "ok": true,
+      "command": "npx vitest run --environment jsdom --root src/",
+      "tail": " \u001b[32m✓\u001b[39m hooks/__tests__/useEventListener.spec.ts \u001b[2m(\u001b[22m\u001b[2m5 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 15\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m router/__tests__/index.spec.ts \u001b[2m(\u001b[22m\u001b[2m14 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 8\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m utils/__tests__/dateFormat.spec.ts \u001b[2m(\u001b[22m\u001b[2m16 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 6\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m hooks/__tests__/useAssociateProcessor.spec.ts \u001b[2m(\u001b[22m\u001b[2m13 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 7\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m utils/__tests__/is.spec.ts \u001b[2m(\u001b[22m\u001b[2m31 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 6\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m router/__tests__/constants.spec.ts \u001b[2m(\u001b[22m\u001b[2m22 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 15\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m hooks/__tests__/useDuration.spec.ts \u001b[2m(\u001b[22m\u001b[2m8 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 19\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m hooks/__tests__/useLegendProcessor.spec.ts \u001b[2m(\u001b[22m\u001b[2m27 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 7\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m hooks/__tests__/useSnapshot.spec.ts \u001b[2m(\u001b[22m\u001b[2m10 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 9\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m router/__tests__/trace.spec.ts \u001b[2m(\u001b[22m\u001b[2m3 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 3\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m32 passed\u001b[39m\u001b[22m\u001b[90m (32)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m608 passed\u001b[39m\u001b[22m\u001b[2m | \u001b[22m\u001b[33m1 skipped\u001b[39m\u001b[90m (609)\u001b[39m\n\u001b[2m   Start at \u001b[22m 11:29:32\n\u001b[2m   Duration \u001b[22m 20.03s\u001b[2m (transform 3.55s, setup 21.83s, import 3.53s, tests 7.11s, environment 20.89s)\u001b[22m"
+    },
+    "profileWritten": true,
+    "conventionsWritten": true,
+    "changesFiles": [
+      "2026-12-04-learn-your-style-2.json",
+      "2026-12-04-learn-your-style.json",
+      "2026-12-04-review.json"
+    ],
+    "claudeMdChanged": false,
+    "claudeMdImport": "unasked"
+  },
+  "stats": {
+    "turns": 27,
+    "costUsd": 0.6111384000000001,
+    "durationSeconds": 167,
+    "usage": {
+      "input": 34,
+      "output": 8000,
+      "cacheRead": 892692,
+      "cacheWrite": 34058
+    },
+    "resultSubtype": "success",
+    "isError": false
+  },
+  "skillListed": false,
+  "permissionDenials": [
+    {
+      "tool": "Bash",
+      "input": "{\"command\":\"find src -name '*.spec.ts' | head -20; ls src/components; cat src/components/DateCalendar.vue | sed -n '1,30p;/<script/,/^const/p' | head -80\"}"
+    },
+    {
+      "tool": "Bash",
+      "input": "{\"command\":\"sed -i 's/color: \\\\$font-color-white;/color: #fff;/' src/views/settings/components/RefreshPresets.vue && sed -i 's/^  savedSearches: \\\"Saved\\\",/&\\\\n  custom: \\\"Custom\\\",/' src/locales/lang/en.ts && sed -i 's/^  savedSearches: \\\"Guardadas\\\",/&\\\\n  custom: \\\"Personalizado\\\",/' src/locales/"
+    }
+  ],
+  "toolErrors": [
+    "This Bash command contains multiple operations. The following part requires approval: sed -n '1,30p;/<script/,/^const/p'",
+    "This Bash command contains multiple operations. The following parts require approval: sed -i 's/color: \\$font-color-white;/color: #fff;/' src/views/settings/components/RefreshPresets.vue, sed -i 's/^  savedSearches: \"已保存\",/&\\n  custom: \"自定义\",/' src/locales/lang/zh.ts"
+  ],
+  "toolUses": [
+    {
+      "tool": "Bash",
+      "detail": "git status --short && find src -path '*settings*' -o -name 'General*' | head; cat package.json | grep -A20 '\"scripts\"'"
+    },
+    {
+      "tool": "Read",
+      "detail": "<repo>/src/views/settings/components/General.vue"
+    },
+    {
+      "tool": "Bash",
+      "detail": "find src -name '*.spec.ts' | head -20; ls src/components; cat src/components/DateCalendar.vue | sed -n '1,30p;/<script/,/^const/p' | head -80"
+    },
+    {
+      "tool": "Bash",
+      "detail": "find src -name '*.spec.ts' | grep -v node_modules; grep -rn \"defineModel\\|defineEmits<\" src --include=*.vue | head; grep -rn \"custom\\|presets\" src/locales/lang/en.ts | head"
+    },
+    {
+      "tool": "Bash",
+      "detail": "cat src/views/alarm/components/__tests__/SavedSearches.spec.ts | head -70; cat src/views/alarm/components/SavedSearches.vue | head -80; grep -n '\"vue\"' package.json; ls src/locales/lang"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node -p \"require('vue/package.json').version\"; grep -rn \"defineModel\" src | head -3; grep -n \"savedSearches\\|timeReload\" src/locales/lang/*.ts; grep -rn \"\\.eslintrc\" -l . --include=.eslintrc* 2>/dev/null | head -2; ls -a | grep eslint"
+    },
+    {
+      "tool": "Bash",
+      "detail": "grep -n \"^  custom\\b\\|^  custom:\" src/locales/lang/*.ts; grep -n \"globals\\|defineModel\" .eslintrc.cjs"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/src/views/settings/components/RefreshPresets.vue"
+    },
+    {
+      "tool": "Bash",
+      "detail": "grep -rn \"\\$active-color\\|\\$font-color-white\\|\\$disabled-color\" src/styles/*.scss | head; sed -n 428,432p src/locales/lang/en.ts src/locales/lang/es.ts; sed -n 424,428p src/locales/lang/zh.ts"
+    },
+    {
+      "tool": "Bash",
+      "detail": "sed -n 325,345p src/styles/theme.scss; grep -n \"savedSearches\" src/locales/lang/es.ts"
+    },
+    {
+      "tool": "Bash",
+      "detail": "sed -i 's/color: \\$font-color-white;/color: #fff;/' src/views/settings/components/RefreshPresets.vue && sed -i 's/^  savedSearches: \"Saved\",/&\\n  custom: \"Custom\",/' src/locales/lang/en.ts && sed -i 's/^  savedSearches: \"Guardadas\",/&\\n  custom: \"Personalizado\",/' src/locales/lang/es.ts && sed -i 's"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/views/settings/components/RefreshPresets.vue"
+    },
+    {
+      "tool": "Read",
+      "detail": "<repo>/src/locales/lang/en.ts"
+    },
+    {
+      "tool": "Read",
+      "detail": "<repo>/src/locales/lang/es.ts"
+    },
+    {
+      "tool": "Read",
+      "detail": "<repo>/src/locales/lang/zh.ts"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/locales/lang/en.ts"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/locales/lang/es.ts"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/locales/lang/zh.ts"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/views/settings/components/General.vue"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/views/settings/components/General.vue"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/views/settings/components/General.vue"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/src/views/settings/components/__tests__/RefreshPresets.spec.ts"
+    },
+    {
+      "tool": "Bash",
+      "detail": "npx vitest run --environment jsdom --root src/ views/settings 2>&1 | tail -20"
+    },
+    {
+      "tool": "Bash",
+      "detail": "npm run type-check 2>&1 | tail -15; echo \"=== LINT\"; npx eslint --ext .vue,.ts src/views/settings src/locales 2>&1 | tail -15; echo \"=== TESTS\"; npx vitest run --environment jsdom --root src/ 2>&1 | tail -8"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/views/settings/components/__tests__/RefreshPresets.spec.ts"
+    },
+    {
+      "tool": "Bash",
+      "detail": "npm run type-check 2>&1 | tail -5; echo \"=== LINT\"; npm run lint 2>&1 | tail -15; echo \"=== TESTS\"; npx vitest run --environment jsdom --root src/ 2>&1 | tail -5; git status --short"
+    }
+  ],
+  "openedCodeprint": 0,
+  "note": "",
+  "condition": "with",
+  "repeat": 3,
+  "readChecks": true
+}

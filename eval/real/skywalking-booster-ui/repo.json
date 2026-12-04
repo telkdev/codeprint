@@ -1,0 +1,12 @@
+{
+  "slug": "skywalking-booster-ui",
+  "url": "https://github.com/apache/skywalking-booster-ui",
+  "commit": "2d2eeb4da79a96d356bd4bd0e7c44d61a850b5a5",
+  "licence": "Apache-2.0",
+  "install": ["npm", "ci", "--no-audit", "--no-fund", "--loglevel=error", "--registry=https://registry.npmjs.org"],
+  "checks": {
+    "typecheck": ["npx", "vue-tsc", "--noEmit", "-p", "tsconfig.vitest.json", "--composite", "false"],
+    "lint": ["npx", "eslint", ".", "--ext", ".vue,.js,.jsx,.cjs,.mjs,.ts,.tsx,.cts,.mts", "--ignore-path", ".gitignore"],
+    "test": ["npx", "vitest", "run", "--environment", "jsdom", "--root", "src/"]
+  }
+}

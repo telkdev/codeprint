@@ -1,0 +1,13 @@
+diff --git a/.codeprint/conventions.md b/.codeprint/conventions.md
+index bb3772d..f3bbf2b 100644
+--- a/.codeprint/conventions.md
++++ b/.codeprint/conventions.md
+@@ -75,7 +75,7 @@ How code is written in this repo. Follow these.
+ - **Declare test cases with it('...').** (from your code, 30 of 30 files; high confidence)
+   See `src/__tests__/App.spec.ts`.
+ 
+-- **Support v-model with a modelValue prop and an update:modelValue emit.** (confirmed by you; high confidence)
++- **Support v-model with defineModel().** (confirmed by you; high confidence)
+ 
+ - **Key v-for lists by a stable id from the item, never the index.** (confirmed by you for new code; existing code is mixed and stays as it is; high confidence)
+   See `src/components/DateCalendar.vue`.

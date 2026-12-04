@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-04",
+  "feature": "Review",
+  "cap": 3,
+  "edits": [
+    {
+      "op": "replace",
+      "habitId": "vue.v-model",
+      "before": {
+        "status": "confirmed",
+        "choice": "prop-emit",
+        "confidence": 0.8
+      },
+      "after": {
+        "status": "confirmed",
+        "choice": "define-model",
+        "confidence": 0.95
+      },
+      "reason": "corrected to \"defineModel()\"",
+      "sourceAnswerId": "review-1"
+    }
+  ],
+  "learned": [
+    "Now sure: support v-model with defineModel()."
+  ]
+}

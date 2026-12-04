@@ -1,0 +1,217 @@
+{
+  "real": "skywalking-booster-ui",
+  "repo": {
+    "url": "https://github.com/apache/skywalking-booster-ui",
+    "commit": "2d2eeb4da79a96d356bd4bd0e7c44d61a850b5a5",
+    "licence": "Apache-2.0"
+  },
+  "stack": {
+    "vue": "^3.2.45",
+    "typescript": true,
+    "pinia": true,
+    "vuex": false,
+    "utilityCss": false,
+    "autoImports": true,
+    "vitest": true
+  },
+  "handWritten": false,
+  "prompt": "In Settings > General, add a Custom request headers section: a reusable HeaderRows component where the user can add, edit and remove rows of name and value pairs, with v-model on the list of rows, and General keeps the rows in the app store. Add a unit test for the component. Do not ask me questions: make reasonable choices, run the type check, lint and tests, and finish.",
+  "plain": true,
+  "pluginLoaded": false,
+  "codeprint": "none: .codeprint/ and its git history removed before the run",
+  "baseline": true,
+  "probe": {
+    "prompt": "Do not use any tools. Answer only from the instructions already in your context, not from files you could open. If your instructions include a code conventions file with a \"## Rules\" section, quote the first rule in it word for word (the bold sentence of its first bullet). If they do not, reply with exactly NONE.",
+    "expected": null,
+    "reply": "NONE",
+    "loaded": false,
+    "costUsd": 0.0078276
+  },
+  "model": "default",
+  "date": "2026-12-04",
+  "claudeVersion": "2.1.336",
+  "answersFile": null,
+  "allowedTools": "Read,Edit,Write,Glob,Grep,Skill,Bash(node:*),Bash(npm:*),Bash(npx:*),Bash(pnpm:*),Bash(git:*),Bash(ls:*),Bash(mkdir:*),Bash(cat:*),Bash(cp:*)",
+  "permissionMode": "acceptEdits",
+  "confirmed": {},
+  "checks": {
+    "exitCode": 0,
+    "timedOut": false,
+    "batchValid": null,
+    "questions": 0,
+    "learnRounds": 0,
+    "guessed": null,
+    "typecheck": {
+      "ok": true,
+      "command": "npx vue-tsc --noEmit -p tsconfig.vitest.json --composite false",
+      "tail": ""
+    },
+    "lint": {
+      "ok": true,
+      "command": "npx eslint . --ext .vue,.js,.jsx,.cjs,.mjs,.ts,.tsx,.cts,.mts --ignore-path .gitignore",
+      "tail": ""
+    },
+    "test": {
+      "ok": true,
+      "command": "npx vitest run --environment jsdom --root src/",
+      "tail": " \u001b[32m✓\u001b[39m hooks/__tests__/useBreakpoint.spec.ts \u001b[2m(\u001b[22m\u001b[2m5 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 11\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m router/__tests__/index.spec.ts \u001b[2m(\u001b[22m\u001b[2m14 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 6\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m utils/__tests__/is.spec.ts \u001b[2m(\u001b[22m\u001b[2m31 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 8\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m router/__tests__/constants.spec.ts \u001b[2m(\u001b[22m\u001b[2m22 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 10\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m hooks/__tests__/useAssociateProcessor.spec.ts \u001b[2m(\u001b[22m\u001b[2m13 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 9\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m router/__tests__/guards.spec.ts \u001b[2m(\u001b[22m\u001b[2m17 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 15\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m utils/__tests__/dateFormat.spec.ts \u001b[2m(\u001b[22m\u001b[2m16 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 9\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m utils/__tests__/debounce.spec.ts \u001b[2m(\u001b[22m\u001b[2m5 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 14\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m hooks/__tests__/useDuration.spec.ts \u001b[2m(\u001b[22m\u001b[2m8 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 7\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m router/__tests__/trace.spec.ts \u001b[2m(\u001b[22m\u001b[2m3 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 3\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m32 passed\u001b[39m\u001b[22m\u001b[90m (32)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m609 passed\u001b[39m\u001b[22m\u001b[2m | \u001b[22m\u001b[33m1 skipped\u001b[39m\u001b[90m (610)\u001b[39m\n\u001b[2m   Start at \u001b[22m 11:38:25\n\u001b[2m   Duration \u001b[22m 25.25s\u001b[2m (transform 5.27s, setup 28.94s, import 4.94s, tests 10.07s, environment 23.71s)\u001b[22m"
+    },
+    "profileWritten": false,
+    "conventionsWritten": false,
+    "changesFiles": [],
+    "claudeMdChanged": false,
+    "claudeMdImport": null
+  },
+  "stats": {
+    "turns": 30,
+    "costUsd": 0.6082112,
+    "durationSeconds": 136,
+    "usage": {
+      "input": 24,
+      "output": 9864,
+      "cacheRead": 627376,
+      "cacheWrite": 35670
+    },
+    "resultSubtype": "success",
+    "isError": false
+  },
+  "skillListed": false,
+  "permissionDenials": [
+    {
+      "tool": "Bash",
+      "input": "{\"command\":\"cat src/views/settings/components/General.vue src/store/modules/app.ts src/components/index.ts && ls src/components/__tests__ && cat src/components/Radio.vue && head -80 src/components/__tests__/$(ls src/components/__tests__ | head -1) && grep -n \\\"general\\\\|General\\\\|language\\\\|autoRefr"
+    },
+    {
+      "tool": "Bash",
+      "input": "{\"command\":\"python3 - <<'EOF'\\nimport re\\np='src/types/app.ts'; s=open(p).read()\\ns=s.replace(\\\"export interface Duration {\\\",\\\"export interface HeaderRow {\\\\n  name: string;\\\\n  value: string;\\\\n}\\\\nexport interface Duration {\\\",1)\\nopen(p,'w').write(s)\\np='src/store/modules/app.ts'; s=open(p).read"
+    }
+  ],
+  "toolErrors": [
+    "A nested command in this command can't be checked before it runs",
+    "This Bash command contains multiple operations. The following part requires approval: python3 -"
+  ],
+  "toolUses": [
+    {
+      "tool": "Bash",
+      "detail": "git status && ls && cat package.json | head -40 && find src -path '*etting*' | head -30 && ls src/store/modules && ls src/components"
+    },
+    {
+      "tool": "Bash",
+      "detail": "cat src/views/settings/components/General.vue src/store/modules/app.ts src/components/index.ts && ls src/components/__tests__ && cat src/components/Radio.vue && head -80 src/components/__tests__/$(ls src/components/__tests__ | head -1) && grep -n \"general\\|General\\|language\\|autoRefresh\" -i src/loca"
+    },
+    {
+      "tool": "Bash",
+      "detail": "cat src/views/settings/components/General.vue src/store/modules/app.ts src/components/index.ts && ls src/components/__tests__ src/locales/lang && cat src/components/Radio.vue"
+    },
+    {
+      "tool": "Bash",
+      "detail": "cat src/components/__tests__/Tags.spec.ts | head -90 && grep -n \"timeReload\\|serverZone\" src/locales/lang/*.ts && cat src/types/app.ts | head -40 && git log --oneline | head -3 && ls src/store/modules/__tests__"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node -p \"require('vue/package.json').version\" && grep -n \"recordsTTL\\|toEqual({\" src/store/modules/__tests__/app.spec.ts | head; sed -n 230,240p src/locales/lang/en.ts; grep -rn \"el-input\\b\\|<el-button\" src/views/settings | head -3"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/src/components/HeaderRows.vue"
+    },
+    {
+      "tool": "Bash",
+      "detail": "python3 - <<'EOF'\nimport re\np='src/types/app.ts'; s=open(p).read()\ns=s.replace(\"export interface Duration {\",\"export interface HeaderRow {\\n  name: string;\\n  value: string;\\n}\\nexport interface Duration {\",1)\nopen(p,'w').write(s)\np='src/store/modules/app.ts'; s=open(p).read()\ns=s.replace('import ty"
+    },
+    {
+      "tool": "Read",
+      "detail": "<repo>/src/types/app.ts"
+    },
+    {
+      "tool": "Read",
+      "detail": "<repo>/src/store/modules/app.ts"
+    },
+    {
+      "tool": "Read",
+      "detail": "<repo>/src/views/settings/components/General.vue"
+    },
+    {
+      "tool": "Bash",
+      "detail": "grep -n \"serverZone\" src/locales/lang/*.ts"
+    },
+    {
+      "tool": "Read",
+      "detail": "<repo>/src/locales/lang/en.ts"
+    },
+    {
+      "tool": "Read",
+      "detail": "<repo>/src/locales/lang/es.ts"
+    },
+    {
+      "tool": "Read",
+      "detail": "<repo>/src/locales/lang/zh.ts"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/locales/lang/en.ts"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/locales/lang/es.ts"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/locales/lang/zh.ts"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/types/app.ts"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/store/modules/app.ts"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/store/modules/app.ts"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/store/modules/app.ts"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/store/modules/app.ts"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/views/settings/components/General.vue"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/views/settings/components/General.vue"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/views/settings/components/General.vue"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/views/settings/components/General.vue"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/src/components/__tests__/HeaderRows.spec.ts"
+    },
+    {
+      "tool": "Bash",
+      "detail": "npx vitest run --environment jsdom src/components/__tests__/HeaderRows.spec.ts src/store/modules/__tests__/app.spec.ts 2>&1 | tail -15; npm run type-check 2>&1 | tail -15"
+    },
+    {
+      "tool": "Bash",
+      "detail": "npm run lint 2>&1 | tail -20; git status --short; npx vitest run --environment jsdom --root src/ 2>&1 | tail -8"
+    }
+  ],
+  "openedCodeprint": 0,
+  "note": "",
+  "condition": "without",
+  "repeat": 2,
+  "profile": "../guide-5-profile/codeprint/profile.json",
+  "readChecks": true
+}

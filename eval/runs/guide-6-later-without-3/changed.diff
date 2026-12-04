@@ -1,0 +1,45 @@
+diff --git a/src/locales/lang/en.ts b/src/locales/lang/en.ts
+index 98136b4..107ba53 100644
+--- a/src/locales/lang/en.ts
++++ b/src/locales/lang/en.ts
+@@ -407,0 +408 @@ const msg = {
++  customRefresh: "Custom",
+diff --git a/src/locales/lang/es.ts b/src/locales/lang/es.ts
+index 92fe4a0..51249d3 100644
+--- a/src/locales/lang/es.ts
++++ b/src/locales/lang/es.ts
+@@ -407,0 +408 @@ const msg = {
++  customRefresh: "Personalizado",
+diff --git a/src/locales/lang/zh.ts b/src/locales/lang/zh.ts
+index 5ca2d4d..0de5dd6 100644
+--- a/src/locales/lang/zh.ts
++++ b/src/locales/lang/zh.ts
+@@ -405,0 +406 @@ const msg = {
++  customRefresh: "自定义",
+diff --git a/src/views/settings/components/General.vue b/src/views/settings/components/General.vue
+index 40d1604..fcf1a73 100644
+--- a/src/views/settings/components/General.vue
++++ b/src/views/settings/components/General.vue
+@@ -44 +44 @@ limitations under the License. -->
+-          <input type="number" v-model="autoTime" @change="changeAutoTime" min="1" />
++          <input ref="autoTimeInput" type="number" v-model="autoTime" @change="changeAutoTime" min="1" />
+@@ -46,0 +47,6 @@ limitations under the License. -->
++        <RefreshPresets
++          class="ml-10"
++          :model-value="autoTime"
++          @update:model-value="selectPreset"
++          @custom="focusAutoTime"
++        />
+@@ -58,0 +65 @@ limitations under the License. -->
++  import RefreshPresets from "@/components/RefreshPresets.vue";
+@@ -64,0 +72 @@ limitations under the License. -->
++  const autoTimeInput = ref<HTMLInputElement | null>(null);
+@@ -102,0 +111,8 @@ limitations under the License. -->
++  const selectPreset = (seconds: number) => {
++    autoTime.value = seconds;
++    changeAutoTime();
++  };
++  const focusAutoTime = () => {
++    autoTimeInput.value?.focus();
++    autoTimeInput.value?.select();
++  };

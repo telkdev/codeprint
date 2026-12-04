@@ -1,0 +1,91 @@
+diff --git a/.eslintrc.cjs b/.eslintrc.cjs
+index f26b83f..22415e7 100644
+--- a/.eslintrc.cjs
++++ b/.eslintrc.cjs
+@@ -40,0 +41,4 @@ module.exports = {
++  globals: {
++    // compiler macro (Vue 3.4+), not yet known to the installed eslint-plugin-vue
++    defineModel: "readonly",
++  },
+diff --git a/src/locales/lang/en.ts b/src/locales/lang/en.ts
+index 98136b4..b66c017 100644
+--- a/src/locales/lang/en.ts
++++ b/src/locales/lang/en.ts
+@@ -283,0 +284,5 @@ const msg = {
++  customHeaders: "Custom request headers",
++  addHeader: "Add header",
++  removeHeader: "Remove",
++  headerName: "Name",
++  headerValue: "Value",
+diff --git a/src/locales/lang/es.ts b/src/locales/lang/es.ts
+index 92fe4a0..a1110d0 100644
+--- a/src/locales/lang/es.ts
++++ b/src/locales/lang/es.ts
+@@ -281,0 +282,5 @@ const msg = {
++  customHeaders: "Cabeceras de solicitud personalizadas",
++  addHeader: "Añadir cabecera",
++  removeHeader: "Eliminar",
++  headerName: "Nombre",
++  headerValue: "Valor",
+diff --git a/src/locales/lang/zh.ts b/src/locales/lang/zh.ts
+index 5ca2d4d..c0b5084 100644
+--- a/src/locales/lang/zh.ts
++++ b/src/locales/lang/zh.ts
+@@ -280,0 +281,5 @@ const msg = {
++  customHeaders: "自定义请求头",
++  addHeader: "添加请求头",
++  removeHeader: "删除",
++  headerName: "名称",
++  headerValue: "值",
+diff --git a/src/store/modules/app.ts b/src/store/modules/app.ts
+index 7d407b7..34abd3c 100644
+--- a/src/store/modules/app.ts
++++ b/src/store/modules/app.ts
+@@ -24 +24 @@ import { TimeType } from "@/constants/data";
+-import type { MenuOptions, SubItem, MetricsTTL, RecordsTTL } from "@/types/app";
++import type { MenuOptions, SubItem, MetricsTTL, RecordsTTL, HeaderRow } from "@/types/app";
+@@ -42,0 +43 @@ interface AppState {
++  customHeaders: HeaderRow[];
+@@ -69,0 +71 @@ export const appStore = defineStore({
++    customHeaders: [],
+@@ -151,0 +154,3 @@ export const appStore = defineStore({
++    setCustomHeaders(rows: HeaderRow[]) {
++      this.customHeaders = rows;
++    },
+diff --git a/src/types/app.ts b/src/types/app.ts
+index af56fae..fb6b7b7 100644
+--- a/src/types/app.ts
++++ b/src/types/app.ts
+@@ -92,0 +93,6 @@ export interface RecordsTTL {
++
++export interface HeaderRow {
++  id: string;
++  name: string;
++  value: string;
++}
+diff --git a/src/views/settings/components/General.vue b/src/views/settings/components/General.vue
+index 40d1604..a8a9fb6 100644
+--- a/src/views/settings/components/General.vue
++++ b/src/views/settings/components/General.vue
+@@ -49,0 +50,10 @@ limitations under the License. -->
++    <div class="flex-h item">
++      <div class="label">{{ t("customHeaders") }}</div>
++      <HeaderRows
++        v-model="customHeaders"
++        :name-placeholder="t('headerName')"
++        :value-placeholder="t('headerValue')"
++        :add-text="t('addHeader')"
++        :remove-text="t('removeHeader')"
++      />
++    </div>
+@@ -53 +63 @@ limitations under the License. -->
+-  import { ref } from "vue";
++  import { computed, ref } from "vue";
+@@ -59,0 +70,2 @@ limitations under the License. -->
++  import HeaderRows from "@/views/settings/components/HeaderRows.vue";
++  import type { HeaderRow } from "@/types/app";
+@@ -67,0 +80,4 @@ limitations under the License. -->
++  const customHeaders = computed<HeaderRow[]>({
++    get: () => appStore.customHeaders,
++    set: (rows: HeaderRow[]) => appStore.setCustomHeaders(rows),
++  });

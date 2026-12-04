@@ -1,0 +1,244 @@
+{
+  "real": "skywalking-booster-ui",
+  "repo": {
+    "url": "https://github.com/apache/skywalking-booster-ui",
+    "commit": "2d2eeb4da79a96d356bd4bd0e7c44d61a850b5a5",
+    "licence": "Apache-2.0"
+  },
+  "stack": {
+    "vue": "^3.2.45",
+    "typescript": true,
+    "pinia": true,
+    "vuex": false,
+    "utilityCss": false,
+    "autoImports": true,
+    "vitest": true
+  },
+  "handWritten": false,
+  "prompt": "In Settings > General, next to the auto refresh interval input, add a reusable RefreshPresets component: it shows preset intervals (5, 10, 30 and 60 seconds) as small buttons, supports v-model for the selected number of seconds, highlights the selected one, and emits a \"custom\" event when the user clicks a Custom button (General then focuses the number input). Use it so picking a preset updates the interval the same way typing does. Add a unit test for the component. Do not ask me questions: make reasonable choices, run the type check, lint and tests, and finish.",
+  "plain": true,
+  "pluginLoaded": false,
+  "codeprint": "none: .codeprint/ and its git history removed before the run",
+  "baseline": true,
+  "probe": {
+    "prompt": "Do not use any tools. Answer only from the instructions already in your context, not from files you could open. If your instructions include a code conventions file with a \"## Rules\" section, quote the first rule in it word for word (the bold sentence of its first bullet). If they do not, reply with exactly NONE.",
+    "expected": null,
+    "reply": "NONE",
+    "loaded": false,
+    "costUsd": 0.020009799999999998
+  },
+  "model": "default",
+  "date": "2026-12-04",
+  "claudeVersion": "2.1.336",
+  "answersFile": null,
+  "allowedTools": "Read,Edit,Write,Glob,Grep,Skill,Bash(node:*),Bash(npm:*),Bash(npx:*),Bash(pnpm:*),Bash(git:*),Bash(ls:*),Bash(mkdir:*),Bash(cat:*),Bash(cp:*)",
+  "permissionMode": "acceptEdits",
+  "confirmed": {},
+  "checks": {
+    "exitCode": 0,
+    "timedOut": false,
+    "batchValid": null,
+    "questions": 0,
+    "learnRounds": 0,
+    "guessed": null,
+    "typecheck": {
+      "ok": true,
+      "command": "npx vue-tsc --noEmit -p tsconfig.vitest.json --composite false",
+      "tail": ""
+    },
+    "lint": {
+      "ok": true,
+      "command": "npx eslint . --ext .vue,.js,.jsx,.cjs,.mjs,.ts,.tsx,.cts,.mts --ignore-path .gitignore",
+      "tail": ""
+    },
+    "test": {
+      "ok": true,
+      "command": "npx vitest run --environment jsdom --root src/",
+      "tail": " \u001b[32m✓\u001b[39m router/__tests__/route-modules.spec.ts \u001b[2m(\u001b[22m\u001b[2m23 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 15\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m utils/__tests__/is.spec.ts \u001b[2m(\u001b[22m\u001b[2m31 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 10\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m hooks/__tests__/useExpressionsProcessor.spec.ts \u001b[2m(\u001b[22m\u001b[2m18 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m1 skipped\u001b[39m\u001b[2m)\u001b[22m\u001b[32m 26\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m router/__tests__/guards.spec.ts \u001b[2m(\u001b[22m\u001b[2m17 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 10\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m router/__tests__/utils.spec.ts \u001b[2m(\u001b[22m\u001b[2m30 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 12\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m router/__tests__/index.spec.ts \u001b[2m(\u001b[22m\u001b[2m14 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 18\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m hooks/__tests__/useSnapshot.spec.ts \u001b[2m(\u001b[22m\u001b[2m10 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 4\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m utils/__tests__/dateFormat.spec.ts \u001b[2m(\u001b[22m\u001b[2m16 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 5\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m hooks/__tests__/useDuration.spec.ts \u001b[2m(\u001b[22m\u001b[2m8 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 6\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m router/__tests__/trace.spec.ts \u001b[2m(\u001b[22m\u001b[2m3 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 4\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m32 passed\u001b[39m\u001b[22m\u001b[90m (32)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m611 passed\u001b[39m\u001b[22m\u001b[2m | \u001b[22m\u001b[33m1 skipped\u001b[39m\u001b[90m (612)\u001b[39m\n\u001b[2m   Start at \u001b[22m 11:21:03\n\u001b[2m   Duration \u001b[22m 19.66s\u001b[2m (transform 3.18s, setup 20.87s, import 3.41s, tests 8.00s, environment 20.28s)\u001b[22m"
+    },
+    "profileWritten": false,
+    "conventionsWritten": false,
+    "changesFiles": [],
+    "claudeMdChanged": false,
+    "claudeMdImport": null
+  },
+  "stats": {
+    "turns": 33,
+    "costUsd": 0.7943578,
+    "durationSeconds": 182,
+    "usage": {
+      "input": 42,
+      "output": 10330,
+      "cacheRead": 1217349,
+      "cacheWrite": 43015
+    },
+    "resultSubtype": "success",
+    "isError": false
+  },
+  "skillListed": false,
+  "permissionDenials": [
+    {
+      "tool": "Bash",
+      "input": "{\"command\":\"cd <repo>; cat src/components/Radio.vue src/components/index.ts src/components/__tests__/Radio.spec.ts; ls src/types; grep -n \\\"Radio\\\\|Selector\\\" src/types/components.d.ts; ls src/locales/lang; grep -n '\\\"custom\\\\|^  second\\\\|  auto:\\\\|time"
+    },
+    {
+      "tool": "Bash",
+      "input": "{\"command\":\"cd <repo>; ls src/types src/locales/lang; grep -n \\\"Radio\\\\|Selector\\\" src/types/components.d.ts; grep -n 'custom\\\\|second:\\\\|auto:\\\\|timeReload' src/locales/lang/en.ts; ls -d node_modules\"}"
+    },
+    {
+      "tool": "Bash",
+      "input": "{\"command\":\"cd <repo>; grep -n '^\\\\$' src/styles/theme.scss | head -30\"}"
+    },
+    {
+      "tool": "Bash",
+      "input": "{\"command\":\"cd <repo>; python3 - <<'EOF'\\nimport re\\np='src/views/settings/components/General.vue'\\ns=open(p).read()\\ns=s.replace('''          <input type=\\\"number\\\" v-model=\\\"autoTime\\\" @change=\\\"changeAutoTime\\\" min=\\\"1\\\" />\\n        </span>\\n        "
+    },
+    {
+      "tool": "Bash",
+      "input": "{\"command\":\"sed -i 's|^const presetButtons = (wrapper: ReturnType<typeof mount>) => wrapper.findAll(\\\"button.preset:not(.custom)\\\");|const PRESET_SELECTOR = \\\"button.preset:not(.custom)\\\";|; s|presetButtons(wrapper)|wrapper.findAll(PRESET_SELECTOR)|g' src/components/__tests__/RefreshPresets.spec.ts "
+    }
+  ],
+  "toolErrors": [
+    "This Bash command contains multiple operations. The following part requires approval: head; ls node_modules",
+    "ls in '<from>/node_modules' was blocked. For security, Claude Code may only list files in the allowed working directories for this session: '<repo>'.",
+    "This Bash command contains multiple operations. The following part requires approval: cd <repo>; grep -n '^\\$' src/styles/theme.scss",
+    "This Bash command contains multiple operations. The following part requires approval: python3 -",
+    "This Bash command contains multiple operations. The following part requires approval: sed -i 's|^const presetButtons = (wrapper: ReturnType<typeof mount>) => wrapper.findAll(\"button.preset:not(.custom)\");|const PRESET_SELECTOR = \"button.preset:not(.custom)\";|; s|presetButtons(wrapper)|wrapper.findAl"
+  ],
+  "toolUses": [
+    {
+      "tool": "Grep",
+      "detail": "auto|Auto"
+    },
+    {
+      "tool": "Read",
+      "detail": "<repo>/src/views/settings/components/General.vue"
+    },
+    {
+      "tool": "Bash",
+      "detail": "cd <repo>; cat package.json | head -40; git status; ls src/views/settings/components; find src -name \"*.spec.ts\" -o -name \"*.test.ts\" | head; ls src/components"
+    },
+    {
+      "tool": "Bash",
+      "detail": "cd <repo>; cat src/components/Radio.vue src/components/index.ts src/components/__tests__/Radio.spec.ts; ls src/types; grep -n \"Radio\\|Selector\" src/types/components.d.ts; ls src/locales/lang; grep -n '\"custom\\|^  second\\|  auto:\\|timeReload\\|custom' src"
+    },
+    {
+      "tool": "Bash",
+      "detail": "cd <repo>; cat src/components/Radio.vue src/components/index.ts src/components/__tests__/Radio.spec.ts"
+    },
+    {
+      "tool": "Bash",
+      "detail": "cd <repo>; ls src/types src/locales/lang; grep -n \"Radio\\|Selector\" src/types/components.d.ts; grep -n 'custom\\|second:\\|auto:\\|timeReload' src/locales/lang/en.ts; ls -d node_modules"
+    },
+    {
+      "tool": "Bash",
+      "detail": "cd <repo>; ls src/types src/locales/lang; grep -n \"Radio\\|Selector\" src/types/components.d.ts; grep -n 'custom\\|second:\\|auto:\\|timeReload' src/locales/lang/en.ts"
+    },
+    {
+      "tool": "Bash",
+      "detail": "cd <repo>; sed -n 50,60p src/types/components.d.ts; grep -n 'customDuration\\|  second:' src/locales/lang/*.ts"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/src/components/RefreshPresets.vue"
+    },
+    {
+      "tool": "Bash",
+      "detail": "cd <repo>; grep -rn \"active-color\\|disabled-color\" src/styles/*.scss | head -5; grep -rn \"additionalData\\|Components(\" vite.config.ts"
+    },
+    {
+      "tool": "Bash",
+      "detail": "cd <repo>; grep -n '^\\$' src/styles/theme.scss | head -30"
+    },
+    {
+      "tool": "Grep",
+      "detail": "^\\$"
+    },
+    {
+      "tool": "Bash",
+      "detail": "cd <repo>; python3 - <<'EOF'\nimport re\np='src/views/settings/components/General.vue'\ns=open(p).read()\ns=s.replace('''          <input type=\"number\" v-model=\"autoTime\" @change=\"changeAutoTime\" min=\"1\" />\n        </span>\n        {{ t(\"second\") }}\n''',''' "
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/views/settings/components/General.vue"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/views/settings/components/General.vue"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/views/settings/components/General.vue"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/views/settings/components/General.vue"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/locales/lang/en.ts"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/locales/lang/es.ts"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/locales/lang/zh.ts"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/types/components.d.ts"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/src/components/__tests__/RefreshPresets.spec.ts"
+    },
+    {
+      "tool": "Bash",
+      "detail": "npx vitest run --environment jsdom --root src/ components/__tests__/RefreshPresets.spec.ts 2>&1 | tail -30"
+    },
+    {
+      "tool": "Bash",
+      "detail": "npm run type-check 2>&1 | tail -20; npm run lint 2>&1 | tail -20; git status --short"
+    },
+    {
+      "tool": "Bash",
+      "detail": "sed -i 's|^const presetButtons = (wrapper: ReturnType<typeof mount>) => wrapper.findAll(\"button.preset:not(.custom)\");|const PRESET_SELECTOR = \"button.preset:not(.custom)\";|; s|presetButtons(wrapper)|wrapper.findAll(PRESET_SELECTOR)|g' src/components/__tests__/RefreshPresets.spec.ts && npm run type-"
+    },
+    {
+      "tool": "Read",
+      "detail": "<repo>/src/components/__tests__/RefreshPresets.spec.ts"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/components/__tests__/RefreshPresets.spec.ts"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/components/__tests__/RefreshPresets.spec.ts"
+    },
+    {
+      "tool": "Bash",
+      "detail": "npm run type-check 2>&1 | tail -5"
+    },
+    {
+      "tool": "Bash",
+      "detail": "npm run lint 2>&1 | tail -5"
+    },
+    {
+      "tool": "Bash",
+      "detail": "git diff src/views/settings/components/General.vue"
+    },
+    {
+      "tool": "Bash",
+      "detail": "npx vitest run --environment jsdom --root src/ 2>&1 | tail -8; git status --short"
+    }
+  ],
+  "openedCodeprint": 0,
+  "note": "",
+  "condition": "without",
+  "repeat": 1,
+  "profile": "../guide-5-profile/codeprint/profile.json",
+  "readChecks": true
+}

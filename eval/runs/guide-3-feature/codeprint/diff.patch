@@ -1,0 +1,14 @@
+diff --git a/.codeprint/conventions.md b/.codeprint/conventions.md
+index 23c5e47..bb3772d 100644
+--- a/.codeprint/conventions.md
++++ b/.codeprint/conventions.md
+@@ -63,6 +63,9 @@ How code is written in this repo. Follow these.
+ - **Style components with <style scoped>.** (from your code, 161 of 167 files; high confidence)
+   See `src/components/DateCalendar.vue`.
+ 
++- **Write template conditions inline in v-if and v-show, such as v-if="item.label === 'startTime'".** (from your code, 8 of 8 files; high confidence)
++  See `src/views/alarm/Content.vue`.
++
+ - **Test components with Vitest and Vue Test Utils.** (from your code, 8 of 8 files; high confidence)
+   See `src/__tests__/App.spec.ts`.
+ 

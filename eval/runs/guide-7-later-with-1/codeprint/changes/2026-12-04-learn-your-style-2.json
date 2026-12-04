@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-04",
+  "feature": "Learn your style",
+  "cap": 3,
+  "edits": [
+    {
+      "op": "add",
+      "habitId": "vue.v-model",
+      "before": {
+        "status": "silent",
+        "choice": null,
+        "confidence": 0
+      },
+      "after": {
+        "status": "confirmed",
+        "choice": "prop-emit",
+        "confidence": 0.8
+      },
+      "reason": "chose \"modelValue prop + update event\"",
+      "sourceAnswerId": "q1"
+    }
+  ],
+  "learned": [
+    "Now sure: support v-model with a modelValue prop and an update:modelValue emit."
+  ]
+}

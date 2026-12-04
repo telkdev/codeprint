@@ -1,0 +1,62 @@
+diff --git a/src/locales/lang/en.ts b/src/locales/lang/en.ts
+index 98136b4..a77c3b4 100644
+--- a/src/locales/lang/en.ts
++++ b/src/locales/lang/en.ts
+@@ -237,0 +238 @@ const msg = {
++  customHeaders: "Custom Request Headers",
+diff --git a/src/locales/lang/es.ts b/src/locales/lang/es.ts
+index 92fe4a0..b6e57ec 100644
+--- a/src/locales/lang/es.ts
++++ b/src/locales/lang/es.ts
+@@ -235,0 +236 @@ const msg = {
++  customHeaders: "Cabeceras de Solicitud Personalizadas",
+diff --git a/src/locales/lang/zh.ts b/src/locales/lang/zh.ts
+index 5ca2d4d..814ead0 100644
+--- a/src/locales/lang/zh.ts
++++ b/src/locales/lang/zh.ts
+@@ -239,0 +240 @@ const msg = {
++  customHeaders: "自定义请求头",
+diff --git a/src/store/modules/app.ts b/src/store/modules/app.ts
+index 7d407b7..01cb0a7 100644
+--- a/src/store/modules/app.ts
++++ b/src/store/modules/app.ts
+@@ -24 +24 @@ import { TimeType } from "@/constants/data";
+-import type { MenuOptions, SubItem, MetricsTTL, RecordsTTL } from "@/types/app";
++import type { MenuOptions, SubItem, MetricsTTL, RecordsTTL, HeaderRow } from "@/types/app";
+@@ -42,0 +43 @@ interface AppState {
++  customHeaders: HeaderRow[];
+@@ -69,0 +71 @@ export const appStore = defineStore({
++    customHeaders: [],
+@@ -154,0 +157,3 @@ export const appStore = defineStore({
++    setCustomHeaders(rows: HeaderRow[]) {
++      this.customHeaders = rows;
++    },
+diff --git a/src/types/app.ts b/src/types/app.ts
+index af56fae..1a4d0fd 100644
+--- a/src/types/app.ts
++++ b/src/types/app.ts
+@@ -20,0 +21,4 @@ export interface Option {
++export interface HeaderRow {
++  name: string;
++  value: string;
++}
+diff --git a/src/views/settings/components/General.vue b/src/views/settings/components/General.vue
+index 40d1604..9c335dd 100644
+--- a/src/views/settings/components/General.vue
++++ b/src/views/settings/components/General.vue
+@@ -49,0 +50,4 @@ limitations under the License. -->
++    <div class="flex-h item">
++      <div class="label">{{ t("customHeaders") }}</div>
++      <HeaderRows v-model="customHeaders" />
++    </div>
+@@ -53 +57 @@ limitations under the License. -->
+-  import { ref } from "vue";
++  import { ref, computed } from "vue";
+@@ -58,0 +63,2 @@ limitations under the License. -->
++  import HeaderRows from "@/components/HeaderRows.vue";
++  import type { HeaderRow } from "@/types/app";
+@@ -67,0 +74,4 @@ limitations under the License. -->
++  const customHeaders = computed<HeaderRow[]>({
++    get: () => appStore.customHeaders,
++    set: (rows: HeaderRow[]) => appStore.setCustomHeaders(rows),
++  });

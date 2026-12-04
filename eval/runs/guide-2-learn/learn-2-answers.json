@@ -1,0 +1,25 @@
+{
+  "feature": "Learn your style",
+  "mode": "learn",
+  "round": 2,
+  "status": "submitted",
+  "elapsedSeconds": 0,
+  "answers": [
+    {
+      "id": "q1",
+      "habitId": "vue.v-model",
+      "trait": "supporting v-model",
+      "kind": "pick",
+      "source": "pick",
+      "choice": 0,
+      "value": "prop-emit",
+      "label": "A prop plus an update:x emit",
+      "guess": {
+        "choice": 0,
+        "value": "prop-emit",
+        "label": "A prop plus an update:x emit"
+      }
+    }
+  ],
+  "guessed": []
+}

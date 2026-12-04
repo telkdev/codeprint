@@ -1,0 +1,96 @@
+diff --git a/src/components/index.ts b/src/components/index.ts
+index 6ff8d7a..49c6bd0 100644
+--- a/src/components/index.ts
++++ b/src/components/index.ts
+@@ -24,0 +25 @@ import Tags from "./Tags.vue";
++import HeaderRows from "./HeaderRows.vue";
+@@ -35,0 +37 @@ const components: Indexable = {
++  HeaderRows,
+diff --git a/src/locales/lang/en.ts b/src/locales/lang/en.ts
+index 98136b4..3010628 100644
+--- a/src/locales/lang/en.ts
++++ b/src/locales/lang/en.ts
+@@ -237,0 +238,5 @@ const msg = {
++  customHeaders: "Custom Request Headers",
++  headerName: "Header name",
++  headerValue: "Header value",
++  addHeader: "Add header",
++  removeHeader: "Remove header",
+diff --git a/src/locales/lang/es.ts b/src/locales/lang/es.ts
+index 92fe4a0..f4a41c7 100644
+--- a/src/locales/lang/es.ts
++++ b/src/locales/lang/es.ts
+@@ -235,0 +236,5 @@ const msg = {
++  customHeaders: "Cabeceras de Petición Personalizadas",
++  headerName: "Nombre de cabecera",
++  headerValue: "Valor de cabecera",
++  addHeader: "Añadir cabecera",
++  removeHeader: "Eliminar cabecera",
+diff --git a/src/locales/lang/zh.ts b/src/locales/lang/zh.ts
+index 5ca2d4d..30c0fc7 100644
+--- a/src/locales/lang/zh.ts
++++ b/src/locales/lang/zh.ts
+@@ -239,0 +240,5 @@ const msg = {
++  customHeaders: "自定义请求头",
++  headerName: "请求头名称",
++  headerValue: "请求头值",
++  addHeader: "添加请求头",
++  removeHeader: "删除请求头",
+diff --git a/src/store/modules/app.ts b/src/store/modules/app.ts
+index 7d407b7..9b30c07 100644
+--- a/src/store/modules/app.ts
++++ b/src/store/modules/app.ts
+@@ -24 +24 @@ import { TimeType } from "@/constants/data";
+-import type { MenuOptions, SubItem, MetricsTTL, RecordsTTL } from "@/types/app";
++import type { MenuOptions, SubItem, MetricsTTL, RecordsTTL, HeaderRow } from "@/types/app";
+@@ -42,0 +43 @@ interface AppState {
++  customHeaders: HeaderRow[];
+@@ -69,0 +71 @@ export const appStore = defineStore({
++    customHeaders: [],
+@@ -224,0 +227,3 @@ export const appStore = defineStore({
++    setCustomHeaders(rows: HeaderRow[]) {
++      this.customHeaders = rows.map((row: HeaderRow) => ({ ...row }));
++    },
+diff --git a/src/types/app.ts b/src/types/app.ts
+index af56fae..b358b72 100644
+--- a/src/types/app.ts
++++ b/src/types/app.ts
+@@ -92,0 +93,5 @@ export interface RecordsTTL {
++
++export interface HeaderRow {
++  name: string;
++  value: string;
++}
+diff --git a/src/types/components.d.ts b/src/types/components.d.ts
+index 7fcd704..a89efc6 100644
+--- a/src/types/components.d.ts
++++ b/src/types/components.d.ts
+@@ -50,0 +51 @@ declare module 'vue' {
++    HeaderRows: typeof import('./../components/HeaderRows.vue')['default']
+diff --git a/src/views/settings/components/General.vue b/src/views/settings/components/General.vue
+index 40d1604..77d6b96 100644
+--- a/src/views/settings/components/General.vue
++++ b/src/views/settings/components/General.vue
+@@ -49,0 +50,10 @@ limitations under the License. -->
++    <div class="flex-h item">
++      <div class="label">{{ t("customHeaders") }}</div>
++      <HeaderRows
++        v-model="customHeaders"
++        :namePlaceholder="t('headerName')"
++        :valuePlaceholder="t('headerValue')"
++        :addText="t('addHeader')"
++        :removeText="t('removeHeader')"
++      />
++    </div>
+@@ -53 +63 @@ limitations under the License. -->
+-  import { ref } from "vue";
++  import { ref, computed } from "vue";
+@@ -58,0 +69 @@ limitations under the License. -->
++  import HeaderRows from "@/components/HeaderRows.vue";
+@@ -59,0 +71 @@ limitations under the License. -->
++  import type { HeaderRow } from "@/types/app";
+@@ -67,0 +80,4 @@ limitations under the License. -->
++  const customHeaders = computed<HeaderRow[]>({
++    get: () => appStore.customHeaders,
++    set: (rows: HeaderRow[]) => appStore.setCustomHeaders(rows),
++  });

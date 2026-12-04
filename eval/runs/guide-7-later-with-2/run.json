@@ -1,0 +1,280 @@
+{
+  "real": "skywalking-booster-ui",
+  "repo": {
+    "url": "https://github.com/apache/skywalking-booster-ui",
+    "commit": "2d2eeb4da79a96d356bd4bd0e7c44d61a850b5a5",
+    "licence": "Apache-2.0"
+  },
+  "stack": {
+    "vue": "^3.2.45",
+    "typescript": true,
+    "pinia": true,
+    "vuex": false,
+    "utilityCss": false,
+    "autoImports": true,
+    "vitest": true
+  },
+  "handWritten": false,
+  "prompt": "In Settings > General, add a Custom request headers section: a reusable HeaderRows component where the user can add, edit and remove rows of name and value pairs, with v-model on the list of rows, and General keeps the rows in the app store. Add a unit test for the component. Do not ask me questions: make reasonable choices, run the type check, lint and tests, and finish.",
+  "plain": true,
+  "pluginLoaded": false,
+  "claudeMd": "import",
+  "probe": {
+    "prompt": "Do not use any tools. Answer only from the instructions already in your context, not from files you could open. If your instructions include a code conventions file with a \"## Rules\" section, quote the first rule in it word for word (the bold sentence of its first bullet). If they do not, reply with exactly NONE.",
+    "expected": "Write async code with async/await.",
+    "reply": "Write async code with async/await.",
+    "loaded": true,
+    "costUsd": 0.027083799999999998
+  },
+  "model": "default",
+  "date": "2026-12-04",
+  "claudeVersion": "2.1.336",
+  "answersFile": null,
+  "allowedTools": "Read,Edit,Write,Glob,Grep,Skill,Bash(node:*),Bash(npm:*),Bash(npx:*),Bash(pnpm:*),Bash(git:*),Bash(ls:*),Bash(mkdir:*),Bash(cat:*),Bash(cp:*)",
+  "permissionMode": "acceptEdits",
+  "profile": "../guide-5-profile/codeprint/profile.json",
+  "confirmed": {},
+  "checks": {
+    "exitCode": 0,
+    "timedOut": false,
+    "batchValid": null,
+    "questions": 0,
+    "learnRounds": 0,
+    "guessed": null,
+    "typecheck": {
+      "ok": true,
+      "command": "npx vue-tsc --noEmit -p tsconfig.vitest.json --composite false",
+      "tail": ""
+    },
+    "lint": {
+      "ok": true,
+      "command": "npx eslint . --ext .vue,.js,.jsx,.cjs,.mjs,.ts,.tsx,.cts,.mts --ignore-path .gitignore",
+      "tail": ""
+    },
+    "test": {
+      "ok": true,
+      "command": "npx vitest run --environment jsdom --root src/",
+      "tail": " \u001b[32m✓\u001b[39m router/__tests__/route-modules.spec.ts \u001b[2m(\u001b[22m\u001b[2m23 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 8\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m router/__tests__/guards.spec.ts \u001b[2m(\u001b[22m\u001b[2m17 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 8\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m utils/__tests__/is.spec.ts \u001b[2m(\u001b[22m\u001b[2m31 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 6\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m hooks/__tests__/useAssociateProcessor.spec.ts \u001b[2m(\u001b[22m\u001b[2m13 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 8\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m utils/__tests__/debounce.spec.ts \u001b[2m(\u001b[22m\u001b[2m5 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 7\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m utils/__tests__/dateFormat.spec.ts \u001b[2m(\u001b[22m\u001b[2m16 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 6\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m router/__tests__/index.spec.ts \u001b[2m(\u001b[22m\u001b[2m14 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 7\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m hooks/__tests__/useSnapshot.spec.ts \u001b[2m(\u001b[22m\u001b[2m10 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 4\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m hooks/__tests__/useDuration.spec.ts \u001b[2m(\u001b[22m\u001b[2m8 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 6\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m router/__tests__/trace.spec.ts \u001b[2m(\u001b[22m\u001b[2m3 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 5\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m32 passed\u001b[39m\u001b[22m\u001b[90m (32)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m609 passed\u001b[39m\u001b[22m\u001b[2m | \u001b[22m\u001b[33m1 skipped\u001b[39m\u001b[90m (610)\u001b[39m\n\u001b[2m   Start at \u001b[22m 11:41:23\n\u001b[2m   Duration \u001b[22m 14.67s\u001b[2m (transform 2.63s, setup 16.25s, import 2.69s, tests 5.62s, environment 15.09s)\u001b[22m"
+    },
+    "profileWritten": true,
+    "conventionsWritten": true,
+    "changesFiles": [
+      "2026-12-04-learn-your-style-2.json",
+      "2026-12-04-learn-your-style.json",
+      "2026-12-04-review.json"
+    ],
+    "claudeMdChanged": false,
+    "claudeMdImport": "unasked"
+  },
+  "stats": {
+    "turns": 45,
+    "costUsd": 1.0262552,
+    "durationSeconds": 317,
+    "usage": {
+      "input": 52,
+      "output": 15916,
+      "cacheRead": 1606916,
+      "cacheWrite": 48293
+    },
+    "resultSubtype": "success",
+    "isError": false
+  },
+  "skillListed": false,
+  "permissionDenials": [
+    {
+      "tool": "Bash",
+      "input": "{\"command\":\"cat >> src/types/app.ts <<'EOF'\\n\\nexport interface HeaderRow {\\n  id: string;\\n  name: string;\\n  value: string;\\n}\\nEOF\\npython3 - <<'EOF'\\np='src/store/modules/app.ts'\\ns=open(p).read()\\ns=s.replace('import type { MenuOptions, SubItem, MetricsTTL, RecordsTTL } from \\\"@/types/app\\\";','"
+    },
+    {
+      "tool": "Bash",
+      "input": "{\"command\":\"npm run type-check 2>&1 | tail -3; echo \\\"exit=$?\\\"; npx eslint --ext .vue,.ts src/views/settings src/store/modules/app.ts src/types/app.ts src/locales/lang .eslintrc.cjs && echo LINT_OK; npx prettier --check src/views/settings src/store/modules/app.ts src/types/app.ts src/locales/lang ."
+    }
+  ],
+  "toolErrors": [
+    "This Bash command contains multiple operations. The following part requires approval: cat <<'EOF'\n\nexport interface HeaderRow {\n  id: string;\n  name: string;\n  value: string;\n}\nEOF\npython3 - <<'EOF'\np='src/store/modules/app.ts'\ns=open(p).read()\ns=s.replace('import type { MenuOptions, SubItem, Metric",
+    "This Bash command contains multiple operations. The following part requires approval: tail -3; echo \"exit=$?\"; npx eslint --ext .vue,.ts src/views/settings src/store/modules/app.ts src/types/app.ts src/locales/lang .eslintrc.cjs && echo LINT_OK; npx prettier --check src/views/settings src/store/modu"
+  ],
+  "toolUses": [
+    {
+      "tool": "Bash",
+      "detail": "git status --short && ls src/views/settings src/views/settings/* 2>/dev/null; grep -rl \"General\" src/views --include=*.vue | head; cat package.json | grep -A15 '\"scripts\"'; ls src/__tests__ src/components/__tests__ 2>/dev/null"
+    },
+    {
+      "tool": "Bash",
+      "detail": "cat src/views/settings/components/General.vue; cat src/store/modules/app.ts | head -80; cat src/components/__tests__/Radio.spec.ts | head -60; ls src/views/settings/components; grep -rn \"__tests__\" src/views | head"
+    },
+    {
+      "tool": "Bash",
+      "detail": "sed -n 80,400p src/store/modules/app.ts | grep -n \"setAutoRefresh\\|setUTC\\|actions\\|^}\" ; grep -n \"setAutoRefresh\" -A4 src/store/modules/app.ts; ls src/locales/lang; grep -n \"timeReload\" src/locales/lang/*.ts; cat vitest.config.ts 2>/dev/null; grep -rn \"defineModel\" src | head -3; grep -n \"Recordabl"
+    },
+    {
+      "tool": "Bash",
+      "detail": "cat src/test/setup.ts | sed -n 17,200p; grep -n '\"vue\"' package.json; sed -n 275,290p src/locales/lang/en.ts; grep -rn \"el-button\" src/views/settings | head -3"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node -p \"require('vue/package.json').version\"; node -p \"require('vue-tsc/package.json').version\"; grep -n \"customHeader\\|headerName\" src/locales/lang/en.ts"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/src/views/settings/components/HeaderRows.vue"
+    },
+    {
+      "tool": "Bash",
+      "detail": "grep -n \"^export\\|^}\" src/types/app.d.ts 2>/dev/null | head; ls src/types | head -30"
+    },
+    {
+      "tool": "Bash",
+      "detail": "tail -15 src/types/app.ts; grep -n \"Components(\" -A8 vite.config.ts"
+    },
+    {
+      "tool": "Bash",
+      "detail": "cat >> src/types/app.ts <<'EOF'\n\nexport interface HeaderRow {\n  id: string;\n  name: string;\n  value: string;\n}\nEOF\npython3 - <<'EOF'\np='src/store/modules/app.ts'\ns=open(p).read()\ns=s.replace('import type { MenuOptions, SubItem, MetricsTTL, RecordsTTL } from \"@/types/app\";','import type { MenuOptions"
+    },
+    {
+      "tool": "Grep",
+      "detail": "^\\s+(customHeaders|addHeader|removeHeader|headerName|headerValue):"
+    },
+    {
+      "tool": "Read",
+      "detail": "<repo>/src/types/app.ts"
+    },
+    {
+      "tool": "Read",
+      "detail": "<repo>/src/store/modules/app.ts"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/types/app.ts"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/store/modules/app.ts"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/store/modules/app.ts"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/store/modules/app.ts"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/store/modules/app.ts"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/locales/lang/en.ts"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/locales/lang/zh.ts"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/locales/lang/es.ts"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/views/settings/components/General.vue"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/views/settings/components/General.vue"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/views/settings/components/General.vue"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/src/views/settings/components/__tests__/HeaderRows.spec.ts"
+    },
+    {
+      "tool": "Bash",
+      "detail": "npx vitest run --environment jsdom --root src/ views/settings 2>&1 | tail -30"
+    },
+    {
+      "tool": "Bash",
+      "detail": "npm run type-check 2>&1 | tail -20; echo \"=== lint\"; npx eslint --ext .vue,.ts src/views/settings src/store/modules/app.ts src/types/app.ts src/locales/lang 2>&1 | tail -20; npx prettier --check src/views/settings src/store/modules/app.ts src/types/app.ts src/locales/lang 2>&1 | tail; echo \"=== test"
+    },
+    {
+      "tool": "Bash",
+      "detail": "sed -n 289p src/locales/lang/en.ts; git stash -q && npx prettier --check src/locales/lang 2>&1 | tail -2; git stash pop -q; ls -a | grep eslint; grep -n \"defineProps\\|defineEmits\\|globals\\|vue/setup-compiler\" .eslintrc* "
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/locales/lang/en.ts"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/locales/lang/zh.ts"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/locales/lang/es.ts"
+    },
+    {
+      "tool": "Read",
+      "detail": "<repo>/.eslintrc.cjs"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/.eslintrc.cjs"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/views/settings/components/__tests__/HeaderRows.spec.ts"
+    },
+    {
+      "tool": "Bash",
+      "detail": "npm run type-check 2>&1 | tail -8; echo \"=== lint\"; npx eslint --ext .vue,.ts src/views/settings src/store/modules/app.ts src/types/app.ts src/locales/lang .eslintrc.cjs; npx prettier --check src/views/settings src/store/modules/app.ts src/types/app.ts src/locales/lang .eslintrc.cjs | tail -2; npx s"
+    },
+    {
+      "tool": "Bash",
+      "detail": "npm run type-check 2>&1 | grep \"error TS\""
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/views/settings/components/__tests__/HeaderRows.spec.ts"
+    },
+    {
+      "tool": "Bash",
+      "detail": "npm run type-check 2>&1 | tail -3; npx eslint src/views/settings/components/__tests__/HeaderRows.spec.ts && npx prettier --check src/views/settings/components/__tests__/HeaderRows.spec.ts | tail -1; npx vitest run --environment jsdom --root src/ 2>&1 | tail -4"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node -p \"require('@vue/test-utils/package.json').version\"; npm run type-check 2>&1 | grep \"error TS\"; grep -n \"mount(\" src/components/__tests__/DateCalendar.spec.ts | head -3; grep -n \"defineEmits\" src/components/DateCalendar.vue"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/views/settings/components/__tests__/HeaderRows.spec.ts"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/views/settings/components/__tests__/HeaderRows.spec.ts"
+    },
+    {
+      "tool": "Bash",
+      "detail": "npm run type-check 2>&1 | tail -3; echo \"exit=$?\"; npx eslint --ext .vue,.ts src/views/settings src/store/modules/app.ts src/types/app.ts src/locales/lang .eslintrc.cjs && echo LINT_OK; npx prettier --check src/views/settings src/store/modules/app.ts src/types/app.ts src/locales/lang .eslintrc.cjs |"
+    },
+    {
+      "tool": "Bash",
+      "detail": "npm run type-check 2>&1 | tail -3"
+    },
+    {
+      "tool": "Bash",
+      "detail": "npx eslint --ext .vue,.ts src/views/settings src/store/modules/app.ts src/types/app.ts src/locales/lang .eslintrc.cjs && npx prettier --check src/views/settings src/store/modules/app.ts src/types/app.ts src/locales/lang .eslintrc.cjs && npx stylelint \"src/views/settings/**/*.vue\" && echo ALL_LINT_OK"
+    },
+    {
+      "tool": "Bash",
+      "detail": "npx vitest run --environment jsdom --root src/ 2>&1 | tail -4"
+    }
+  ],
+  "openedCodeprint": 0,
+  "note": "",
+  "condition": "with",
+  "repeat": 2,
+  "readChecks": true
+}

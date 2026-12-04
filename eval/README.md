@@ -170,7 +170,7 @@ A run with nobody at the keyboard needs a stand-in for the developer. `scorer.mj
 }
 ```
 
-A value is an option's value or label, a letter in batch order, an index, `{ "rate": 1-4 }`, `{ "own": "..." }`, or `"guess"`. Anything missing or unusable takes the best guess, with a warning on stderr. Keying by habit id lets one file serve whatever questions the model happens to write. `--answers guess` means nobody can answer at all; a `CODEPRINT_ANSWERS` file still wins over it, so a scripted run gets its answers even when the model has worked out that it is headless.
+A value is an option's value or label, a letter in batch order, an index, `{ "rate": 1-4 }`, `{ "own": "..." }`, `"guess"`, or `"accept"`: pick the pre-selected best guess, as a person pressing it does (a real answer, unlike `"guess"`, which leaves it to the guess; in `learn` that means open). The key `"*"` answers every question the file does not name, so `{ "*": "accept", "vue.vfor-key": "id" }` is a developer who agrees with every guess but one (since 0.5.1). Anything missing or unusable takes the best guess, with a warning on stderr. Keying by habit id lets one file serve whatever questions the model happens to write. `--answers guess` means nobody can answer at all; a `CODEPRINT_ANSWERS` file still wins over it, so a scripted run gets its answers even when the model has worked out that it is headless.
 
 Leave `--answers` out to test the case where nobody answers: the skill must finish on best guesses and say so.
 
@@ -307,6 +307,21 @@ Notes from reading the code (not graded):
 What it shows: with the import line, a later session followed the two learned habits that go against both the code and the repo's own skill in 12 of 12 chances; without the line, whether `.codeprint/` was committed or not, in 0 of 24. The habits the repo's code or written rules already lean to were followed in every condition, so they show nothing about the rules. What it does not show: a rate for other repos, other habits or other tasks (one project, two tasks, three repeats, one learned state, answers picked by us); whether a person would have wanted those answers; or that the extra error state the rules brought in is harmless. The probe confirms the "with" condition took effect in every run.
 
 Total cost of this round: $10.79 ($1.44 learn, $8.70 runs, $0.65 probes).
+
+#### Real run for the walkthrough (0.5.1)
+
+The run behind [docs/guide.md](../docs/guide.md). Project: [skywalking-booster-ui](https://github.com/apache/skywalking-booster-ui) at `2d2eeb4da79a96d356bd4bd0e7c44d61a850b5a5`, Apache-2.0, 180 components, 373 files scanned, `npm ci`; before codeprint, its type check (`vue-tsc`), lint (`eslint`, without `--fix`) and 599 tests passed ([real/skywalking-booster-ui/repo.json](real/skywalking-booster-ui/repo.json); no `expected.json` or stored scan, so it is not in the scan-accuracy table). Recorded on 2026-12-04 with Claude Code 2.1.336 and its default model, in a normal folder under `/tmp/claude-0/guide/`. Runs `guide-*`; only our outputs are kept (new files, small diffs of changed lines, `.codeprint/`, redacted learn rounds).
+
+| Run | What | Turns, cost, time | Result |
+| --- | --- | --- | --- |
+| `guide-1-scan` | `scan` | 11, $0.32, 18 s | 15 rules, 5 habits open. `CLAUDE.md` untouched (nobody to say yes); the harness then added the line |
+| `guide-2-learn` | `learn`, [answers](answers/guide-learn-skywalking-booster-ui.json): accept every guess, except typed emits and id keys | 51, $1.44, 133 s | Read 4 habits first and recorded them with `--rule` in the repo's words ("a boolean loading flag in the store state", "ElMessage.error(res.errors)"; no error ref). 2 rounds, 5 + 1 questions, learn grader 100 |
+| `guide-3-feature` | Saved searches on the Alarm page, [answers](answers/guide-feature-skywalking-booster-ui.json) | 38, $1.13, 159 s | Nothing to ask. 2 files added, 6 changed; type check, lint, 603 tests pass; conformance 100 |
+| `guide-4-review` | `review` with the correction in the request (v-model through `defineModel()`) | 11, $0.31 | One rule changed. Said no code used the old rule, which missed the repo's own `Pagination.vue` |
+| `guide-5-profile` | `profile` | 2, $0.19 | Changed nothing; called the v-model pick a "guess" it was not |
+| `guide-6-later-*`, `guide-7-later-*` | Plain sessions, plugin not loaded, `--probe`; 2 prompts x 3 repeats x (with the line / `--without-codeprint`) | 27-45 turns, $0.61-1.03 each | Probe quoted the rule 6/6 with, NONE 6/6 without. `defineModel()`: 6/6 with, 0/6 without. Id keys: 6/6 with, 3/6 without (0/3 on the header-rows prompt). Typed emits: with 3/3, without 6/6, so no effect. `handleX` 6/6 with; feature folder 5/6 with, 0/6 without. No session opened `.codeprint/`. Checks pass 12/12 |
+
+Found and fixed on the way: the scanner did not see a GraphQL client as fetching (17 stores call `graphql.query(...)`), so the habit read as "too few examples"; fixed before `scan` ran, so this project is not held out for that habit. Not fixed: "handleX, 28 of 30 files" counts only files using `on` or `handle`; most handlers here are `changeX` and others, so the rule overstates the repo. The "without" sessions started from the repo after `guide-3-feature`, which had added one component with typed emits and id keys; that may be why they typed emits. The prompts load no data, so the loading-state wording fix is shown only in how `learn` recorded it, not in later code. Answering time was not measured with a person. Total: $12.89 ($3.39 for steps a-d, $9.27 for the 12 sessions, $0.23 for probes).
 
 ### Calibration runs
 

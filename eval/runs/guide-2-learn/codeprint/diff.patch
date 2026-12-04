@@ -1,0 +1,66 @@
+diff --git a/.codeprint/conventions.md b/.codeprint/conventions.md
+index af79883..23c5e47 100644
+--- a/.codeprint/conventions.md
++++ b/.codeprint/conventions.md
+@@ -15,6 +15,18 @@ How code is written in this repo. Follow these.
+ - **Write components with <script setup>.** (from your code, 170 of 178 files; high confidence)
+   See `src/App.vue`.
+ 
++- **Keep logic in the component; move it to a useX file in src/hooks once a second component needs it.** (confirmed by you for new code; existing code is mixed and stays as it is; high confidence)
++  See `src/hooks/useDashboardsSession.ts`.
++
++- **In a useX composable in src/hooks, hold state in separate refs and return them in a plain object.** (from your code, 4 of 4 files; medium confidence)
++  See `src/hooks/useTimeout.ts`.
++
++- **Declare emits with a TypeScript type: defineEmits<{ ... }>().** (confirmed by you for new code; existing code is mixed and stays as it is; high confidence)
++  See `src/components/DateCalendar.vue`.
++
++- **When a request returns errors, show them with ElMessage.error(res.errors); the GraphQL wrapper only joins the messages and shows nothing itself.** (from your code, 6 of 6 files; medium confidence)
++  See `src/views/dashboard/related/pprof/components/TaskList.vue`.
++
+ - **Fetch data in a store action; components read the store.** (from your code, 17 of 17 files; high confidence)
+   See `src/store/modules/alarm.ts`.
+ 
+@@ -27,6 +39,15 @@ How code is written in this repo. Follow these.
+ - **Name event handlers handleX (handleSubmit, handleSelect).** (from your code, 28 of 30 files; high confidence)
+   See `src/components/SelectSingle.vue`.
+ 
++- **Import across folders with the repo's path alias (such as @/), not ../ paths.** (confirmed by you for new code; existing code is mixed and stays as it is; high confidence)
++  See `src/components/Graph/Graph.vue`.
++
++- **Track a request with a boolean loading flag in the store state, set to true before the request and false after it.** (from your code, 6 of 6 files; medium confidence)
++  See `src/store/modules/trace.ts`.
++
++- **Hold object state in ref(), not reactive().** (confirmed by you for new code; existing code is mixed and stays as it is; high confidence)
++  See `src/components/Graph/Graph.vue`.
++
+ - **Declare props with a runtime object: defineProps({ ... }).** (from your code, 80 of 94 files; high confidence)
+   See `src/components/DateCalendar.vue`.
+ 
+@@ -51,21 +72,16 @@ How code is written in this repo. Follow these.
+ - **Declare test cases with it('...').** (from your code, 30 of 30 files; high confidence)
+   See `src/__tests__/App.spec.ts`.
+ 
+-## Tentative
+-
+-Best guesses the developer has not confirmed. Follow them, but do not treat them as settled.
++- **Support v-model with a modelValue prop and an update:modelValue emit.** (confirmed by you; high confidence)
+ 
+-- **Declare emits as a list of event names: defineEmits([...]).** (your code is mixed; low confidence)
++- **Key v-for lists by a stable id from the item, never the index.** (confirmed by you for new code; existing code is mixed and stays as it is; high confidence)
+   See `src/components/DateCalendar.vue`.
+ 
+-- **Import across folders with the repo's path alias (such as @/), not ../ paths.** (your code is mixed; low confidence)
+-  See `src/components/Graph/Graph.vue`.
++## Tentative
+ 
+-- **Hold object state in ref(), not reactive().** (your code is mixed; low confidence)
+-  See `src/components/Graph/Graph.vue`.
++Best guesses the developer has not confirmed. Follow them, but do not treat them as settled.
+ 
+-- **Key v-for lists by index.** (your code is mixed; low confidence)
+-  See `src/components/DateCalendar.vue`.
++None yet.
+ 
+ ## Avoid
+ 
