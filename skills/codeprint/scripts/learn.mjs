@@ -172,7 +172,7 @@ export function frontierReport(f) {
   }
   const n = f.ask.length;
   if (f.read.length) {
-    out.push(`Before round ${f.round}: read these first (open up to eight relevant files each, record each with \`profile.mjs read\`), then run \`frontier\` again. Some will turn out settled and never be asked:`);
+    out.push(`Before round ${f.round}: read these first (open up to eight relevant files each, record each with \`profile.mjs read\`, its --rule in this repo's own words and no more than the files show), then run \`frontier\` again. Some will turn out settled and never be asked:`);
     for (const h of f.read) out.push(`- ${h.id}: ${h.title}`);
     return `${out.join('\n')}\n`;
   }

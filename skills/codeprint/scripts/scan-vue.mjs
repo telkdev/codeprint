@@ -325,6 +325,10 @@ const DETECTORS = [
 // Habits no regex can count: Claude reads code for them (stacks/vue.md says how).
 // Listed here so that when one is asked about, the profile gets its proper
 // title, option labels and rules instead of whatever the question said.
+// The rules say only what defines the option, never names or extra parts a repo
+// may not have (an earlier "isLoading ref and an error ref" rule put an error ref
+// the repo never had into every later session). When Claude reads a habit in a
+// repo, `profile.mjs read --rule` records it in that repo's own words instead.
 const pair = (a, b) => [a, b].map(([id, label, rule]) => ({ id, label, rule }));
 export const READ_HABITS = [
   { id: 'vue.composable-extraction', title: 'When logic moves into a composable', options: pair(
@@ -334,10 +338,10 @@ export const READ_HABITS = [
     ['refs', 'Separate refs, returned as an object', 'In composables, keep state in separate refs and return them as a plain object.'],
     ['reactive', 'One reactive object', 'In composables, keep state in one reactive() object and return it.']) },
   { id: 'vue.loading-state', title: 'How loading and failure are tracked', options: pair(
-    ['flags', 'An isLoading flag and an error ref', 'Track requests with an isLoading ref and an error ref.'],
-    ['status', "One status ref ('idle' | 'loading' | ...)", "Track requests with a single status ref ('idle' | 'loading' | 'ready' | 'failed')."]) },
+    ['flags', 'A boolean loading flag', 'Track whether a request is running with a boolean flag, not a single status value.'],
+    ['status', "One status value ('idle' | 'loading' | ...)", "Track a request with a single status value ('idle' | 'loading' | ...), not separate flags."]) },
   { id: 'vue.error-reporting', title: 'What the user sees when an action fails', options: pair(
-    ['toast', 'Catch it and show a toast', 'When a user action fails, catch the error, show a toast, and report it.'],
+    ['toast', 'A toast or message', 'When a user action fails, the user sees a toast or message, not an error kept beside the control.'],
     ['error-state', 'Keep it in state and show it inline', 'When a user action fails, keep the error in state and show it next to the control.']) },
   { id: 'vue.template-conditions', title: 'Where template conditions live', options: pair(
     ['inline', 'Inline expressions in the template', 'Write template conditions inline in the template.'],

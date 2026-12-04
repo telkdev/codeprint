@@ -12,7 +12,7 @@ Adapted from Matt Pocock's grilling skill ([github.com/mattpocock/skills](https:
 - **Ask in rounds.** Each round asks only what can be asked now without guessing at an answer not given yet. A question that depends on another question in the same round waits for the next round. `profile.mjs frontier` works this out; do not choose by feel.
 - **Every question comes with a recommended answer, already selected**, and is worded so that accepting it is one key press: "New code names handlers onX; existing code stays as it is?" Pressing the pre-selected option is the "yes".
 - **Answers move the line.** "Pinia, not Vuex" opens the question about store style for the next round; "Vuex" rules it out. Recompute after every round.
-- **Facts are your job; decisions are the developer's.** Never ask what the code or the repo's own notes can tell you. Read files, count, and record what you find (`profile.mjs read`). Put only the choices to the developer.
+- **Facts are your job; decisions are the developer's.** Never ask what the code or the repo's own notes can tell you. Read files, count, and record what you find (`profile.mjs read`, with the rule in the repo's own words and no more than the files show). Put only the choices to the developer.
 - **Stop when the tree is done, or when they stop.** At most 5 questions a round and 3 rounds. Everything answered is saved after each round; what is left stays open, never guessed.
 
 The developer picks; Claude writes. Each question shows two versions of a few lines of their own code, written by you, differing only in the habit. They never have to write code.

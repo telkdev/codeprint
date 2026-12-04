@@ -132,7 +132,7 @@ export function openReport(result) {
   const n = result.ask.length;
   out.push(n ? `B · Ask — ${n} question${n === 1 ? '' : 's'}, ${minutes(n)}` : 'B · Ask — nothing to ask: your code already answers everything this feature touches', '');
   if (result.unread.length) {
-    out.push('Read these first (open up to eight relevant files, record each with `profile.mjs read`), then run `open` again:');
+    out.push('Read these first (open up to eight relevant files, record each with `profile.mjs read`, its --rule in the repo\'s own words and no more than the files show), then run `open` again:');
     for (const h of result.unread) out.push(`- ${h.id}: ${h.title} [touched by ${h.because}]`);
     out.push('');
   }

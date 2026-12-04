@@ -351,8 +351,17 @@ test('a habit the scan does not count gets its title, options and rules from the
   assert.equal(edits[0].title, 'How loading and failure are tracked');
   assert.deepEqual(edits[0].options.map((o) => o.id), ['flags', 'status']);
   const profile = applyEdits(profileOf({ a: 3 }), edits, result, { date: DATE });
-  assert.match(renderConventions(profile), /- \*\*Track requests with a single status ref/);
+  assert.match(renderConventions(profile), /- \*\*Track a request with a single status value/);
   for (const habit of Object.values(CATALOG)) assert.ok(habit.title && habit.options.every((o) => o.id && o.label && o.rule), habit.title);
+});
+
+test('the catalog\'s rules for read habits name no parts a repo may not have', async () => {
+  const { READ_HABITS } = await import('../skills/codeprint/scripts/scan-vue.mjs');
+  const text = READ_HABITS.flatMap((h) => h.options.flatMap((o) => [o.label, o.rule])).join('\n');
+  // An "isLoading ref and an error ref" rule put an error ref the repo never had into every later session.
+  assert.doesNotMatch(text, /isLoading|error ref|and report it/);
+  const loading = READ_HABITS.find((h) => h.id === 'vue.loading-state');
+  assert.equal(loading.options.find((o) => o.id === 'flags').rule, 'Track whether a request is running with a boolean flag, not a single status value.');
 });
 
 test('cli: show lists every habit by what is known, with the ids a question needs; merge-scan --write prints it and ignores tmp/', () => {
@@ -367,19 +376,43 @@ test('cli: show lists every habit by what is known, with the ids a question need
   assert.equal(execFileSync('node', [CLI, 'show', '--profile', profile], { encoding: 'utf8' }), printed.split('\n\n').slice(2).join('\n\n'));
 });
 
-test('cli: read records a habit Claude counted by reading, with the catalog\'s rules and the scan\'s thresholds', () => {
+test('cli: read records a habit Claude counted by reading, in the repo\'s own words, with the scan\'s thresholds', () => {
   const dir = mkdtempSync(join(tmpdir(), 'codeprint-read-'));
   const scan = join(dir, 'scan.json');
   writeFileSync(scan, JSON.stringify(scanOf({ a: 3 })));
   const profile = join(dir, 'profile.json');
   execFileSync('node', [CLI, 'merge-scan', '--profile', profile, '--scan', scan, '--write', '--date', DATE]);
-  const printed = execFileSync('node', [CLI, 'read', '--profile', profile, '--habit', 'vue.loading-state', '--counts', 'flags=3,status=0', '--examples', 'src/useA.ts,src/useB.ts', '--write', '--date', '2026-11-20'], { encoding: 'utf8' });
-  assert.match(printed, /How loading and failure are tracked: An isLoading flag and an error ref \(3 of 3 files\) \[vue\.loading-state: flags \| status\]/);
+  const printed = execFileSync('node', [CLI, 'read', '--profile', profile, '--habit', 'vue.loading-state', '--counts', 'flags=3,status=0', '--rule', 'Track a request with a boolean ref named loading', '--examples', 'src/useA.ts,src/useB.ts', '--write', '--date', '2026-11-20'], { encoding: 'utf8' });
+  assert.match(printed, /How loading and failure are tracked: A boolean loading flag \(3 of 3 files\) \[vue\.loading-state: flags \| status\]/);
   const saved = JSON.parse(readFileSync(profile, 'utf8'));
   const habit = saved.habits.find((h) => h.id === 'vue.loading-state');
   assert.deepEqual([habit.status, habit.choice, habit.evidence.examples], ['consistent', 'flags', ['src/useA.ts', 'src/useB.ts']]);
   assert.equal(saved.scannedAt, DATE, 'reading one habit is not a scan of the repo');
-  assert.throws(() => execFileSync('node', [CLI, 'read', '--profile', profile, '--habit', 'vue.loading-state', '--counts', 'flag=3'], { stdio: 'pipe' }), /flag is not an option of vue\.loading-state/);
+  // The rule is the repo's wording, ended with a full stop; the other option keeps the catalog's.
+  assert.equal(habit.options.find((o) => o.id === 'flags').rule, 'Track a request with a boolean ref named loading.');
+  assert.match(habit.options.find((o) => o.id === 'status').rule, /^Track a request with a single status value/);
+  const conventions = renderConventions(saved);
+  assert.match(conventions, /- \*\*Track a request with a boolean ref named loading\.\*\* \(from your code, 3 of 3 files; medium confidence\)/);
+  assert.doesNotMatch(conventions, /error ref|isLoading/);
+  assert.throws(() => execFileSync('node', [CLI, 'read', '--profile', profile, '--habit', 'vue.loading-state', '--counts', 'flag=3', '--rule', 'x'], { stdio: 'pipe' }), /flag is not an option of vue\.loading-state/);
+});
+
+test('cli: read refuses a read habit the files show without the repo\'s own wording, and an over-long one', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'codeprint-read-rule-'));
+  const scan = join(dir, 'scan.json');
+  writeFileSync(scan, JSON.stringify(scanOf({ a: 3 })));
+  const profile = join(dir, 'profile.json');
+  execFileSync('node', [CLI, 'merge-scan', '--profile', profile, '--scan', scan, '--write', '--date', DATE]);
+  const before = readFileSync(profile, 'utf8');
+  const read = (...args) => execFileSync('node', [CLI, 'read', '--profile', profile, '--habit', 'vue.loading-state', ...args, '--write'], { stdio: 'pipe', encoding: 'utf8' });
+  assert.throws(() => read('--counts', 'flags=4'), /--rule is required for vue\.loading-state: the rule for "flags" in this repo's own words, saying no more than the files you read show/);
+  assert.throws(() => read('--counts', 'flags=4', '--rule', 'x'.repeat(201)), /one sentence on one line, at most 200 characters/);
+  assert.equal(readFileSync(profile, 'utf8'), before, 'a refused read changes nothing');
+  // Nothing found: there is no rule to word, so none is needed.
+  read('--counts', 'flags=0,status=0');
+  assert.equal(JSON.parse(readFileSync(profile, 'utf8')).habits.find((h) => h.id === 'vue.loading-state').status, 'silent');
+  // A habit outside the catalog may go without one.
+  execFileSync('node', [CLI, 'read', '--profile', profile, '--habit', 'x.other', '--counts', 'yes=3', '--write'], { stdio: 'pipe' });
 });
 
 test('cli: example copies a few lines of the developer\'s code under a habit, and refuses long ones', () => {

@@ -222,27 +222,25 @@ Ask: "How should loading X be tracked?"
 
 ```ts
 // flags
-const isLoading = ref(false)
-const error = ref<Error | null>(null)
+const loading = ref(false)
 ```
 
 ```ts
 // status
 const status = ref<'idle' | 'loading' | 'ready' | 'failed'>('idle')
-const error = ref<Error | null>(null)
 ```
 
-Find out: read the places that fetch. Look for `isLoading`/`loading`/`pending` booleans against a single `status`/`state` value, and for a data-fetching library that settles it (`useAsyncState`, `useQuery`).
+Find out: read the places that fetch. Look for `isLoading`/`loading`/`pending` booleans against a single `status`/`state` value, and for a data-fetching library that settles it (`useAsyncState`, `useQuery`). Record it with `--rule` in the repo's own names: whether there is also an error ref is a separate fact, so name one only if the files keep one.
 Worth asking: when the feature fetches and shows progress. It decides what the template checks.
 
 ### 13. `vue.error-reporting`: What the user sees when an action fails
 
 Ask: "Is this how you would handle a save that fails?"
 
-- `toast`: `try`/`catch` around the action, a toast or notification, and the error reported.
+- `toast`: the user sees a toast or notification (from the handler, or from a request wrapper that already shows one).
 - `error-state`: the error is kept in state and shown next to the control.
 
-Find out: read handlers that save or delete. The scan's `signals.tryCatch` says roughly how much catching there is.
+Find out: read handlers that save or delete. The scan's `signals.tryCatch` says roughly how much catching there is. Check where the message comes from: if a request wrapper or interceptor already shows it, say so in `--rule`, so new code does not add a second one.
 Worth asking: when the feature has an action that can fail. Usually only one way fits the repo's UI kit, so this is the typical `rate` question.
 
 ### 14. `vue.template-conditions`: Where template conditions live

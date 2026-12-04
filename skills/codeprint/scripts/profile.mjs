@@ -5,7 +5,7 @@
 //   profile.mjs apply      --profile <file> --answers <file> [--own <id=option,...>] [--edits <file>] [--feature <name>] [--write]
 //   profile.mjs render     --profile <file> [--out <file>] [--hint]
 //   profile.mjs show       --profile <file>
-//   profile.mjs read       --profile <file> --habit <id> --counts <option=n,...> [--examples <file,...>] [--title <text>] [--write]
+//   profile.mjs read       --profile <file> --habit <id> --counts <option=n,...> --rule <sentence> [--examples <file,...>] [--title <text>] [--write]
 //   profile.mjs example    --profile <file> --habit <id> --file <path> --lines <from-to> [--write]
 //   profile.mjs open       --profile <file> --files <path,...> [--feature <request>]
 //   profile.mjs claude-md  --profile <file> [--add | --decline] [--file CLAUDE.md]
@@ -35,8 +35,13 @@
 // `example`, shown under its rule in conventions.md.
 //
 // `read` records a habit the scanner cannot count, from files Claude read: the
-// counts go through the same thresholds as a scan, and the title, options and
-// rules come from the catalog (scan-vue.mjs READ_HABITS) when the id is in it.
+// counts go through the same thresholds as a scan, and the title and options
+// come from the catalog (scan-vue.mjs READ_HABITS) when the id is in it.
+// --rule is the rule for the leading option in this repo's own words, saying no
+// more than the files show ("Track a request with a boolean ref named loading."),
+// and is required for a catalog read habit whenever the files show one: the
+// catalog's generic sentence once put an error ref the repo never had into
+// every later session.
 //
 // `merge-scan --write` also creates <profile dir>/.gitignore (ignoring tmp/) if it
 // is missing, and prints the overview that `show` prints: every habit in one line,
@@ -53,7 +58,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { CATALOG, scanVue } from './scan-vue.mjs';
+import { CATALOG, READ_HABITS, scanVue } from './scan-vue.mjs';
 import { excerpts, frontier, frontierReport, learnable } from './learn.mjs';
 import { loadDeps } from './stack-deps.mjs';
 import { applyEdits, conventionsCounts, editCap, learnedLines, mergeScan, planEdits, profileOverview, readStageLine, rememberStageLine, renderConventions, scanHint } from './profile-core.mjs';
@@ -64,12 +69,14 @@ const USAGE = `Usage:
   profile.mjs apply      --profile <file> --answers <file> [--own <id=option,...>] [--edits <file>] [--feature <name>] [--write]
   profile.mjs render     --profile <file> [--out <file>] [--hint]
   profile.mjs show       --profile <file>
-  profile.mjs read       --profile <file> --habit <id> --counts <option=n,...> [--examples <file,...>] [--title <text>] [--write]
+  profile.mjs read       --profile <file> --habit <id> --counts <option=n,...> --rule <sentence> [--examples <file,...>] [--title <text>] [--write]
   profile.mjs example    --profile <file> --habit <id> --file <path> --lines <from-to> [--write]
   profile.mjs open       --profile <file> --files <path,...> [--feature <request>]
   profile.mjs claude-md  --profile <file> [--add | --decline] [--file CLAUDE.md]
   profile.mjs frontier   --profile <file> [--round <n>] [--asked <id,...>]
   profile.mjs excerpt    --profile <file> --habit <id> [--scan <file>]`;
+
+const READ_IDS = new Set(READ_HABITS.map((h) => h.id));
 
 /** .codeprint/ paths are relative to the repo root; from a subfolder they would point nowhere. */
 function checkRoot(paths) {
@@ -293,12 +300,36 @@ function readHabit(values, profile) {
   const options = known?.options ?? Object.keys(counts).map((id) => ({ id, label: id }));
   const unknown = Object.keys(counts).filter((id) => !options.some((o) => o.id === id));
   if (unknown.length) throw new Error(`--counts: ${unknown.join(', ')} is not an option of ${values.habit} (options: ${options.map((o) => o.id).join(', ')})`);
-  const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0];
+  const [top, topCount] = Object.entries(counts).sort((a, b) => b[1] - a[1])[0] ?? [];
+  const rule = checkRule(values, topCount > 0 ? top : null);
   const examples = values.examples ? values.examples.split(',').map((f) => f.trim()).filter(Boolean) : [];
   return {
     stack: profile.stack,
-    habits: [{ id: values.habit, title: values.title ?? known?.title ?? values.habit, options, counts, examples: top ? { [top]: examples } : {} }],
+    rule: rule && { option: top, text: rule },
+    habits: [{ id: values.habit, title: values.title ?? known?.title ?? values.habit, options: options.map((o) => ({ ...o })), counts, examples: top ? { [top]: examples } : {} }],
   };
+}
+
+const MAX_RULE = 200;
+/** The repo's own wording for what Claude read. Required for a catalog read habit once the files show an option. */
+function checkRule(values, top) {
+  const rule = values.rule?.trim();
+  if (!rule) {
+    if (top && READ_IDS.has(values.habit)) {
+      throw new Error(`read: --rule is required for ${values.habit}: the rule for "${top}" in this repo's own words, saying no more than the files you read show (its real names; no parts the files do not have). For example --rule "Track a request with a boolean ref named loading." (no backticks or $ in it: it goes through the shell)`);
+    }
+    return null;
+  }
+  if (/\n/.test(rule) || rule.length > MAX_RULE) throw new Error(`read: --rule must be one sentence on one line, at most ${MAX_RULE} characters`);
+  return /[.!?)`]$/.test(rule) ? rule : `${rule}.`;
+}
+
+/** Put the repo's own wording on the option it describes, in the profile only (the catalog is never changed). */
+function withRule(profile, habitId, rule) {
+  if (!rule) return profile;
+  const habit = profile.habits.find((h) => h.id === habitId);
+  habit.options = habit.options.map((o) => (o.id === rule.option ? { ...o, rule: rule.text } : o));
+  return profile;
 }
 
 function main(argv) {
@@ -316,6 +347,7 @@ function main(argv) {
       counts: { type: 'string' },
       examples: { type: 'string' },
       title: { type: 'string' },
+      rule: { type: 'string' },
       file: { type: 'string' },
       lines: { type: 'string' },
       own: { type: 'string' },
@@ -374,7 +406,8 @@ function main(argv) {
   let scan = null;
   if (command === 'read') {
     if (!existing) throw new Error(`no profile at ${values.profile}; run merge-scan first`);
-    next = mergeScan(existing, readHabit(values, existing), date, { partial: true });
+    const read = readHabit(values, existing);
+    next = withRule(mergeScan(existing, read, date, { partial: true }), values.habit, read.rule);
   } else {
     if (!values.scan) throw new Error('--scan is required for merge-scan');
     scan = readJson(values.scan, 'scan');

@@ -59,10 +59,10 @@ Two things the script cannot do, which are your job:
 2. **Add the habits that need reading.** The catalog marks some habits "Read to find out". For those the feature touches, read up to eight relevant files, count the files that show each option, and record the counts (never edit `profile.json` by hand for this):
 
    ```bash
-   node "<skill>/scripts/profile.mjs" read --profile .codeprint/profile.json --habit vue.composable-state --counts refs=1,reactive=2 --examples src/composables/useMetrics.ts --write
+   node "<skill>/scripts/profile.mjs" read --profile .codeprint/profile.json --habit vue.loading-state --counts flags=4,status=0 --rule "Track a request with a boolean ref named loading." --examples src/pages/orders/index.vue --write
    ```
 
-   It applies the same thresholds as a scan, takes the title, options and rules from the catalog, and prints the updated overview. Do not do this for habits the feature does not touch; they can wait for a feature that does.
+   `--rule` is the rule for the way most files do it, in this repo's own words: its real names, and nothing the files do not show. Four pages with a `loading` ref and no error ref make "Track a request with a boolean ref named loading.", not "an isLoading ref and an error ref": a later session follows the sentence word for word, so every extra part ends up in every new file. It is required whenever the files show an option. Keep backticks and `$` out of it (it goes through the shell). The script applies the same thresholds as a scan, takes the title and options from the catalog, and prints the updated overview. Do not do this for habits the feature does not touch; they can wait for a feature that does.
 
 3. **Read the repo's own notes on style**: `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`, `.cursor/rules/`, `.github/copilot-instructions.md`. They say what the maintainers want, which can differ from what the code does (a rule "prefer `ref` over `reactive`" in a repo full of `reactive`). Do not change the profile for them; when one disagrees with the counts on a habit you ask about, say so in the question's `why`, and follow the notes for habits you do not ask about.
 
