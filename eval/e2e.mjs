@@ -201,8 +201,13 @@ export function summarise(transcriptText) {
   const events = transcriptText.split('\n').filter(Boolean).flatMap((line) => { try { return [JSON.parse(line)]; } catch { return []; } });
   const toolUses = [];
   const toolErrors = [];
+  // The stage lines Claude wrote in its own messages (not in tool output): what the developer actually saw.
+  const stageLines = [];
   for (const e of events) {
     for (const block of e.message?.content ?? []) {
+      if (e.type === 'assistant' && block.type === 'text') {
+        for (const line of String(block.text).split('\n')) if (/^\s*[*_`]*[ABCD] · (Read|Ask|Build|Remember)\b/.test(line)) stageLines.push(line.trim().slice(0, 300));
+      }
       if (e.type === 'assistant' && block.type === 'tool_use') {
         const input = block.input ?? {};
         toolUses.push({ tool: block.name, detail: String(input.command ?? input.file_path ?? input.skill ?? input.pattern ?? (input.questions ? `${input.questions.length} questions` : '')).slice(0, 300) });
@@ -228,6 +233,8 @@ export function summarise(transcriptText) {
     permissionDenials: (result.permission_denials ?? []).map((d) => ({ tool: d.tool_name, input: JSON.stringify(d.tool_input ?? {}).slice(0, 300) })),
     toolUses,
     toolErrors,
+    stageLines,
+    stagesSaid: [...new Set(stageLines.map((l) => l.replace(/^[*_`\s]+/, '')[0]))].sort().join(''),
     final: typeof result.result === 'string' ? result.result : '',
   };
 }
@@ -387,6 +394,9 @@ async function main(argv) {
     permissionDenials: summary.permissionDenials,
     toolErrors: summary.toolErrors,
     toolUses: summary.toolUses,
+    // Stage lines in Claude's own messages (what the developer saw), and which of A-D they cover.
+    stageLines: summary.stageLines,
+    stagesSaid: summary.stagesSaid,
     // Did the session go looking for codeprint's files itself (a Read, Grep, Glob or command naming .codeprint)?
     openedCodeprint: summary.toolUses.filter((t) => /\.codeprint\b/.test(t.detail)).length,
     note: '',
