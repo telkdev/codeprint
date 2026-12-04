@@ -231,7 +231,7 @@ test('learn answers: a skipped question records nothing, a direction is recorded
   assert.deepEqual(edits.map((e) => e.habitId), ['vue.props-declaration'], 'the two skipped questions stay open: no guesses');
   const habit = profile.habits.find((h) => h.id === 'vue.props-declaration');
   assert.deepEqual([habit.status, habit.choice], ['confirmed', 'runtime']);
-  assert.match(habit.history.at(-1).detail, /chose "Props as a runtime object", for new code; existing code stays as it is/);
+  assert.match(habit.history.at(-1).detail, /chose "Props as a runtime object" over the best guess "Props typed with a TypeScript type", for new code; existing code stays as it is/);
   assert.equal(habit.history.at(-1).direction, true);
   assert.match(renderConventions(profile), /- \*\*Declare props with a runtime object: defineProps\(\{ \.\.\. \}\)\.\*\* \(confirmed by you for new code; existing code is mixed and stays as it is; high confidence\)/);
   assert.equal(profile.habits.find((h) => h.id === 'vue.v-model').status, 'silent');

@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   applyAnswers,
+  answeredAs,
   applyEdits,
   editCap,
   learnedLines,
@@ -287,7 +288,7 @@ test('styleSummary groups habits the way the UI shows them', () => {
   const summary = styleSummary(readExample('profile-after.json'));
   const find = (id) => summary.find((s) => s.habitId === id);
   assert.deepEqual(find('vue.component-api'), { habitId: 'vue.component-api', title: 'How components are written', group: 'known', choice: '<script setup>', confidence: 0.9, evidence: '21 of 21 files' });
-  assert.deepEqual([find('vue.props-declaration').group, find('vue.props-declaration').evidence], ['confirmed', 'you chose this']);
+  assert.deepEqual([find('vue.props-declaration').group, find('vue.props-declaration').evidence], ['confirmed', 'you confirmed my best guess']);
   assert.deepEqual([find('vue.loading-state').group, find('vue.loading-state').evidence], ['guessing', 'best guess, not confirmed']);
   assert.equal(find('vue.fetch-location').evidence, '4 vs 3 vs 1 files');
   assert.equal(find('vue.v-model').evidence, 'only 2 examples');
@@ -472,3 +473,36 @@ test('cli: open lists the open habits the planned files touch, ranked, filled up
   // Ranked: shape before surface.
   if (asked.includes('vue.handler-naming')) assert.equal(asked.at(-1), 'vue.handler-naming');
 });
+
+test('show says how a habit was settled: a confirmed guess, a choice against it, a review change, a corrected guess', () => {
+  const start = profileOf({ a: 0, b: 0 });
+  const guess = { value: 'a', choice: 0, label: 'Way A' };
+  // Picked the pre-selected best guess: confirmed, not "chosen", and never a guess.
+  const confirmed = answered(start, answer('pick', 'a', { guess })).profile;
+  assert.equal(answeredAs(habitOf(confirmed)), 'you confirmed my best guess');
+  // Picked the other option.
+  const against = answered(start, answer('pick', 'b', { guess })).profile;
+  assert.equal(answeredAs(habitOf(against)), 'you chose this over my best guess');
+  // A review that changes an answer the developer gave: it was their answer, not a guess (the guide run said "corrected my earlier guess").
+  const reviewed = answered(confirmed, answer('review', 'b')).profile;
+  assert.equal(answeredAs(habitOf(reviewed)), 'you changed this in review; you had chosen "Way A" before');
+  assert.match(execShow(reviewed), /Way B \(you changed this in review; you had chosen "Way A" before\)/);
+  assert.doesNotMatch(execShow(reviewed), /guess/);
+  // A review that changes a real guess.
+  const guessedOnly = answered(start, answer('guess', 'a')).profile;
+  assert.equal(habitOf(guessedOnly).status, 'guessed');
+  assert.equal(answeredAs(habitOf(answered(guessedOnly, answer('review', 'b')).profile)), 'you corrected my best guess, "Way A", in review');
+  // A review that keeps the choice.
+  assert.equal(answeredAs(habitOf(answered(confirmed, answer('review', 'a')).profile)), 'you confirmed this in review');
+  // A profile written before 0.5.2 has no "was" on the review entry: read it from the history.
+  const old = structuredClone(reviewed);
+  delete habitOf(old).history.at(-1).was;
+  habitOf(old).history[habitOf(old).history.length - 2].detail = 'chose "Way A"';
+  assert.equal(answeredAs(habitOf(old)), 'you changed this in review; you had chosen "Way A" before');
+});
+
+function execShow(profile) {
+  const dir = mkdtempSync(join(tmpdir(), 'codeprint-show-'));
+  writeFileSync(join(dir, 'profile.json'), JSON.stringify(profile));
+  return execFileSync('node', [CLI, 'show', '--profile', join(dir, 'profile.json')], { cwd: dir, encoding: 'utf8' });
+}

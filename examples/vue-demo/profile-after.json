@@ -135,7 +135,7 @@
           "date": "2026-11-18",
           "feature": "Add a saved-filters dropdown to the orders table",
           "source": "pick",
-          "detail": "chose \"Props typed with a TypeScript type\""
+          "detail": "chose \"Props typed with a TypeScript type\" (the best guess)"
         }
       ]
     },
@@ -841,7 +841,7 @@
           "date": "2026-11-18",
           "feature": "Add a saved-filters dropdown to the orders table",
           "source": "pick",
-          "detail": "chose \"Separate refs, returned as an object\""
+          "detail": "chose \"Separate refs, returned as an object\" (the best guess)"
         }
       ]
     },

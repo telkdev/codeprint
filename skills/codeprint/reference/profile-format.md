@@ -46,7 +46,7 @@
 | `habits[].confidence` | 0 to 1. |
 | `habits[].evidence` | File counts per option from the last scan, and example files for the leading option. |
 | `habits[].example` | Optional. A few lines from the developer's own code, shown under the rule. |
-| `habits[].history` | Every change, in order. `source` is `scan`, `pick`, `rate`, `own`, `review` or `guess`. |
+| `habits[].history` | Every change, in order. `source` is `scan`, `pick`, `rate`, `own`, `review` or `guess`. A pick says whether it was the best guess ("(the best guess)" or "over the best guess ..."); a review entry keeps `was`, the status and choice it replaced, so `show` can tell "you changed your earlier answer" from "you corrected my guess". |
 
 `guess` as a history source is an addition to the five ways a developer can answer: it records that a question went unanswered, which is how codeprint knows not to ask again during the same feature.
 

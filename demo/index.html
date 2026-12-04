@@ -1361,7 +1361,9 @@ function applyOne(habit, answer) {
   } else if (source === 'pick') {
     ensureOption(habit, value, label);
     contradicted = support(habit, value, PICK, AGREE_BONUS);
-    detail = `chose "${optionLabel(habit, value)}"`;
+    // Whether the pick was the pre-selected best guess: "confirmed my guess" and "chose against it" read differently later.
+    const guessed = answer.guess?.value;
+    detail = `chose "${optionLabel(habit, value)}"${guessed === undefined ? '' : guessed === value ? ' (the best guess)' : ` over the best guess "${optionLabel(habit, guessed)}"`}`;
   } else if (source === 'rate') {
     ensureOption(habit, value, label);
     const { rating } = answer;
@@ -1478,7 +1480,9 @@ function applyEdits(profile, edits, result, { date, feature = result.feature ?? 
     }
     if (edit.option) ensureOption(habit, edit.option.id, edit.option.label);
     Object.assign(habit, edit.after);
-    habit.history.push({ date, feature, source: cause.source, detail: edit.reason, ...(cause.direction && cause.source !== 'guess' ? { direction: true } : {}) });
+    // A review keeps what it replaced, so `show` can say "changed from X, which you had chosen" rather than "corrected a guess".
+    const was = cause.source === 'review' && edit.before ? { was: { status: edit.before.status, choice: edit.before.choice } } : {};
+    habit.history.push({ date, feature, source: cause.source, detail: edit.reason, ...was, ...(cause.direction && cause.source !== 'guess' ? { direction: true } : {}) });
   });
 
   next.updated = date;
@@ -1590,7 +1594,45 @@ function renderConventions(profile) {
 // --- "Your style so far" (side panel in the question UI) --------------------
 
 const GROUP = { consistent: 'known', confirmed: 'confirmed', rejected: 'confirmed' };
-const ANSWERED_AS = { pick: 'you chose this', rate: 'you rated this', own: 'you wrote this', review: 'you corrected this' };
+const ANSWERED_AS = { pick: 'you chose this', rate: 'you rated this', own: 'you wrote this', review: 'you set this in review' };
+const BY_ANSWER = ['pick', 'rate', 'own', 'review'];
+
+/** What a habit was before a review changed it: recorded on the entry since 0.5.2, read back from history before that. */
+function beforeReview(habit, index) {
+  const entry = habit.history[index];
+  if (entry.was) return { source: entry.was.status === 'guessed' ? 'guess' : entry.was.status === 'confirmed' ? 'answer' : 'code', choice: entry.was.choice };
+  const earlier = habit.history.slice(0, index).reverse().find((e) => e.source !== 'scan');
+  const quoted = (e) => e?.detail?.match(/"([^"]+)"/)?.[1] ?? null;
+  const byLabel = (label) => habit.options.find((o) => o.label === label)?.id ?? label;
+  if (earlier) return { source: earlier.source === 'guess' ? 'guess' : 'answer', choice: quoted(earlier) && byLabel(quoted(earlier)) };
+  const scan = habit.history.slice(0, index).reverse().find((e) => e.source === 'scan');
+  return scan ? { source: 'code', choice: quoted(scan) && byLabel(quoted(scan)) } : null;
+}
+
+/**
+ * How the developer settled a confirmed habit, in plain words, without overstating it:
+ * a pick of the pre-selected guess is "you confirmed my best guess", not "you chose";
+ * a review that changed an answer the developer gave is "you changed your earlier answer",
+ * not "you corrected my guess".
+ */
+function answeredAs(habit) {
+  const index = habit.history.map((e) => BY_ANSWER.includes(e.source)).lastIndexOf(true);
+  const entry = habit.history[index];
+  if (!entry) return 'confirmed by you';
+  const forNew = entry.direction ? ' for new code' : '';
+  if (entry.source === 'pick') {
+    if (/\(the best guess\)/.test(entry.detail)) return `you confirmed my best guess${forNew}`;
+    if (/over the best guess/.test(entry.detail)) return `you chose this over my best guess${forNew}`;
+    return `you chose this${forNew}`;
+  }
+  if (entry.source !== 'review') return ANSWERED_AS[entry.source];
+  const before = beforeReview(habit, index);
+  if (!before || before.choice === habit.choice) return 'you confirmed this in review';
+  const from = before.choice ? `"${optionLabel(habit, before.choice)}"` : 'the earlier rule';
+  if (before.source === 'guess') return `you corrected my best guess, ${from}, in review`;
+  if (before.source === 'answer') return `you changed this in review; you had chosen ${from} before`;
+  return `you changed this in review; your code shows ${from}`;
+}
 
 function evidenceText(habit) {
   const n = exampleCount(habit);
@@ -1603,7 +1645,7 @@ function evidenceText(habit) {
     case 'silent':
       return n ? `only ${n} example${n === 1 ? '' : 's'}` : 'no examples yet';
     case 'confirmed':
-      return ANSWERED_AS[lastAnswer(habit)?.source] ?? 'confirmed by you';
+      return answeredAs(habit);
     case 'rejected':
       return 'you said this is not you';
     default:
@@ -1710,7 +1752,7 @@ function profileOverview(profile) {
   return out.length ? out.join('\n') : 'Nothing known yet.\n';
 }
 
-return { PROFILE_VERSION, STATUSES, SOURCES, emptyProfile, mergeScan, EDIT_OPS, editCap, planEdits, applyEdits, applyAnswers, learnedLines, renderConventions, styleSummary, readStageLine, rememberStageLine, conventionsCounts, scanHint, profileOverview };
+return { PROFILE_VERSION, STATUSES, SOURCES, emptyProfile, mergeScan, EDIT_OPS, editCap, planEdits, applyEdits, applyAnswers, learnedLines, renderConventions, answeredAs, styleSummary, readStageLine, rememberStageLine, conventionsCounts, scanHint, profileOverview };
 })();
 
 modules['highlight'] = (() => {

@@ -16,7 +16,7 @@
         "choice": "type-based",
         "confidence": 0.8
       },
-      "reason": "chose \"Props typed with a TypeScript type\"",
+      "reason": "chose \"Props typed with a TypeScript type\" (the best guess)",
       "sourceAnswerId": "q1"
     },
     {
@@ -32,7 +32,7 @@
         "choice": "refs",
         "confidence": 0.8
       },
-      "reason": "chose \"Separate refs, returned as an object\"",
+      "reason": "chose \"Separate refs, returned as an object\" (the best guess)",
       "sourceAnswerId": "q2"
     },
     {

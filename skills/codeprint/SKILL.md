@@ -17,7 +17,7 @@ Request: `$ARGUMENTS`
 | `scan` | Save the rules the code already shows, ask no style questions: [workflow, Scan](reference/workflow.md#scan-save-the-rules). |
 | `learn` | Ask about the habits the code leaves open, in up to 3 short rounds, and save the answers. Builds nothing: follow [reference/learn.md](reference/learn.md). |
 | `review` | The review flow in [reference/workflow.md](reference/workflow.md#review). |
-| `profile` | Run `node "${CLAUDE_SKILL_DIR}/scripts/profile.mjs" show --profile .codeprint/profile.json` and retell it in plain words, without the ids. Change nothing. |
+| `profile` | Run `node "${CLAUDE_SKILL_DIR}/scripts/profile.mjs" show --profile .codeprint/profile.json` and retell it in plain words, without the ids. Say how each was settled as the script says it ("you confirmed my best guess", "you changed this in review; you had chosen X before"); call something a guess only if it is listed under best guesses. Change nothing. |
 | anything else | It is a feature. Run stages A to D below. |
 | nothing | Ask what to build. |
 
