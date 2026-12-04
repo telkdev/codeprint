@@ -48,6 +48,8 @@
 | `habits[].example` | Optional. A few lines from the developer's own code, shown under the rule. |
 | `habits[].history` | Every change, in order. `source` is `scan`, `pick`, `rate`, `own`, `review` or `guess`. A pick says whether it was the best guess ("(the best guess)" or "over the best guess ..."); a review entry keeps `was`, the status and choice it replaced, so `show` can tell "you changed your earlier answer" from "you corrected my guess". |
 
+`merge` is written by `profile.mjs resolve` (or the merge driver) when two branches answered a habit differently: the habit goes back to `split`, keeps the more recent answer as its leaning, and is asked again (rules in `scripts/merge-profiles.mjs`, team use in `docs/team.md`).
+
 `guess` as a history source is an addition to the five ways a developer can answer: it records that a question went unanswered, which is how codeprint knows not to ask again during the same feature.
 
 ## Status

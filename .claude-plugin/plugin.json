@@ -1,7 +1,7 @@
 {
   "name": "codeprint",
   "displayName": "codeprint",
-  "version": "0.5.2",
+  "version": "0.6.0",
   "description": "Teaches Claude your code style: you pick between two versions of the code it is about to write, it builds the feature in the style you chose, and remembers your picks for every later session.",
   "author": {
     "name": "codeprint contributors",

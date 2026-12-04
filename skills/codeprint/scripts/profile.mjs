@@ -12,6 +12,17 @@
 //   profile.mjs frontier   --profile <file> [--round <n>] [--asked <id,...>]
 //   profile.mjs excerpt    --profile <file> --habit <id> [--scan <file>]
 //   profile.mjs uses       --profile <file> --habit <id> --option <id>
+//   profile.mjs check      --profile <file> [--file CLAUDE.md]
+//   profile.mjs resolve    --profile <file>
+//   profile.mjs merge      --profile <ours> --base <file> --theirs <file> [--write]
+//
+// For teams (docs/team.md). `check` is for CI: it fails when profile.json is not
+// valid JSON (or still has conflict markers), when conventions.md is not what
+// profile.json renders to, or when CLAUDE.md does not import the rules.
+// `resolve` is run after git reports a conflict in .codeprint/: it reads the three
+// versions of profile.json from the git index, merges them (merge-profiles.mjs),
+// rewrites profile.json and conventions.md and stages both. `merge` is the same
+// merge as a git merge driver (%A %O %B), for teams that configure one.
 //
 // `uses` lists the files that show one option of a habit, over every file (not the
 // scan's sample): after a review changes a rule, the code written the old way.
@@ -60,13 +71,15 @@
 // adjusted by hand; it is checked the same way (cited, current, under the cap).
 
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { CATALOG, READ_HABITS, scanVue } from './scan-vue.mjs';
 import { ANCHORS, excerpts, frontier, frontierReport, learnable } from './learn.mjs';
 import { loadDeps } from './stack-deps.mjs';
 import { applyEdits, conventionsCounts, editCap, knownStageLine, learnedLines, mergeScan, nothingAskedStageLine, planEdits, profileOverview, readStageLine, rememberStageLine, renderConventions, scanHint } from './profile-core.mjs';
 import { sayLine } from './say-line.mjs';
+import { disagreementLines, mergeProfiles } from './merge-profiles.mjs';
+import { execFileSync } from 'node:child_process';
 import { openHabits, openReport } from './touches.mjs';
 
 const USAGE = `Usage:
@@ -80,7 +93,10 @@ const USAGE = `Usage:
   profile.mjs claude-md  --profile <file> [--add | --decline] [--file CLAUDE.md]
   profile.mjs frontier   --profile <file> [--round <n>] [--asked <id,...>]
   profile.mjs excerpt    --profile <file> --habit <id> [--scan <file>]
-  profile.mjs uses       --profile <file> --habit <id> --option <id>`;
+  profile.mjs uses       --profile <file> --habit <id> --option <id>
+  profile.mjs check      --profile <file> [--file CLAUDE.md]
+  profile.mjs resolve    --profile <file>
+  profile.mjs merge      --profile <ours> --base <file> --theirs <file> [--write]`;
 
 const READ_IDS = new Set(READ_HABITS.map((h) => h.id));
 
@@ -379,6 +395,113 @@ function withRule(profile, habitId, rule) {
   return profile;
 }
 
+// --- Teams -----------------------------------------------------------------
+
+const CONFLICT = /^(<{7}|>{7}) /m;
+
+/** Problems a CI job should fail on, each with the command that fixes it. */
+function check(values) {
+  const problems = [];
+  const conventionsPath = join(dirname(values.profile), 'conventions.md');
+  const claudePath = values.file ?? join(dirname(dirname(resolve(values.profile))), 'CLAUDE.md');
+  let profile = null;
+  if (!existsSync(values.profile)) problems.push(`${values.profile} is missing. Run /codeprint:codeprint scan.`);
+  else {
+    const text = readFileSync(values.profile, 'utf8');
+    if (CONFLICT.test(text)) problems.push(`${values.profile} still has git conflict markers. Run: node <codeprint>/skills/codeprint/scripts/profile.mjs resolve --profile ${values.profile}`);
+    else {
+      try {
+        profile = JSON.parse(text);
+      } catch (e) {
+        problems.push(`${values.profile} is not valid JSON: ${e.message}`);
+      }
+    }
+  }
+  if (profile) {
+    const want = renderConventions(profile);
+    const have = existsSync(conventionsPath) ? readFileSync(conventionsPath, 'utf8') : null;
+    if (have === null) problems.push(`${conventionsPath} is missing.`);
+    else if (have !== want) problems.push(`${conventionsPath} is out of date with ${values.profile} (edited by hand, or merged as text).`);
+    if (have !== want) problems.push(`  Fix: node <codeprint>/skills/codeprint/scripts/profile.mjs render --profile ${values.profile} --out ${conventionsPath}`);
+    const claude = existsSync(claudePath) ? readFileSync(claudePath, 'utf8') : '';
+    if (!IMPORT_PRESENT.test(claude)) problems.push(`${relative(process.cwd(), claudePath) || claudePath} does not import the rules, so Claude sessions never read them. Add this line to it: ${IMPORT_LINE}`);
+  }
+  if (problems.length) {
+    process.stderr.write(`codeprint check: ${problems.filter((p) => !p.startsWith('  ')).length} problem(s)\n${problems.map((p) => (p.startsWith('  ') ? p : `- ${p}`)).join('\n')}\n`);
+    process.exitCode = 1;
+    return;
+  }
+  const settled = profile.habits.filter((h) => h.status === 'consistent' || h.status === 'confirmed').length;
+  process.stdout.write(`codeprint check: ok. ${settled} rule${settled === 1 ? '' : 's'} in ${conventionsPath}, imported by CLAUDE.md.\n`);
+}
+
+const parseProfile = (text, what) => {
+  if (!text.trim()) return null;
+  try {
+    return JSON.parse(text);
+  } catch (e) {
+    throw new Error(`${what} is not valid JSON: ${e.message}`);
+  }
+};
+
+function reportMerge(disagreements, out) {
+  if (!disagreements.length) return;
+  out.write(`codeprint: ${disagreements.length} habit${disagreements.length === 1 ? '' : 's'} settled differently on the two branches:\n${disagreementLines(disagreements).join('\n')}\n`);
+}
+
+/** After `git merge` / `git rebase` stops on a conflict in .codeprint/: merge from the index, re-render, stage. */
+function resolveConflict(values, date) {
+  const git = (...args) => execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+  let top;
+  try {
+    top = git('rev-parse', '--show-toplevel').trim();
+  } catch {
+    throw new Error('resolve must run inside a git repository');
+  }
+  const rel = relative(top, resolve(values.profile)).split('\\').join('/');
+  const stage = (n) => {
+    try {
+      return git('show', `:${n}:${rel}`);
+    } catch {
+      return null;
+    }
+  };
+  const ours = stage(2);
+  const theirs = stage(3);
+  const conventionsPath = join(dirname(values.profile), 'conventions.md');
+  let merged;
+  if (ours === null || theirs === null) {
+    if (!existsSync(values.profile)) throw new Error(`no ${values.profile} and no conflict for it in git`);
+    merged = readJson(values.profile, 'profile');
+    if (CONFLICT.test(readFileSync(values.profile, 'utf8'))) throw new Error(`${values.profile} has conflict markers but git has no conflict for it; take one side by hand and run render`);
+    process.stdout.write(`No conflict in ${values.profile}; rebuilding ${conventionsPath} from it.\n`);
+  } else {
+    const r = mergeProfiles(parseProfile(stage(1) ?? '', 'base profile'), parseProfile(ours, 'our profile'), parseProfile(theirs, 'their profile'), { date });
+    merged = r.profile;
+    save(values.profile, `${JSON.stringify(merged, null, 2)}\n`);
+    process.stdout.write(`Merged ${values.profile} (${merged.habits.length} habits).\n`);
+    reportMerge(r.disagreements, process.stdout);
+  }
+  save(conventionsPath, renderConventions(merged));
+  git('add', '--', relative(process.cwd(), resolve(values.profile)) || values.profile, conventionsPath);
+  process.stdout.write(`Rebuilt ${conventionsPath} and staged both. Continue the merge as usual (git commit, or git rebase --continue).\n`);
+}
+
+/** git merge driver: merge --profile %A --base %O --theirs %B --write. The result goes to %A. */
+function mergeDriver(values, date) {
+  if (!values.base || !values.theirs) throw new Error('merge needs --profile (ours), --base and --theirs');
+  const read = (p, what) => parseProfile(readFileSync(p, 'utf8'), what);
+  const ours = read(values.profile, 'our profile');
+  const theirs = read(values.theirs, 'their profile');
+  if (!ours || !theirs) throw new Error('merge: one side is empty');
+  const { profile, disagreements } = mergeProfiles(read(values.base, 'base profile'), ours, theirs, { date });
+  const text = `${JSON.stringify(profile, null, 2)}\n`;
+  if (values.write) save(values.profile, text);
+  else process.stdout.write(text);
+  reportMerge(disagreements, process.stderr);
+  if (values.write) process.stderr.write('codeprint: profile.json merged. Rebuild conventions.md: profile.mjs render --profile .codeprint/profile.json --out .codeprint/conventions.md\n');
+}
+
 function main(argv) {
   const { positionals, values } = parseArgs({
     args: argv,
@@ -403,6 +526,8 @@ function main(argv) {
       asked: { type: 'string' },
       files: { type: 'string' },
       out: { type: 'string' },
+      base: { type: 'string' },
+      theirs: { type: 'string' },
       hint: { type: 'boolean', default: false },
       stage: { type: 'boolean', default: false },
       add: { type: 'boolean', default: false },
@@ -412,8 +537,12 @@ function main(argv) {
   });
   const command = positionals[0];
   if (!values.profile) throw new Error(`--profile is required\n\n${USAGE}`);
-  if (command !== 'merge-scan') checkRoot([values.profile, values.answers, values.edits, values.out]);
+  if (command !== 'merge-scan' && command !== 'merge') checkRoot([values.profile, values.answers, values.edits, values.out]);
   const date = values.date ?? new Date().toISOString().slice(0, 10);
+
+  if (command === 'check') return check(values);
+  if (command === 'resolve') return resolveConflict(values, date);
+  if (command === 'merge') return mergeDriver(values, date);
 
   if (command === 'show') {
     const profile = readJson(values.profile, 'profile');

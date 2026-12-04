@@ -1,7 +1,7 @@
 ---
 name: codeprint
 description: Build a feature while learning how this developer writes code. Reads the repo first, asks at most a handful of side-by-side "which of these is more you?" questions in one batch before coding, builds the feature, then records the confirmed conventions in .codeprint/conventions.md for later sessions. Also saves the rules the code already shows (scan) and asks about open habits before anything is built (learn). Use when the user runs /codeprint:codeprint, or asks to learn, capture, review or show their coding conventions.
-argument-hint: "<feature to build> [--terminal] | scan | learn | review | profile"
+argument-hint: "<feature to build> [--terminal] | scan | learn | review | profile | resolve | check"
 disable-model-invocation: true
 allowed-tools: Read(/${CLAUDE_SKILL_DIR}/**), Bash(node "${CLAUDE_SKILL_DIR}/scripts/scan-vue.mjs":*), Bash(node "${CLAUDE_SKILL_DIR}/scripts/profile.mjs":*), Bash(node "${CLAUDE_SKILL_DIR}/scripts/scorer.mjs":*)
 ---
@@ -18,6 +18,8 @@ Request: `$ARGUMENTS`
 | `learn` | Ask about the habits the code leaves open, in up to 3 short rounds, and save the answers. Builds nothing: follow [reference/learn.md](reference/learn.md). |
 | `review` | The review flow in [reference/workflow.md](reference/workflow.md#review). When a rule changes, find the files written the old way (`profile.mjs uses`, plus your own search) and report them by path; change them only on a yes. |
 | `profile` | Run `node "${CLAUDE_SKILL_DIR}/scripts/profile.mjs" show --profile .codeprint/profile.json` and retell it in plain words, without the ids. Say how each was settled as the script says it ("you confirmed my best guess", "you changed this in review; you had chosen X before"); call something a guess only if it is listed under best guesses. Change nothing. |
+| `resolve` | git stopped on a conflict in `.codeprint/` (two branches changed the rules). Run `node "${CLAUDE_SKILL_DIR}/scripts/profile.mjs" resolve --profile .codeprint/profile.json` and retell its output: what was merged, and any habit two branches answered differently (it becomes tentative and is asked again later). Then tell them to finish the merge as usual. Never edit the conflict markers by hand. |
+| `check` | Run `node "${CLAUDE_SKILL_DIR}/scripts/profile.mjs" check --profile .codeprint/profile.json` and retell it: is everything in step, and the fix for anything that is not. Change nothing unless they ask for the fix. |
 | anything else | It is a feature. Run stages A to D below. |
 | nothing | Ask what to build. |
 

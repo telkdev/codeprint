@@ -215,6 +215,16 @@ Best guesses the developer has not confirmed. Follow them, but do not treat them
 
 The file is generated in a fixed order, so the diff after a feature shows only the rules that feature changed. Commit `.codeprint/` so the conventions travel with the repo; on a team, treat the diff like any other change to shared conventions.
 
+## Using it in a team
+
+The rules reach every Claude Code session through the `CLAUDE.md` line, not through the plugin, so **only the people who answer questions need codeprint installed**. Everyone else gets the rules by pulling the repo.
+
+1. One person runs `/codeprint:codeprint scan` on a branch, says yes to the `CLAUDE.md` line, and opens a pull request.
+2. The team reviews `.codeprint/conventions.md` like any other code. To change a rule, run `review`; don't edit the file.
+3. After the merge, everyone's sessions follow the rules. Later rule changes arrive in the same pull request as the feature that caused them.
+
+When two branches answer the same habit differently, `/codeprint:codeprint resolve` merges `profile.json`, and the disputed habit becomes tentative: neither answer wins silently. `profile.mjs check` is a dependency-free CI check that the rules are in step and imported. Rollout, CI snippet, CODEOWNERS and the plugin settings for a whole team: **[docs/team.md](docs/team.md)**.
+
 ## The Vue habits it knows
 
 Twenty-nine, in [stacks/vue.md](skills/codeprint/stacks/vue.md). "Counted" means the scan script counts files; "read" means Claude reads code to find out.

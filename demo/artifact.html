@@ -1190,7 +1190,7 @@ const { answerTime } = modules['answer-time'];
 
 const PROFILE_VERSION = 1;
 const STATUSES = ['consistent', 'split', 'silent', 'confirmed', 'guessed', 'rejected'];
-const SOURCES = ['scan', 'pick', 'rate', 'own', 'review', 'guess'];
+const SOURCES = ['scan', 'pick', 'rate', 'own', 'review', 'guess', 'merge'];
 
 // Scan thresholds: a repo "answers" a habit when one option clearly dominates.
 const CONSISTENT_SHARE = 0.85;
@@ -1542,6 +1542,9 @@ function ruleText(habit) {
   return `${habit.title}: ${option?.label ?? habit.choice}.`;
 }
 
+/** Reopened by a team merge (merge-profiles.mjs), and not answered since. */
+const reopenedByMerge = (habit) => habit.history.at(-1)?.source === 'merge';
+
 function basis(habit) {
   if (habit.status === 'consistent') {
     return `from your code, ${habit.evidence.counts[habit.choice] ?? 0} of ${exampleCount(habit)} files`;
@@ -1552,7 +1555,7 @@ function basis(habit) {
     const shown = Object.values(habit.evidence.counts).filter((n) => n > 0).length;
     return shown > 1 ? 'confirmed by you for new code; existing code is mixed and stays as it is' : 'confirmed by you for new code; existing code stays as it is';
   }
-  if (habit.status === 'split') return 'your code is mixed';
+  if (habit.status === 'split') return reopenedByMerge(habit) ? 'two branches answered this differently; ask again' : 'your code is mixed';
   return 'best guess, not confirmed';
 }
 
@@ -1663,6 +1666,7 @@ function evidenceText(habit) {
     case 'consistent':
       return `${counts[0]} of ${n} files`;
     case 'split':
+      if (reopenedByMerge(habit)) return 'two branches answered this differently';
       return n ? `${counts.filter((c) => c > 0).join(' vs ')} files` : 'answers so far disagree';
     case 'silent':
       return n ? `only ${n} example${n === 1 ? '' : 's'}` : 'no examples yet';

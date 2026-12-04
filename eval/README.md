@@ -12,6 +12,7 @@ The graders are deterministic. No model is called and nothing touches the networ
 ## What has and has not been run
 
 - **Run for real:** grader 1, against `scan-vue.mjs`, on the four fixtures and on three real open-source projects (`real/`). Graders 2 and 3, against the hand-written runs and against the runs recorded from real `claude -p` sessions with `e2e.mjs` (`"handWritten": false` in their `run.json`, with date and Claude Code version; "default" model means Claude Code's default).
+- **Team merge (0.6.0), not scored by the graders:** two branches answered questions on a copy of the skywalking-booster-ui profile (one changed handler naming and v-model in review, the other picked differently; then one changed emits to runtime, the other kept typed and changed object state). Plain `git merge` stopped on a conflict in `profile.json` both times. `/codeprint:codeprint resolve` in a real `claude -p` session (4 turns, $0.20) merged the profile: the change made on one branch only was kept (object state), the habit both branches answered differently (emits) went to Tentative marked "two branches answered this differently", it told the developer exactly that, and `profile.mjs check` passed afterwards. The same flow on a throwaway repo is a test (`test/team.test.mjs`).
 - **Hand-written:** five runs, kept as calibration: they show that the graders separate good output from bad.
 - **Not run:** SkillOpt, or any other optimiser. The last section describes how it would connect.
 
