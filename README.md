@@ -2,6 +2,8 @@
 
 codeprint is a Claude Code plugin that teaches Claude your Vue code style by letting you pick between two versions of the code it is about to write.
 
+**New here? Follow the [walkthrough](docs/guide.md)**: one real run on an open-source Vue app, from install to the sessions after, with every command and what it printed.
+
 **You don't write code. You choose.** Claude writes every line. Where your repo doesn't already show how you like things done, it shows you the same piece of code written two ways, side by side, and you pick the one that looks like yours. Press <kbd>A</kbd> or <kbd>B</kbd>. That's the whole job: a few picks, about two minutes per feature, and each pick is remembered so you aren't asked again.
 
 <picture>
@@ -10,6 +12,19 @@ codeprint is a Claude Code plugin that teaches Claude your Vue code style by let
 </picture>
 
 **[Try the question page in your browser](https://claude.ai/artifact/C9mEArKN1oxk5oCN8V3VVu)**: an interactive demo with example data. Answer four questions and see the conventions file it would write. The same page is in [`demo/index.html`](demo/index.html) as one file that makes no network requests.
+
+## Quick start
+
+In a Vue 3 repo, in Claude Code:
+
+```
+/plugin marketplace add telkdev/codeprint
+/plugin install codeprint@codeprint
+/codeprint:codeprint scan
+/codeprint:codeprint learn
+```
+
+`scan` saves the rules your code already shows and offers one line for `CLAUDE.md`; say yes. `learn` asks about what your code leaves open. Then build with `/codeprint:codeprint <feature>`, or just keep working: new sessions follow the rules. The [walkthrough](docs/guide.md) shows each step on a real project.
 
 ## How it works: A → B → C → D
 
@@ -314,6 +329,8 @@ What the real projects found, and what changed because of it:
 | `.then()`, `defineModel()`, typed emits (with the code) | 12/12 | 12/12 | 12/12 |
 
 So the rules do change what Claude writes, where the repo pulls the other way, and the same way on every repeat. Committing `.codeprint/` is not enough: in all 6 files-only runs no session opened it, and they wrote what the plain repo wrote (on the small fixture earlier, sessions found it with `git ls-files` 3 of 3 times; on a repo with its own `AGENTS.md` and rules they did not). The `CLAUDE.md` line is what makes it work. It also has a cost: a rule worded more specifically than the code it was read from ("an isLoading ref and an error ref", where the repo has a `loading` flag) put an error ref the repo never uses into all 6 "with" runs. Since 0.5.1 a habit Claude reads for itself is saved in the repo's own words ("a boolean ref named loading"), and the generic sentences name nothing a repo may not have. All 18 passed the repo's type check, lint and tests. One project, two tasks, three repeats, answers picked by us: it shows the effect is real and steady here, not how often it holds elsewhere. Runs cost $0.40 to $0.56 each; the round, with `learn` and probes, $10.79.
+
+**The walkthrough run.** `scan`, `learn`, a feature, `review` and `profile` on [skywalking-booster-ui](https://github.com/apache/skywalking-booster-ui) (Apache-2.0, 180 components), then 12 plain sessions: with the `CLAUDE.md` line, the two learned choices that go against the code were followed 12 of 12 times, without it 3 of 12; every session passed the project's checks. Details in the [walkthrough](docs/guide.md#7-every-session-after).
 
 **learn.** On the `dashboard-split` fixture and on v3-admin-vite: 2 rounds each (7 and 9 questions), no settled habit asked, every mixed habit asked as the direction for new code, and on v3-admin-vite the mount question came a round after the test library it depends on. The learn grader (dependency order, open habits only, no repeats, direction, own code, plain words, no guesses) scored 100 on both; its deliberately bad sample scores 30. With nobody to answer, `learn` wrote nothing and said so. A session cost $1.11 and $1.45 and ran 2 to 2.5 minutes; the developer's own answering time was not measured with a person (about 4 minutes at the page's 30 seconds a question).
 

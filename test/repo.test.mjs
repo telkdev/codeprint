@@ -170,3 +170,24 @@ test('no model names in the repo: recorded runs say "default"', () => {
   }
   for (const file of ['README.md', 'CONTRIBUTING.md', 'eval/README.md']) assert.doesNotMatch(read(file), /\b(sonnet|opus|haiku)\b|claude-[a-z]+-\d/i, file);
 });
+
+test('the walkthrough: linked from the README, its images there, the commands and stage lines the skill uses', () => {
+  const guide = read('docs/guide.md');
+  const readme = read('README.md');
+  assert.match(readme.split('\n## ')[0], /\[walkthrough\]\(docs\/guide\.md\)/, 'linked near the top of the README');
+  assert.match(readme, /## Quick start/);
+  const images = [...guide.matchAll(/(?:src|srcset)="([^"]+)"|!\[[^\]]*\]\(([^)]+)\)/g)].map((m) => m[1] ?? m[2]);
+  assert.ok(images.length >= 2, 'the guide shows the question page');
+  for (const image of images) assert.ok(existsSync(join(ROOT, 'docs', image)), image);
+  for (const command of ['scan', 'learn', 'review', 'profile', '--terminal']) assert.ok(guide.includes(`/codeprint:codeprint ${command}`), command);
+  for (const install of ['/plugin marketplace add telkdev/codeprint', '/plugin install codeprint@codeprint', 'claude plugin install codeprint@codeprint']) assert.ok(guide.includes(install), install);
+  for (const stage of ['A · Read', 'B · Ask', 'C · Build', 'D · Remember']) assert.ok(guide.includes(stage), stage);
+  assert.ok(guide.includes('@.codeprint/conventions.md'));
+  const headings = [...guide.matchAll(/^## (\d)\. /gm)].map((m) => Number(m[1]));
+  assert.deepEqual(headings, [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  // Every run the guide quotes is recorded.
+  for (const [, name] of guide.matchAll(/`(guide-\d-[a-z]+)`/g)) assert.ok(existsSync(join(ROOT, 'eval/runs', name)), name);
+  assert.doesNotMatch(guide, /\b(sonnet|opus|haiku)\b|claude-[a-z]+-\d/i);
+  assert.doesNotMatch(guide, /[\w.+-]+@[\w-]+\.[a-z]{2,}/i);
+  assert.doesNotMatch(guide, /RESULTS_/, 'no placeholder left');
+});
