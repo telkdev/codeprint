@@ -9,7 +9,9 @@
 //     "q3": 0,                                    pick by index; for a rate question, 1-4 is the rating
 //     "q4": { "rate": 3 },                        rate the single candidate 1-4
 //     "q5": { "own": "function onDismiss() {}" }, the developer's own version
-//     "q6": "guess"                               leave it to the best guess
+//     "q6": "guess",                              leave it to the best guess
+//     "q7": "accept",                             pick the pre-selected best guess, as a person pressing it does
+//     "*": "accept"                               for every question not named: what a developer who mostly agrees does
 //   }
 //
 // It may also be wrapped as { "answers": { ... } }. Question ids win over habit
@@ -30,6 +32,11 @@ function optionIndex(q, wanted) {
 /** One spec entry to the raw answer the page would have sent, or null for "use the guess". */
 function toRaw(q, spec) {
   if (spec === undefined || spec === null || spec === 'guess') return { raw: null };
+  // Pressing the option that is already selected: a real answer, not a skip.
+  if (spec === 'accept') {
+    if (q.kind === 'rate') return { raw: { source: 'rate', rating: 4 } };
+    return Number.isInteger(q.guess) && q.options[q.guess] ? { raw: { source: 'pick', choice: q.guess } } : { problem: 'has no best guess to accept' };
+  }
   if (typeof spec === 'object' && !Array.isArray(spec)) {
     if (isText(spec.own)) return { raw: { source: 'own', text: spec.own } };
     if (spec.rate !== undefined) {
@@ -63,11 +70,11 @@ export function answersFromFile(batch, file) {
   const specs = file.answers && typeof file.answers === 'object' && !Array.isArray(file.answers) ? file.answers : file;
   const known = new Set(batch.questions.flatMap((q) => [q.id, q.habitId]));
   for (const key of Object.keys(specs)) {
-    if (!known.has(key) && key !== 'answers') warnings.push(`"${key}" matches no question or habit in this batch; ignored`);
+    if (!known.has(key) && key !== 'answers' && key !== '*') warnings.push(`"${key}" matches no question or habit in this batch; ignored`);
   }
   const raw = {};
   for (const q of batch.questions) {
-    const key = q.id in specs ? q.id : q.habitId in specs ? q.habitId : null;
+    const key = q.id in specs ? q.id : q.habitId in specs ? q.habitId : '*' in specs ? '*' : null;
     const { raw: answer, problem } = toRaw(q, key === null ? undefined : specs[key]);
     if (problem) warnings.push(`${q.id} (${q.habitId}): ${problem}; using the best guess`);
     if (answer) raw[q.id] = answer;

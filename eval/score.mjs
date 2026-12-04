@@ -260,11 +260,12 @@ export function gradeRun(dir, tasks) {
   const fixture = task?.fixture ?? run.fixture ?? null;
   const fixtureDir = fixture ? join(HERE, 'fixtures', fixture) : null;
   // A real project's source is not in this repo: its stored scan stands in for it, and run.json carries its stack.
+  // A project kept only for a walkthrough has no stored scan; its runs bring their own profile (run.profile).
   const real = task?.real ?? run.real ?? null;
   const realDir = real ? join(HERE, 'real', real) : null;
 
   // A run on a repo codeprint had already learned from (a second feature) brings the profile it started with.
-  let profile = run.profile ? readJson(resolve(dir, run.profile)) : fixtureDir ? fixtureProfile(fixtureDir) : realDir ? realProfile(realDir) : null;
+  let profile = run.profile ? readJson(resolve(dir, run.profile)) : fixtureDir ? fixtureProfile(fixtureDir) : realDir && existsSync(join(realDir, 'scan.json')) ? realProfile(realDir) : null;
   const touches = task?.touches ?? run.touches ?? [];
   const batchPath = run.batch ? resolve(dir, run.batch) : join(dir, 'batch.json');
   const result = { name: dir.split(sep).pop(), task: run.task ?? null, real, handWritten: Boolean(run.handWritten), expect: run.expect ?? {}, note: run.note ?? '' };

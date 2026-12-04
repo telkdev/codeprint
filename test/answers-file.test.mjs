@@ -42,3 +42,14 @@ test('missing, unknown or unusable answers fall back to the best guess with a wa
   assert.deepEqual(empty.guessed, ['q1', 'q2', 'q3', 'q4']);
   assert.deepEqual(answersFromFile(batch(), []).raw, {});
 });
+
+test('"accept" picks the pre-selected best guess as a real answer, and "*" answers every question not named', () => {
+  const accepted = resultFor({ q1: 'accept', q4: 'accept' });
+  assert.deepEqual([accepted.answers[0].source, accepted.answers[0].value], ['pick', batch().questions[0].options[batch().questions[0].guess].value]);
+  assert.deepEqual([accepted.answers[3].source, accepted.answers[3].rating], ['rate', 4]);
+  assert.deepEqual(accepted.guessed, ['q2', 'q3']);
+  const most = resultFor({ '*': 'accept', 'vue.loading-state': 'status', q2: 'guess' });
+  assert.deepEqual(most.answers.map((a) => a.source), ['pick', 'guess', 'pick', 'rate']);
+  assert.equal(most.answers[2].value, 'status');
+  assert.deepEqual(answersFromFile(batch(), { '*': 'accept' }).warnings, [], '"*" is not an unknown key');
+});
