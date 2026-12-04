@@ -11,6 +11,10 @@
 //   profile.mjs claude-md  --profile <file> [--add | --decline] [--file CLAUDE.md]
 //   profile.mjs frontier   --profile <file> [--round <n>] [--asked <id,...>]
 //   profile.mjs excerpt    --profile <file> --habit <id> [--scan <file>]
+//   profile.mjs uses       --profile <file> --habit <id> --option <id>
+//
+// `uses` lists the files that show one option of a habit, over every file (not the
+// scan's sample): after a review changes a rule, the code written the old way.
 //
 // `frontier` and `excerpt` are for /codeprint:codeprint learn (reference/learn.md).
 // `frontier` lists the questions for one round: open habits whose prerequisites
@@ -59,7 +63,7 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { CATALOG, READ_HABITS, scanVue } from './scan-vue.mjs';
-import { excerpts, frontier, frontierReport, learnable } from './learn.mjs';
+import { ANCHORS, excerpts, frontier, frontierReport, learnable } from './learn.mjs';
 import { loadDeps } from './stack-deps.mjs';
 import { applyEdits, conventionsCounts, editCap, knownStageLine, learnedLines, mergeScan, nothingAskedStageLine, planEdits, profileOverview, readStageLine, rememberStageLine, renderConventions, scanHint } from './profile-core.mjs';
 import { sayLine } from './say-line.mjs';
@@ -75,7 +79,8 @@ const USAGE = `Usage:
   profile.mjs open       --profile <file> --files <path,...> [--feature <request>]
   profile.mjs claude-md  --profile <file> [--add | --decline] [--file CLAUDE.md]
   profile.mjs frontier   --profile <file> [--round <n>] [--asked <id,...>]
-  profile.mjs excerpt    --profile <file> --habit <id> [--scan <file>]`;
+  profile.mjs excerpt    --profile <file> --habit <id> [--scan <file>]
+  profile.mjs uses       --profile <file> --habit <id> --option <id>`;
 
 const READ_IDS = new Set(READ_HABITS.map((h) => h.id));
 
@@ -158,6 +163,9 @@ function apply(values, existing, date) {
   const path = changesPath(values.profile, date, feature);
   save(path, `${JSON.stringify(changes, null, 2)}\n`);
   const lines = learned.length ? learned.map((l) => `- ${l}`) : ['- Nothing new: the answers matched what was already known.'];
+  // A review that changes a rule leaves code written the old way; say how to find it, so "nothing uses it" is checked, not assumed.
+  const changed = edits.filter((e) => result.answers?.find((a) => (a.id ?? null) === e.sourceAnswerId)?.source === 'review' && e.before?.choice && e.before.choice !== e.after.choice);
+  for (const e of changed) lines.push('', `Code written the old way ("${e.before.choice}") stays as it is. Find it before you say anything about it: node <skill>/scripts/profile.mjs uses --profile ${values.profile} --habit ${e.habitId} --option ${e.before.choice}`);
   process.stdout.write(`What I learned this time\n${lines.join('\n')}\n\n${edits.length} edit(s) saved to ${path}\n${sayLine(rememberStageLine(result))}`);
 }
 
@@ -242,6 +250,44 @@ function printExcerpts(values, profile) {
     out.push(`${e.path}:${e.from}-${e.to}${e.option && !fallback ? ` (shows "${label(e.option)}")` : ''}`, `\`\`\`${lang}`, e.code, '```', '');
   }
   process.stdout.write(`${out.join('\n').trimEnd()}\n`);
+}
+
+// Every file, not the scan's sample: a review must not miss code written the old way.
+const ALL_FILES = 1_000_000;
+const MAX_LISTED = 40;
+
+/**
+ * Which files show an option of a habit: after a review changes a rule, the code written
+ * under the old one. Counted habits use the scanner's own detectors over every file;
+ * read habits cannot be found by a regex, so it says what to search for instead.
+ */
+function printUses(values, profile) {
+  if (!values.habit || !values.option) throw new Error('uses needs --habit and --option (the old way, e.g. --habit vue.v-model --option prop-emit)');
+  const habit = profile?.habits.find((h) => h.id === values.habit);
+  const known = CATALOG[values.habit] ?? habit;
+  if (!known) throw new Error(`no habit ${values.habit} in the profile or the catalog`);
+  const option = known.options.find((o) => o.id === values.option);
+  if (!option) throw new Error(`--option: ${values.option} is not an option of ${values.habit} (options: ${known.options.map((o) => o.id).join(', ')})`);
+  const out = [];
+  const anchor = ANCHORS[values.habit]?.[values.option];
+  const hint = anchor ? `Also search the code yourself (Grep) for this pattern before you report, because the detector is a regex and can miss a file: ${anchor.source}` : 'Also search the code yourself (Grep) for how that way is written, because the detector is a regex and can miss a file.';
+  if (READ_IDS.has(values.habit)) {
+    out.push(`${values.habit} is a habit Claude reads, not one the scanner counts, so no file list here.`);
+    const examples = habit?.choice === values.option ? habit.evidence?.examples ?? [] : [];
+    if (examples.length) out.push(`The files it was read from, which showed "${option.label}": ${examples.join(', ')}.`);
+    out.push(`Read the files of the kind it lives in and find those that use "${option.label}". ${hint}`);
+  } else {
+    const scan = scanVue('.', { maxFiles: ALL_FILES, examplesPerOption: ALL_FILES });
+    const files = scan.habits.find((h) => h.id === values.habit)?.examples?.[values.option] ?? [];
+    out.push(files.length
+      ? `${files.length} file${files.length === 1 ? ' uses' : 's use'} "${option.label}", by the scanner's count over all ${scan.files.scanned} files:`
+      : `No file uses "${option.label}", by the scanner's count over all ${scan.files.scanned} files.`);
+    for (const f of files.slice(0, MAX_LISTED)) out.push(`- ${f}`);
+    if (files.length > MAX_LISTED) out.push(`- and ${files.length - MAX_LISTED} more`);
+    out.push('', hint);
+  }
+  out.push('', 'Tell the developer what you found, by path, in one or two lines, and offer to bring those files in line with the new rule. Say "no file" only when both this list and your own search found none. Change nothing unless they say yes.');
+  process.stdout.write(`${out.join('\n')}\n`);
 }
 
 /** The questions for one round of learn. Round 1 keeps a copy of the profile it started from. */
@@ -345,6 +391,7 @@ function main(argv) {
       feature: { type: 'string' },
       date: { type: 'string' }, // for reproducible output; defaults to today
       habit: { type: 'string' },
+      option: { type: 'string' },
       counts: { type: 'string' },
       examples: { type: 'string' },
       title: { type: 'string' },
@@ -405,6 +452,7 @@ function main(argv) {
   if (command === 'example') return setExample(values, existing, date);
   if (command === 'claude-md') return claudeMd(values, existing);
   if (command === 'frontier') return printFrontier(values, existing);
+  if (command === 'uses') return printUses(values, existing);
   if (command === 'excerpt') return printExcerpts(values, existing);
   if (command !== 'merge-scan' && command !== 'read') throw new Error(`unknown command "${command ?? ''}"\n\n${USAGE}`);
   let next;

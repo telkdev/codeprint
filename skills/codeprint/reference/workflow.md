@@ -270,7 +270,14 @@ Never ask a style question during `scan`, and never start another flow from it. 
 
    `value` is the option they want, which may be the one already guessed (that confirms it).
 4. Run `apply` and `render` as in step 7. A review answer is the strongest signal there is: it sets the habit straight away.
-5. Offer to bring the code written under the old guess in line with the correction. Do it only if they say yes.
+5. **Find the code written the old way before you say anything about it.** For each rule the review changed, `apply` prints the command:
+
+   ```bash
+   node "<skill>/scripts/profile.mjs" uses --profile .codeprint/profile.json --habit vue.v-model --option prop-emit
+   ```
+
+   It lists every file that shows the old option, by the scanner's detectors over all files, and gives a pattern to search for yourself with Grep (the detector is a regex and can miss a file). Also check the example files the profile lists for the old option. Then tell the developer what you found, by path ("`src/views/components/Pagination.vue` still uses a prop and an update emit"). Say that no code uses the old way only when both the list and your search found nothing. The guide run said "nothing in `src/` uses either pattern" while the repo's own `Pagination.vue` did.
+6. Offer to bring those files in line with the new rule. Change them only if the developer says yes; the review itself changes no source file.
 
 ## General habits
 

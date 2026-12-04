@@ -521,3 +521,29 @@ test('cli: show --stage and render --stage give the A and D lines when no scan a
   const render = execFileSync('node', [CLI, 'render', '--profile', profilePath, '--out', join(dir, 'conventions.md'), '--stage'], { encoding: 'utf8' });
   assert.match(render, /\nSay this line to the developer[^\n]*\nD · Remember — no questions this time; \d+ rules?( and \d+ tentative)? in \.codeprint\/conventions\.md\n$/);
 });
+
+test('cli: after a review changes a rule, apply says how to find the old code, and uses lists every file written the old way', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'codeprint-uses-'));
+  mkdirSync(join(dir, '.codeprint'));
+  mkdirSync(join(dir, 'src', 'views', 'components'), { recursive: true });
+  writeFileSync(join(dir, 'package.json'), JSON.stringify({ dependencies: { vue: '^3.4.0' } }));
+  // The guide run's miss: a named model (update:currentPage) in a shared component.
+  writeFileSync(join(dir, 'src', 'views', 'components', 'Pagination.vue'), '<template><el-pagination v-model:current-page="page" /></template>\n<script setup lang="ts">\nconst emits = defineEmits<{ (e: "update:currentPage", page: number): void }>();\n</script>\n');
+  writeFileSync(join(dir, 'src', 'Other.vue'), '<template><div /></template>\n<script setup lang="ts">\nconst model = defineModel<string>();\n</script>\n');
+  const profilePath = join(dir, '.codeprint', 'profile.json');
+  const learned = answered(mergeScan(null, { stack: 'vue', habits: [] }, DATE), { id: 'q1', habitId: 'vue.v-model', source: 'pick', value: 'prop-emit', label: 'modelValue prop + update event' }).profile;
+  writeFileSync(profilePath, JSON.stringify(learned));
+  writeFileSync(join(dir, 'answers.json'), JSON.stringify({ feature: 'Review', answers: [{ id: 'review-1', habitId: 'vue.v-model', source: 'review', value: 'define-model' }] }));
+  const run = (...args) => execFileSync('node', [CLI, ...args], { cwd: dir, encoding: 'utf8' });
+  const applied = run('apply', '--profile', '.codeprint/profile.json', '--answers', 'answers.json', '--write');
+  assert.match(applied, /Find it before you say anything about it: node <skill>\/scripts\/profile\.mjs uses --profile \.codeprint\/profile\.json --habit vue\.v-model --option prop-emit/);
+  const uses = run('uses', '--profile', '.codeprint/profile.json', '--habit', 'vue.v-model', '--option', 'prop-emit');
+  assert.match(uses, /^1 file uses "modelValue prop \+ update event", by the scanner's count over all 2 files:\n- src\/views\/components\/Pagination\.vue\n/);
+  assert.match(uses, /Also search the code yourself \(Grep\)/);
+  assert.match(uses, /Change nothing unless they say yes\./);
+  assert.match(run('uses', '--profile', '.codeprint/profile.json', '--habit', 'vue.v-model', '--option', 'define-model'), /^1 file uses "defineModel\(\)"/);
+  // A review that keeps the rule points at nothing.
+  writeFileSync(join(dir, 'keep.json'), JSON.stringify({ feature: 'Review', answers: [{ id: 'review-1', habitId: 'vue.v-model', source: 'review', value: 'define-model' }] }));
+  assert.doesNotMatch(run('apply', '--profile', '.codeprint/profile.json', '--answers', 'keep.json', '--write'), /profile\.mjs uses/);
+  assert.throws(() => execFileSync('node', [CLI, 'uses', '--profile', '.codeprint/profile.json', '--habit', 'vue.v-model', '--option', 'nope'], { cwd: dir, stdio: 'pipe' }), /not an option of vue\.v-model/);
+});

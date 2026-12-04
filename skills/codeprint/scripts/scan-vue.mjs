@@ -483,7 +483,7 @@ const count = (src, pattern) => (src.match(pattern) ?? []).length;
  * @param {{ path: string, src: string }[]} files  paths relative to the repo, with forward slashes
  * @param {object} stack  what readStack() found in package.json
  */
-export function scanFiles(files, stack) {
+export function scanFiles(files, stack, { examplesPerOption = EXAMPLES_PER_OPTION } = {}) {
   const habits = DETECTORS.map(({ id, title, options }) => ({
     id,
     title,
@@ -511,7 +511,7 @@ export function scanFiles(files, stack) {
       if (!applies) return;
       for (const option of detector.detect(file)) {
         habits[i].counts[option] += 1;
-        if (habits[i].examples[option].length < EXAMPLES_PER_OPTION) habits[i].examples[option].push(path);
+        if (habits[i].examples[option].length < examplesPerOption) habits[i].examples[option].push(path);
       }
     });
 
@@ -537,11 +537,11 @@ export function scanFiles(files, stack) {
 }
 
 /** Scan a repo on disk. Returns the JSON described in reference/profile-format.md. */
-export function scanVue(root, { maxFiles = DEFAULT_MAX_FILES } = {}) {
+export function scanVue(root, { maxFiles = DEFAULT_MAX_FILES, examplesPerOption = EXAMPLES_PER_OPTION } = {}) {
   const stack = readStack(root);
   const { found, truncated, of } = listFiles(root, maxFiles);
   const files = found.map((full) => ({ path: relative(root, full).split(sep).join('/'), src: readFileSync(full, 'utf8') }));
-  const { habits, signals, seen } = scanFiles(files, stack);
+  const { habits, signals, seen } = scanFiles(files, stack, { examplesPerOption });
 
   return {
     tool: 'codeprint scan-vue',

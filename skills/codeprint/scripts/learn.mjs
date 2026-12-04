@@ -212,7 +212,7 @@ export function learnable(profile, deps, catalog = {}) {
 // --- excerpts: real code from the developer's repo ----------------------------------
 
 // Where in a file a habit shows. One pattern per option, or one for the whole habit.
-const ANCHORS = {
+export const ANCHORS = {
   'vue.component-api': { 'script-setup': /<script\b[^>]*\bsetup\b/, 'define-component': /\bdefineComponent\s*\(/, 'options-api': /export\s+default\s*\{/ },
   'vue.script-lang': { ts: /<script\b[^>]*lang=["']ts/, js: /<script\b(?![^>]*lang=)[^>]*>/ },
   'vue.props-declaration': { 'type-based': /\bdefineProps\s*</, runtime: /\bdefineProps\s*\(\s*[{[]/ },
