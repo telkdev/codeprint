@@ -1546,7 +1546,12 @@ function basis(habit) {
   if (habit.status === 'consistent') {
     return `from your code, ${habit.evidence.counts[habit.choice] ?? 0} of ${exampleCount(habit)} files`;
   }
-  if (habit.status === 'confirmed') return lastAnswer(habit)?.direction ? 'confirmed by you for new code; existing code is mixed and stays as it is' : 'confirmed by you';
+  if (habit.status === 'confirmed') {
+    if (!lastAnswer(habit)?.direction) return 'confirmed by you';
+    // "Mixed" only when the code shows more than one way; a review of a habit with one old example is not mixed.
+    const shown = Object.values(habit.evidence.counts).filter((n) => n > 0).length;
+    return shown > 1 ? 'confirmed by you for new code; existing code is mixed and stays as it is' : 'confirmed by you for new code; existing code stays as it is';
+  }
   if (habit.status === 'split') return 'your code is mixed';
   return 'best guess, not confirmed';
 }

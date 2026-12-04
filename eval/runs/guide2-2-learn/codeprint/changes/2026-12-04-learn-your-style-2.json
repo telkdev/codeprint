@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-04",
+  "feature": "Learn your style",
+  "cap": 4,
+  "edits": [
+    {
+      "op": "replace",
+      "habitId": "vue.vfor-key",
+      "before": {
+        "status": "split",
+        "choice": "index",
+        "confidence": 0.28
+      },
+      "after": {
+        "status": "confirmed",
+        "choice": "id",
+        "confidence": 0.8
+      },
+      "reason": "chose \"The item's own id\" over the best guess \"The loop index\", for new code; existing code stays as it is",
+      "sourceAnswerId": "q1"
+    },
+    {
+      "op": "replace",
+      "habitId": "vue.v-model",
+      "before": {
+        "status": "silent",
+        "choice": "prop-emit",
+        "confidence": 0.2
+      },
+      "after": {
+        "status": "confirmed",
+        "choice": "prop-emit",
+        "confidence": 0.8
+      },
+      "reason": "chose \"modelValue prop + update event\" (the best guess)",
+      "sourceAnswerId": "q2"
+    }
+  ],
+  "learned": [
+    "Now sure: key v-for lists by a stable id from the item, never the index.",
+    "Now sure: support v-model with a modelValue prop and an update:modelValue emit."
+  ]
+}

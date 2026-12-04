@@ -1,0 +1,73 @@
+diff --git a/.codeprint/conventions.md b/.codeprint/conventions.md
+index 833a2f4..737715c 100644
+--- a/.codeprint/conventions.md
++++ b/.codeprint/conventions.md
+@@ -15,6 +15,18 @@ How code is written in this repo. Follow these.
+ - **Write components with <script setup>.** (from your code, 170 of 178 files; high confidence)
+   See `src/App.vue`.
+ 
++- **Logic stays in the component; a composable in src/hooks is for logic several components share.** (confirmed by you for new code; existing code is mixed and stays as it is; high confidence)
++  See `src/hooks/useDashboardsSession.ts`.
++
++- **A composable in src/hooks holds each piece of state in its own ref and returns them with its functions in a plain object.** (from your code, 5 of 5 files; medium confidence)
++  See `src/hooks/useTimeout.ts`.
++
++- **Declare emits with a TypeScript type: defineEmits<{ ... }>().** (confirmed by you for new code; existing code is mixed and stays as it is; high confidence)
++  See `src/components/DateCalendar.vue`.
++
++- **When a store action returns errors, the component shows them with ElMessage.error; there is no request interceptor that shows them for you.** (from your code, 8 of 8 files; high confidence)
++  See `src/views/dashboard/related/network-profiling/components/Tasks.vue`.
++
+ - **Fetch data in a store action; components read the store.** (from your code, 17 of 17 files; high confidence)
+   See `src/store/modules/alarm.ts`.
+ 
+@@ -24,6 +36,18 @@ How code is written in this repo. Follow these.
+ - **Put a component in its feature folder, next to the code it belongs with.** (from your code, 66 of 76 files; high confidence)
+   See `src/views/alarm/components/Line.vue`.
+ 
++- **Name event handlers for what they do, with no on or handle prefix (save, changeLayer).** (confirmed by you for new code; existing code is mixed and stays as it is; high confidence)
++  See `src/components/DateCalendar.vue`.
++
++- **Import across folders with the repo's path alias (such as @/), not ../ paths.** (confirmed by you for new code; existing code is mixed and stays as it is; high confidence)
++  See `src/components/Graph/Graph.vue`.
++
++- **Track a request with a boolean ref named loading, set true before the store action and false after.** (from your code, 8 of 8 files; high confidence)
++  See `src/views/dashboard/related/pprof/components/NewTask.vue`.
++
++- **Hold object state in ref(), not reactive().** (confirmed by you for new code; existing code is mixed and stays as it is; high confidence)
++  See `src/components/Graph/Graph.vue`.
++
+ - **Declare props with a runtime object: defineProps({ ... }).** (from your code, 80 of 94 files; high confidence)
+   See `src/components/DateCalendar.vue`.
+ 
+@@ -48,24 +72,17 @@ How code is written in this repo. Follow these.
+ - **Declare test cases with it('...').** (from your code, 30 of 30 files; high confidence)
+   See `src/__tests__/App.spec.ts`.
+ 
+-## Tentative
+-
+-Best guesses the developer has not confirmed. Follow them, but do not treat them as settled.
++- **Support v-model with a modelValue prop and an update:modelValue emit.** (confirmed by you; high confidence)
++  See `src/views/components/Pagination.vue`.
+ 
+-- **Declare emits as a list of event names: defineEmits([...]).** (your code is mixed; low confidence)
++- **Key v-for lists by a stable id from the item, never the index.** (confirmed by you for new code; existing code is mixed and stays as it is; high confidence)
+   See `src/components/DateCalendar.vue`.
+ 
+-- **Name event handlers for what they do, with no on or handle prefix (save, changeLayer).** (your code is mixed; low confidence)
+-  See `src/components/DateCalendar.vue`.
+-
+-- **Import across folders with the repo's path alias (such as @/), not ../ paths.** (your code is mixed; low confidence)
+-  See `src/components/Graph/Graph.vue`.
++## Tentative
+ 
+-- **Hold object state in ref(), not reactive().** (your code is mixed; low confidence)
+-  See `src/components/Graph/Graph.vue`.
++Best guesses the developer has not confirmed. Follow them, but do not treat them as settled.
+ 
+-- **Key v-for lists by index.** (your code is mixed; low confidence)
+-  See `src/components/DateCalendar.vue`.
++None yet.
+ 
+ ## Avoid
+ 

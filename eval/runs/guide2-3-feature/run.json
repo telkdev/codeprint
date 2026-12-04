@@ -1,0 +1,240 @@
+{
+  "real": "skywalking-booster-ui",
+  "repo": {
+    "url": "https://github.com/apache/skywalking-booster-ui",
+    "commit": "2d2eeb4da79a96d356bd4bd0e7c44d61a850b5a5",
+    "licence": "Apache-2.0"
+  },
+  "stack": {
+    "vue": "^3.2.45",
+    "typescript": true,
+    "pinia": true,
+    "vuex": false,
+    "utilityCss": false,
+    "autoImports": true,
+    "vitest": true
+  },
+  "handWritten": false,
+  "prompt": "/codeprint:codeprint On the Alarm page, add saved searches: a Save button in the header keeps the current layer and keyword under a name (in the alarm store, persisted to localStorage), saved searches show as chips under the header, clicking a chip applies it and runs the query, and each chip has an x to remove it. Add a unit test for the chips component.",
+  "model": "default",
+  "date": "2026-12-04",
+  "claudeVersion": "2.1.336",
+  "answersFile": "eval/answers/guide-feature-skywalking-booster-ui.json",
+  "allowedTools": "Read,Edit,Write,Glob,Grep,Skill,Bash(node:*),Bash(npm:*),Bash(npx:*),Bash(pnpm:*),Bash(git:*),Bash(ls:*),Bash(mkdir:*),Bash(cat:*),Bash(cp:*)",
+  "permissionMode": "acceptEdits",
+  "profile": "profile-before.json",
+  "confirmed": {},
+  "checks": {
+    "exitCode": 0,
+    "timedOut": false,
+    "batchValid": null,
+    "questions": 0,
+    "learnRounds": 0,
+    "guessed": null,
+    "typecheck": {
+      "ok": true,
+      "command": "npx vue-tsc --noEmit -p tsconfig.vitest.json --composite false",
+      "tail": ""
+    },
+    "lint": {
+      "ok": true,
+      "command": "npx eslint . --ext .vue,.js,.jsx,.cjs,.mjs,.ts,.tsx,.cts,.mts --ignore-path .gitignore",
+      "tail": ""
+    },
+    "test": {
+      "ok": true,
+      "command": "npx vitest run --environment jsdom --root src/",
+      "tail": " \u001b[32m✓\u001b[39m utils/__tests__/debounce.spec.ts \u001b[2m(\u001b[22m\u001b[2m5 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 10\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m router/__tests__/guards.spec.ts \u001b[2m(\u001b[22m\u001b[2m17 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 9\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m hooks/__tests__/useEventListener.spec.ts \u001b[2m(\u001b[22m\u001b[2m5 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 20\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m router/__tests__/constants.spec.ts \u001b[2m(\u001b[22m\u001b[2m22 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 8\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m hooks/__tests__/useAssociateProcessor.spec.ts \u001b[2m(\u001b[22m\u001b[2m13 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 8\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m hooks/__tests__/useDuration.spec.ts \u001b[2m(\u001b[22m\u001b[2m8 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 6\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m hooks/__tests__/useSnapshot.spec.ts \u001b[2m(\u001b[22m\u001b[2m10 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 5\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m utils/__tests__/dateFormat.spec.ts \u001b[2m(\u001b[22m\u001b[2m16 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 8\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m utils/__tests__/is.spec.ts \u001b[2m(\u001b[22m\u001b[2m31 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 11\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m router/__tests__/trace.spec.ts \u001b[2m(\u001b[22m\u001b[2m3 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 5\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m31 passed\u001b[39m\u001b[22m\u001b[90m (31)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m603 passed\u001b[39m\u001b[22m\u001b[2m | \u001b[22m\u001b[33m1 skipped\u001b[39m\u001b[90m (604)\u001b[39m\n\u001b[2m   Start at \u001b[22m 12:10:09\n\u001b[2m   Duration \u001b[22m 17.10s\u001b[2m (transform 2.91s, setup 18.27s, import 2.86s, tests 6.25s, environment 17.78s)\u001b[22m"
+    },
+    "profileWritten": true,
+    "conventionsWritten": true,
+    "changesFiles": [
+      "2026-12-04-learn-your-style-2.json",
+      "2026-12-04-learn-your-style.json"
+    ],
+    "claudeMdChanged": false,
+    "claudeMdImport": "unasked"
+  },
+  "stats": {
+    "turns": 38,
+    "costUsd": 1.102744,
+    "durationSeconds": 156,
+    "usage": {
+      "input": 52,
+      "output": 12655,
+      "cacheRead": 1917980,
+      "cacheWrite": 58230
+    },
+    "resultSubtype": "success",
+    "isError": false
+  },
+  "skillListed": true,
+  "permissionDenials": [
+    {
+      "tool": "Bash",
+      "input": "{\"command\":\"python3 - <<'EOF'\\np=\\\"src/store/modules/alarm.ts\\\"\\ns=open(p).read()\\ns=s.replace(\\\"\\\"\\\"const { getDurationTime } = useDuration();\\n\\ninterface AlarmState {\\n  loading: boolean;\\n  alarms: Alarm[];\\n  total: number;\\n}\\n\\\"\\\"\\\",\\\"\\\"\\\"const { getDurationTime } = useDuration();\\nconst Save"
+    }
+  ],
+  "toolErrors": [
+    "This command requires approval"
+  ],
+  "toolUses": [
+    {
+      "tool": "Read",
+      "detail": "<plugin>/skills/codeprint/reference/workflow.md"
+    },
+    {
+      "tool": "Bash",
+      "detail": "ls .codeprint; cat package.json | head -60; ls src/views/alarm src/views/alarm/*; cat src/store/modules/alarm.ts"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" show --profile .codeprint/profile.json --stage"
+    },
+    {
+      "tool": "Read",
+      "detail": "<repo>/src/views/alarm/Header.vue"
+    },
+    {
+      "tool": "Read",
+      "detail": "<repo>/src/views/Alarm.vue"
+    },
+    {
+      "tool": "Bash",
+      "detail": "find src -name \"*.spec.ts\" | head -30; ls src/locales/lang; grep -n \"runQuery\\|searchKeyword\" src/locales/lang/*.ts; grep -rn \"localStorage\" src --include=*.ts --include=*.vue | head"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" open --profile .codeprint/profile.json --files src/store/modules/alarm.ts,src/views/alarm/components/SavedSearches.vue,src/views/alarm/Header.vue,src/views/alarm/components/__tests__/SavedSearches.spec.ts --feature \"On the Alarm page, "
+    },
+    {
+      "tool": "Bash",
+      "detail": "grep -n \"template-conditions\" -A 25 <plugin>/skills/codeprint/stacks/vue.md | head -50"
+    },
+    {
+      "tool": "Bash",
+      "detail": "grep -rnoE 'v-(if|show)=\"[^\"]*\"' src/views/alarm src/views/dashboard/related/pprof/components src/views/dashboard/related/network-profiling/components src/views/components src/components/Selector.vue src/components/DateCalendar.vue | head -60"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" read --profile .codeprint/profile.json --habit vue.template-conditions --counts inline=7,computed=0 --rule \"Write template conditions inline in v-if and v-show, including comparisons and combined checks.\" --examples src/views/alarm/Con"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" open --profile .codeprint/profile.json --files src/store/modules/alarm.ts,src/views/alarm/components/SavedSearches.vue,src/views/alarm/Header.vue,src/views/alarm/components/__tests__/SavedSearches.spec.ts --feature \"On the Alarm page, "
+    },
+    {
+      "tool": "Bash",
+      "detail": "cat src/components/__tests__/Tags.spec.ts | head -80; sed -n 15,80p src/views/components/Pagination.vue; grep -rn \"ElMessageBox\" src --include=*.vue | head -5; grep -n \"^  save\\b\\|^  save:\\|  name:\\|  delete:\\|  remove:\" src/locales/lang/en.ts | head"
+    },
+    {
+      "tool": "Bash",
+      "detail": "grep -n \"setupFiles\\|globals\" vite.config.ts vitest.config.* 2>/dev/null; ls src/test* src/__tests__ 2>/dev/null; sed -n 530,560p src/views/dashboard/List.vue; grep -n \"useI18n\\|i18n\" src/components/__tests__/*.ts | head"
+    },
+    {
+      "tool": "Bash",
+      "detail": "cat src/test/setup.ts | sed -n 17,200p | head -80; sed -n 20,40p src/components/__tests__/DateCalendar.spec.ts; ls src/test/utils"
+    },
+    {
+      "tool": "Bash",
+      "detail": "python3 - <<'EOF'\np=\"src/store/modules/alarm.ts\"\ns=open(p).read()\ns=s.replace(\"\"\"const { getDurationTime } = useDuration();\n\ninterface AlarmState {\n  loading: boolean;\n  alarms: Alarm[];\n  total: number;\n}\n\"\"\",\"\"\"const { getDurationTime } = useDuration();\nconst SavedSearchesKey = \"alarm-saved-search"
+    },
+    {
+      "tool": "Read",
+      "detail": "<repo>/src/store/modules/alarm.ts"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/store/modules/alarm.ts"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/src/views/alarm/components/SavedSearches.vue"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/views/alarm/Header.vue"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/views/alarm/Header.vue"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/views/alarm/Header.vue"
+    },
+    {
+      "tool": "Bash",
+      "detail": "grep -n \"^  cancel:\\|^  save:\\|  runQuery\" src/locales/lang/*.ts"
+    },
+    {
+      "tool": "Read",
+      "detail": "<repo>/src/locales/lang/en.ts"
+    },
+    {
+      "tool": "Read",
+      "detail": "<repo>/src/locales/lang/es.ts"
+    },
+    {
+      "tool": "Read",
+      "detail": "<repo>/src/locales/lang/zh.ts"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/locales/lang/en.ts"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/locales/lang/es.ts"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/locales/lang/zh.ts"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/src/views/alarm/components/__tests__/SavedSearches.spec.ts"
+    },
+    {
+      "tool": "Bash",
+      "detail": "npx vitest run --environment jsdom src/views/alarm 2>&1 | tail -20"
+    },
+    {
+      "tool": "Bash",
+      "detail": "npm run type-check 2>&1 | tail -15; npx eslint --ext .vue,.ts src/views/alarm src/store/modules/alarm.ts src/locales/lang 2>&1 | tail -15; npx vitest run --environment jsdom --root src/ 2>&1 | tail -6"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/views/alarm/Header.vue"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/views/alarm/Header.vue"
+    },
+    {
+      "tool": "Edit",
+      "detail": "<repo>/src/views/alarm/Header.vue"
+    },
+    {
+      "tool": "Bash",
+      "detail": "npm run type-check 2>&1 | tail -8; npx eslint --ext .vue,.ts src/views/alarm src/store/modules/alarm.ts src/locales/lang && echo LINT_OK; git status --short"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" render --profile .codeprint/profile.json --out .codeprint/conventions.md --stage"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" claude-md --profile .codeprint/profile.json; grep -n \"saveSearch\\|SavedSearches \\|function applySearch\\|import { ref\" src/views/alarm/Header.vue src/store/modules/alarm.ts"
+    }
+  ],
+  "stageLines": [
+    "A · Read — using what I learned on 2026-12-04: 24 settled (17 from your code, 7 you confirmed), 0 mixed, 0 with too few examples",
+    "B · Ask — nothing to ask: your code already answers everything this feature touches",
+    "C · Build — 2 files added, 5 changed; lint, type check and 603 tests pass",
+    "D · Remember — no questions this time; 25 rules in .codeprint/conventions.md"
+  ],
+  "stagesSaid": "ABCD",
+  "openedCodeprint": 7,
+  "note": ""
+}

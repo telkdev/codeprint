@@ -1,0 +1,13 @@
+{
+  "feature": "Review",
+  "answers": [
+    {
+      "id": "review-1",
+      "habitId": "vue.v-model",
+      "source": "review",
+      "value": "define-model",
+      "label": "defineModel() in new components",
+      "direction": true
+    }
+  ]
+}

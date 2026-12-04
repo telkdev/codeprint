@@ -1,0 +1,94 @@
+{
+  "date": "2026-12-04",
+  "feature": "Learn your style",
+  "cap": 7,
+  "edits": [
+    {
+      "op": "replace",
+      "habitId": "vue.composable-extraction",
+      "before": {
+        "status": "split",
+        "choice": "inline",
+        "confidence": 0.38
+      },
+      "after": {
+        "status": "confirmed",
+        "choice": "inline",
+        "confidence": 0.8
+      },
+      "reason": "chose \"Inline until a second component needs it\" (the best guess), for new code; existing code stays as it is",
+      "sourceAnswerId": "q1"
+    },
+    {
+      "op": "replace",
+      "habitId": "vue.object-state",
+      "before": {
+        "status": "split",
+        "choice": "ref",
+        "confidence": 0.29
+      },
+      "after": {
+        "status": "confirmed",
+        "choice": "ref",
+        "confidence": 0.8
+      },
+      "reason": "chose \"ref() for objects too\" (the best guess), for new code; existing code stays as it is",
+      "sourceAnswerId": "q2"
+    },
+    {
+      "op": "replace",
+      "habitId": "vue.emits-declaration",
+      "before": {
+        "status": "split",
+        "choice": "runtime",
+        "confidence": 0.4
+      },
+      "after": {
+        "status": "confirmed",
+        "choice": "typed",
+        "confidence": 0.8
+      },
+      "reason": "chose \"Emits typed with a TypeScript type\" over the best guess \"Emits as a list of names\", for new code; existing code stays as it is",
+      "sourceAnswerId": "q3"
+    },
+    {
+      "op": "replace",
+      "habitId": "vue.handler-naming",
+      "before": {
+        "status": "split",
+        "choice": "verb",
+        "confidence": 0.41
+      },
+      "after": {
+        "status": "confirmed",
+        "choice": "verb",
+        "confidence": 0.8
+      },
+      "reason": "chose \"Plain verb names\" (the best guess), for new code; existing code stays as it is",
+      "sourceAnswerId": "q4"
+    },
+    {
+      "op": "replace",
+      "habitId": "vue.import-style",
+      "before": {
+        "status": "split",
+        "choice": "alias",
+        "confidence": 0.37
+      },
+      "after": {
+        "status": "confirmed",
+        "choice": "alias",
+        "confidence": 0.8
+      },
+      "reason": "chose \"Alias imports (@/...)\" (the best guess), for new code; existing code stays as it is",
+      "sourceAnswerId": "q5"
+    }
+  ],
+  "learned": [
+    "Now sure: logic stays in the component; a composable in src/hooks is for logic several components share.",
+    "Now sure: hold object state in ref(), not reactive().",
+    "Now sure: declare emits with a TypeScript type: defineEmits<{ ... }>().",
+    "Now sure: name event handlers for what they do, with no on or handle prefix (save, changeLayer).",
+    "Now sure: import across folders with the repo's path alias (such as @/), not ../ paths."
+  ]
+}

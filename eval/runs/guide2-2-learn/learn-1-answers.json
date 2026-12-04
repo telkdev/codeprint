@@ -1,0 +1,90 @@
+{
+  "feature": "Learn your style",
+  "mode": "learn",
+  "round": 1,
+  "status": "submitted",
+  "elapsedSeconds": 0,
+  "answers": [
+    {
+      "id": "q1",
+      "habitId": "vue.composable-extraction",
+      "trait": "when logic moves into a composable",
+      "kind": "pick",
+      "direction": true,
+      "source": "pick",
+      "choice": 0,
+      "value": "inline",
+      "label": "Inline in the component",
+      "guess": {
+        "choice": 0,
+        "value": "inline",
+        "label": "Inline in the component"
+      }
+    },
+    {
+      "id": "q2",
+      "habitId": "vue.object-state",
+      "trait": "holding object state",
+      "kind": "pick",
+      "direction": true,
+      "source": "pick",
+      "choice": 0,
+      "value": "ref",
+      "label": "ref() for objects too",
+      "guess": {
+        "choice": 0,
+        "value": "ref",
+        "label": "ref() for objects too"
+      }
+    },
+    {
+      "id": "q3",
+      "habitId": "vue.emits-declaration",
+      "trait": "declaring emits",
+      "kind": "pick",
+      "direction": true,
+      "source": "pick",
+      "choice": 1,
+      "value": "typed",
+      "label": "Typed with a TypeScript type",
+      "guess": {
+        "choice": 0,
+        "value": "runtime",
+        "label": "A list of names"
+      }
+    },
+    {
+      "id": "q4",
+      "habitId": "vue.handler-naming",
+      "trait": "naming event handlers",
+      "kind": "pick",
+      "direction": true,
+      "source": "pick",
+      "choice": 0,
+      "value": "verb",
+      "label": "Plain verb names",
+      "guess": {
+        "choice": 0,
+        "value": "verb",
+        "label": "Plain verb names"
+      }
+    },
+    {
+      "id": "q5",
+      "habitId": "vue.import-style",
+      "trait": "importing across folders",
+      "kind": "pick",
+      "direction": true,
+      "source": "pick",
+      "choice": 0,
+      "value": "alias",
+      "label": "Alias imports (@/...)",
+      "guess": {
+        "choice": 0,
+        "value": "alias",
+        "label": "Alias imports (@/...)"
+      }
+    }
+  ],
+  "guessed": []
+}

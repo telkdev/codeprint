@@ -5,6 +5,7 @@
 //   node eval/ww.mjs run --learned <work dir of ww-learn> --condition with --task ww-1 --rep 1
 //   node eval/ww.mjs                 the report: per condition and habit, from eval/runs/ww-*
 //   node eval/ww.mjs --json          the same as JSON
+//   --round ww2                      a later round (0.5.2): runs ww2-*, graded against ww2-learn
 //
 // `run` calls e2e.mjs with the condition's flags. The report grades every run against the
 // frozen learned profile (eval/runs/ww-learn/codeprint/profile.json), whatever its condition,
@@ -21,13 +22,19 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'));
 const design = readJson(join(HERE, 'ww', 'design.json'));
 const CONDITIONS = Object.keys(design.conditions);
-const LEARNED_PROFILE = '../ww-learn/codeprint/profile.json';
+const ROUNDS = ['ww', 'ww2'];
+const checkRound = (round) => {
+  if (!ROUNDS.includes(round)) throw new Error(`--round must be one of ${ROUNDS.join(', ')}`);
+  return round;
+};
 
 /** The e2e.mjs arguments for one run. */
-export function runArgs({ learned, condition, task, rep, work = '/tmp/claude-0/ww' }) {
+export function runArgs({ learned, condition, task, rep, work = '/tmp/claude-0/ww', round = 'ww' }) {
+  checkRound(round);
+  const LEARNED_PROFILE = `../${round}-learn/codeprint/profile.json`;
   if (!CONDITIONS.includes(condition)) throw new Error(`--condition must be one of ${CONDITIONS.join(', ')}`);
   if (!design.tasks[task]) throw new Error(`--task must be one of ${Object.keys(design.tasks).join(', ')}`);
-  const name = `ww-${task.replace(/^ww-/, '')}-${condition}-${rep}`;
+  const name = `${round}-${task.replace(/^ww-/, '')}-${condition}-${rep}`;
   const extra = { condition, wwTask: task, repeat: Number(rep), profile: LEARNED_PROFILE, readChecks: true };
   return [
     join(HERE, 'e2e.mjs'), '--real', design.real, '--from', learned, '--share-modules', '--plain', '--probe',
@@ -64,12 +71,13 @@ export function gradeWw(dir, profile) {
   };
 }
 
-export function wwReport(root = HERE) {
+export function wwReport(root = HERE, round = 'ww') {
+  checkRound(round);
   const runsDir = join(root, 'runs');
-  const learnDir = join(runsDir, 'ww-learn');
+  const learnDir = join(runsDir, `${round}-learn`);
   if (!existsSync(join(learnDir, 'codeprint', 'profile.json'))) return null;
   const profile = readJson(join(learnDir, 'codeprint', 'profile.json'));
-  const runs = readdirSync(runsDir).filter((n) => /^ww-\d/.test(n)).sort().map((n) => gradeWw(join(runsDir, n), profile));
+  const runs = readdirSync(runsDir).filter((n) => n.startsWith(`${round}-`) && /^\d/.test(n.slice(round.length + 1))).sort().map((n) => gradeWw(join(runsDir, n), profile));
   const against = Object.entries(design.habits).filter(([, h]) => h.class === 'against').map(([id]) => id);
   const cell = (list, ids) => {
     const shown = list.flatMap((r) => ids.map((id) => r.verdicts[id])).filter((v) => v === 'yes' || v === 'no');
@@ -119,14 +127,15 @@ export function formatReport(result) {
 
 function main(argv) {
   if (argv[0] === 'run') {
-    const { values } = parseArgs({ args: argv.slice(1), options: { learned: { type: 'string' }, condition: { type: 'string' }, task: { type: 'string' }, rep: { type: 'string' }, work: { type: 'string' } } });
+    const { values } = parseArgs({ args: argv.slice(1), options: { learned: { type: 'string' }, condition: { type: 'string' }, task: { type: 'string' }, rep: { type: 'string' }, work: { type: 'string' }, round: { type: 'string' } } });
     if (!values.learned || !values.condition || !values.task || !values.rep) throw new Error('run needs --learned, --condition, --task and --rep');
     const run = spawnSync(process.execPath, runArgs(values), { stdio: 'inherit' });
     process.exitCode = run.status ?? 1;
     return;
   }
-  const result = wwReport();
-  process.stdout.write(argv.includes('--json') ? `${JSON.stringify(result, null, 2)}\n` : formatReport(result));
+  const { values } = parseArgs({ args: argv, options: { json: { type: 'boolean', default: false }, round: { type: 'string', default: 'ww' } } });
+  const result = wwReport(HERE, values.round);
+  process.stdout.write(values.json ? `${JSON.stringify(result, null, 2)}\n` : formatReport(result));
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

@@ -1,0 +1,145 @@
+{
+  "feature": "Learn your style",
+  "mode": "learn",
+  "round": 1,
+  "questions": [
+    {
+      "id": "q1",
+      "habitId": "vue.composable-extraction",
+      "direction": true,
+      "excerptFrom": "src/hooks/useSnapshot.ts:19-36",
+      "title": "New logic stays in the component until a second component needs it; existing code stays as it is?",
+      "why": "Your code does both: 6 composables in src/hooks are shared by several components, 2 (useSnapshot, useAssociateProcessor) serve a single component.",
+      "affects": "Decides whether new logic used by one component gets its own useX file. Nothing that exists is changed.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "Inline in the component",
+          "value": "inline",
+          "lang": "vue",
+          "code": "<17 lines, not kept>",
+          "note": "A composable is made once a second component needs the same logic."
+        },
+        {
+          "label": "Its own useX composable straight away",
+          "value": "extract",
+          "lang": "ts",
+          "code": "<19 lines, not kept>"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "when logic moves into a composable"
+    },
+    {
+      "id": "q2",
+      "habitId": "vue.object-state",
+      "direction": true,
+      "excerptFrom": "src/components/Graph/Graph.vue:128-143",
+      "title": "New code holds object state in ref(), not reactive(); existing code stays as it is?",
+      "why": "Your code does both: 20 files hold objects in ref(), 15 use reactive(). Graph.vue even mixes them (traceOptions is a ref, menuPos is reactive).",
+      "affects": "Decides how new components hold objects, and whether reads need .value. Nothing that exists is changed.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "ref() for objects too",
+          "value": "ref",
+          "lang": "ts",
+          "code": "<18 lines, not kept>"
+        },
+        {
+          "label": "reactive() for objects",
+          "value": "reactive",
+          "lang": "ts",
+          "code": "<18 lines, not kept>"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "holding object state"
+    },
+    {
+      "id": "q3",
+      "habitId": "vue.emits-declaration",
+      "direction": true,
+      "excerptFrom": "src/components/SelectSingle.vue:42-62",
+      "title": "New components declare emits as a list of names, defineEmits([...]); existing code stays as it is?",
+      "why": "Your code does both: 38 components list event names, 9 (Pagination.vue, the trace D3Graph) type them.",
+      "affects": "Decides how new components declare the events they emit. Nothing that exists is changed.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "A list of names",
+          "value": "runtime",
+          "lang": "ts",
+          "code": "<18 lines, not kept>"
+        },
+        {
+          "label": "Typed with a TypeScript type",
+          "value": "typed",
+          "lang": "ts",
+          "code": "<20 lines, not kept>"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "declaring emits"
+    },
+    {
+      "id": "q4",
+      "habitId": "vue.handler-naming",
+      "direction": true,
+      "excerptFrom": "src/components/SelectSingle.vue:59-72",
+      "title": "New code names handlers for what they do (select, hide), with no on or handle prefix; existing code stays as it is?",
+      "why": "Your code does all three: 129 files use plain verbs, 28 use handleX (SelectSingle.vue), 2 use onX (New.vue).",
+      "affects": "Decides how new event handlers are named. Nothing that exists is changed.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "Plain verb names",
+          "value": "verb",
+          "lang": "ts",
+          "code": "<14 lines, not kept>"
+        },
+        {
+          "label": "handleSomething",
+          "value": "handle",
+          "lang": "ts",
+          "code": "<14 lines, not kept>"
+        },
+        {
+          "label": "onSomething",
+          "value": "on",
+          "lang": "ts",
+          "code": "<14 lines, not kept>"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "naming event handlers"
+    },
+    {
+      "id": "q5",
+      "habitId": "vue.import-style",
+      "direction": true,
+      "excerptFrom": "src/components/Graph/Graph.vue:53-64",
+      "title": "New code imports across folders with @/, and ./ only for files in the same folder; existing code stays as it is?",
+      "why": "Your code does both: 199 files use @/ imports, 72 use ../ paths (mostly under src/graphql).",
+      "affects": "Decides how new files import from other folders. Nothing that exists is changed.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "Alias imports (@/...)",
+          "value": "alias",
+          "lang": "ts",
+          "code": "<11 lines, not kept>"
+        },
+        {
+          "label": "Relative imports (../...)",
+          "value": "relative",
+          "lang": "ts",
+          "code": "<11 lines, not kept>"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "importing across folders"
+    }
+  ],
+  "redacted": "option code is an excerpt of the project's source and is not kept; the grader checks everything else"
+}

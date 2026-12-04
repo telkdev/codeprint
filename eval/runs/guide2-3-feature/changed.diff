@@ -1,0 +1,116 @@
+diff --git a/src/locales/lang/en.ts b/src/locales/lang/en.ts
+index f5006ff..9276760 100644
+--- a/src/locales/lang/en.ts
++++ b/src/locales/lang/en.ts
+@@ -421,0 +422,2 @@ const msg = {
++  savedSearchName: "Name this search",
++  savedSearchNameRequired: "Please enter a name",
+diff --git a/src/locales/lang/es.ts b/src/locales/lang/es.ts
+index b7ccca1..7effaf7 100644
+--- a/src/locales/lang/es.ts
++++ b/src/locales/lang/es.ts
+@@ -421,0 +422,2 @@ const msg = {
++  savedSearchName: "Nombre de esta búsqueda",
++  savedSearchNameRequired: "Introduzca un nombre",
+diff --git a/src/locales/lang/zh.ts b/src/locales/lang/zh.ts
+index c7300bb..9e324a7 100644
+--- a/src/locales/lang/zh.ts
++++ b/src/locales/lang/zh.ts
+@@ -417,0 +418,2 @@ const msg = {
++  savedSearchName: "为此搜索命名",
++  savedSearchNameRequired: "请输入名称",
+diff --git a/src/store/modules/alarm.ts b/src/store/modules/alarm.ts
+index cd3c84b..2aee925 100644
+--- a/src/store/modules/alarm.ts
++++ b/src/store/modules/alarm.ts
+@@ -23,0 +24,8 @@ const { getDurationTime } = useDuration();
++const SavedSearchesKey = "alarm-saved-searches";
++
++export interface AlarmSavedSearch {
++  id: string;
++  name: string;
++  layer: string;
++  keyword: string;
++}
+@@ -28,0 +37,10 @@ interface AlarmState {
++  savedSearches: AlarmSavedSearch[];
++}
++
++function readSavedSearches(): AlarmSavedSearch[] {
++  try {
++    const list = JSON.parse(localStorage.getItem(SavedSearchesKey) || "[]");
++    return Array.isArray(list) ? list : [];
++  } catch {
++    return [];
++  }
+@@ -36,0 +55 @@ export const alarmStore = defineStore({
++    savedSearches: readSavedSearches(),
+@@ -38,0 +58,9 @@ export const alarmStore = defineStore({
++    saveSearch(search: Omit<AlarmSavedSearch, "id">) {
++      const others = this.savedSearches.filter((d: AlarmSavedSearch) => d.name !== search.name);
++      this.savedSearches = [...others, { ...search, id: `${Date.now()}` }];
++      localStorage.setItem(SavedSearchesKey, JSON.stringify(this.savedSearches));
++    },
++    removeSavedSearch(id: string) {
++      this.savedSearches = this.savedSearches.filter((d: AlarmSavedSearch) => d.id !== id);
++      localStorage.setItem(SavedSearchesKey, JSON.stringify(this.savedSearches));
++    },
+diff --git a/src/views/alarm/Header.vue b/src/views/alarm/Header.vue
+index 8f1cb0e..c846bdd 100644
+--- a/src/views/alarm/Header.vue
++++ b/src/views/alarm/Header.vue
+@@ -54,3 +54,8 @@ limitations under the License. -->
+-      <el-button size="small" type="primary" @click="refreshAlarms({ pageNum: 1 })">
+-        {{ t("runQuery") }}
+-      </el-button>
++      <div>
++        <el-button size="small" @click="saveSearch">
++          {{ t("save") }}
++        </el-button>
++        <el-button size="small" type="primary" @click="refreshAlarms({ pageNum: 1 })">
++          {{ t("runQuery") }}
++        </el-button>
++      </div>
+@@ -57,0 +63,6 @@ limitations under the License. -->
++    <SavedSearches
++      v-if="alarmStore.savedSearches.length"
++      :searches="alarmStore.savedSearches"
++      @apply="applySearch"
++      @remove="removeSearch"
++    />
+@@ -63 +74,2 @@ limitations under the License. -->
+-  import { ElMessage } from "element-plus";
++  import { ElMessage, ElMessageBox } from "element-plus";
++  import type { MessageBoxInputData } from "element-plus";
+@@ -65,0 +78 @@ limitations under the License. -->
++  import SavedSearches from "@/views/alarm/components/SavedSearches.vue";
+@@ -68,0 +82 @@ limitations under the License. -->
++  import type { AlarmSavedSearch } from "@/store/modules/alarm";
+@@ -127,0 +142,27 @@ limitations under the License. -->
++  async function saveSearch() {
++    let name = "";
++    try {
++      const res = (await ElMessageBox.prompt(t("savedSearchName"), t("save"), {
++        confirmButtonText: t("save"),
++        cancelButtonText: t("cancel"),
++        inputPattern: /\S+/,
++        inputErrorMessage: t("savedSearchNameRequired"),
++      })) as MessageBoxInputData;
++      name = res.value.trim();
++    } catch {
++      return;
++    }
++    alarmStore.saveSearch({ name, layer: entity.value, keyword: keyword.value });
++  }
++
++  function applySearch(search: AlarmSavedSearch) {
++    entity.value = search.layer;
++    keyword.value = search.keyword;
++    pageNum.value = 1;
++    refreshAlarms({ pageNum: 1 });
++  }
++
++  function removeSearch(search: AlarmSavedSearch) {
++    alarmStore.removeSavedSearch(search.id);
++  }
++

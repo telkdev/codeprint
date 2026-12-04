@@ -547,3 +547,11 @@ test('cli: after a review changes a rule, apply says how to find the old code, a
   assert.doesNotMatch(run('apply', '--profile', '.codeprint/profile.json', '--answers', 'keep.json', '--write'), /profile\.mjs uses/);
   assert.throws(() => execFileSync('node', [CLI, 'uses', '--profile', '.codeprint/profile.json', '--habit', 'vue.v-model', '--option', 'nope'], { cwd: dir, stdio: 'pipe' }), /not an option of vue\.v-model/);
 });
+
+test('a rule for new code says "mixed" only when the code shows more than one way', () => {
+  // The 0.5.2 guide review marked its v-model correction as for new code; the repo had one file, the other way.
+  const oneWay = answered(profileOf({ a: 1, b: 0 }), answer('review', 'b', { direction: true })).profile;
+  assert.match(renderConventions(oneWay), /\*\*Do it way B\.\*\* \(confirmed by you for new code; existing code stays as it is; high confidence\)/);
+  const mixed = answered(profileOf({ a: 3, b: 3 }), answer('pick', 'b', { direction: true })).profile;
+  assert.match(renderConventions(mixed), /\(confirmed by you for new code; existing code is mixed and stays as it is;/);
+});

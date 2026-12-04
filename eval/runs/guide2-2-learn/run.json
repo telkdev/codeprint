@@ -1,0 +1,296 @@
+{
+  "real": "skywalking-booster-ui",
+  "repo": {
+    "url": "https://github.com/apache/skywalking-booster-ui",
+    "commit": "2d2eeb4da79a96d356bd4bd0e7c44d61a850b5a5",
+    "licence": "Apache-2.0"
+  },
+  "stack": {
+    "vue": "^3.2.45",
+    "typescript": true,
+    "pinia": true,
+    "vuex": false,
+    "utilityCss": false,
+    "autoImports": true,
+    "vitest": true
+  },
+  "handWritten": false,
+  "prompt": "/codeprint:codeprint learn",
+  "claudeMd": "import",
+  "model": "default",
+  "date": "2026-12-04",
+  "claudeVersion": "2.1.336",
+  "answersFile": "eval/answers/guide-learn-skywalking-booster-ui.json",
+  "allowedTools": "Read,Edit,Write,Glob,Grep,Skill,Bash(node:*),Bash(npm:*),Bash(npx:*),Bash(pnpm:*),Bash(git:*),Bash(ls:*),Bash(mkdir:*),Bash(cat:*),Bash(cp:*)",
+  "permissionMode": "acceptEdits",
+  "profile": "profile-before.json",
+  "confirmed": {},
+  "checks": {
+    "exitCode": 0,
+    "timedOut": false,
+    "batchValid": null,
+    "questions": 0,
+    "learnRounds": 2,
+    "guessed": null,
+    "typecheck": null,
+    "lint": null,
+    "test": null,
+    "profileWritten": true,
+    "conventionsWritten": true,
+    "changesFiles": [
+      "2026-12-04-learn-your-style-2.json",
+      "2026-12-04-learn-your-style.json"
+    ],
+    "claudeMdChanged": false,
+    "claudeMdImport": "unasked"
+  },
+  "stats": {
+    "turns": 52,
+    "costUsd": 1.3851733999999998,
+    "durationSeconds": 140,
+    "usage": {
+      "input": 58,
+      "output": 16725,
+      "cacheRead": 2270327,
+      "cacheWrite": 74547
+    },
+    "resultSubtype": "success",
+    "isError": false
+  },
+  "skillListed": true,
+  "permissionDenials": [
+    {
+      "tool": "Bash",
+      "input": "{\"command\":\"for f in src/hooks/use*.ts; do echo \\\"== $f\\\"; grep -nE \\\"^\\\\s*(const|let) \\\\w+ = (ref|reactive|computed)|return \\\\{|reactive\\\\(\\\" $f | head -8; done\",\"description\":\"Show how each composable holds and returns state\"}"
+    },
+    {
+      "tool": "Bash",
+      "input": "{\"command\":\"wc -l $(git ls-files 'src/**/*.vue') | sort -n | tail -8\",\"description\":\"List the largest Vue components\"}"
+    }
+  ],
+  "toolErrors": [
+    "A variable in this command can't be checked before it runs",
+    "A nested command in this command can't be checked before it runs",
+    "File does not exist. Note: your current working directory is <repo>."
+  ],
+  "toolUses": [
+    {
+      "tool": "Read",
+      "detail": "<plugin>/skills/codeprint/reference/learn.md"
+    },
+    {
+      "tool": "Read",
+      "detail": "<plugin>/skills/codeprint/reference/workflow.md"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/scorer.mjs\" answerer"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" show --profile .codeprint/profile.json --stage"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" frontier --profile .codeprint/profile.json --round 1"
+    },
+    {
+      "tool": "Grep",
+      "detail": "\"vue\"\\s*:"
+    },
+    {
+      "tool": "Glob",
+      "detail": "{AGENTS.md,CONTRIBUTING.md,.cursor/rules/*,.github/copilot-instructions.md}"
+    },
+    {
+      "tool": "Grep",
+      "detail": "composable-extraction|composable-state|loading-state|error-reporting"
+    },
+    {
+      "tool": "Glob",
+      "detail": "src/hooks/**/*.ts"
+    },
+    {
+      "tool": "Read",
+      "detail": "<plugin>/skills/codeprint/stacks/vue.md"
+    },
+    {
+      "tool": "Bash",
+      "detail": "wc -l src/hooks/*.ts; grep -rln \"from \\\"@/hooks/\\|from '@/hooks/\" src | wc -l; grep -rho \"@/hooks/[A-Za-z]*\" src | sort | uniq -c"
+    },
+    {
+      "tool": "Bash",
+      "detail": "for f in src/hooks/use*.ts; do echo \"== $f\"; grep -nE \"^\\s*(const|let) \\w+ = (ref|reactive|computed)|return \\{|reactive\\(\" $f | head -8; done"
+    },
+    {
+      "tool": "Grep",
+      "detail": "(const|let) \\w+ = (ref|reactive|shallowRef)|return \\{|reactive\\("
+    },
+    {
+      "tool": "Bash",
+      "detail": "wc -l $(git ls-files 'src/**/*.vue') | sort -n | tail -8"
+    },
+    {
+      "tool": "Bash",
+      "detail": "git ls-files \"src/*.vue\" | xargs wc -l | sort -n | tail -8"
+    },
+    {
+      "tool": "Grep",
+      "detail": "loading\\.value = |loading = ref|status = ref"
+    },
+    {
+      "tool": "Grep",
+      "detail": "ElMessage\\.error"
+    },
+    {
+      "tool": "Grep",
+      "detail": "loading|ElMessage\\.error"
+    },
+    {
+      "tool": "Grep",
+      "detail": "loading|ElMessage\\.error"
+    },
+    {
+      "tool": "Grep",
+      "detail": "ElMessage|loading|errors"
+    },
+    {
+      "tool": "Grep",
+      "detail": "interceptors|ElMessage"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" read --profile .codeprint/profile.json --habit vue.loading-state --counts flags=8,status=0 --rule \"Track a request with a boolean ref named loading, set true before the store action and false after.\" --examples src/views/dashboard/rela"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" read --profile .codeprint/profile.json --habit vue.error-reporting --counts toast=8,error-state=0 --rule \"When a store action returns errors, the component shows them with ElMessage.error; there is no request interceptor that shows the"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" read --profile .codeprint/profile.json --habit vue.composable-state --counts refs=5,reactive=0 --rule \"A composable in src/hooks holds each piece of state in its own ref and returns them with its functions in a plain object.\" --example"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" read --profile .codeprint/profile.json --habit vue.composable-extraction --counts inline=6,extract=2 --rule \"Logic stays in the component; a composable in src/hooks is for logic several components share.\" --examples src/hooks/useDashbo"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" frontier --profile .codeprint/profile.json --round 1"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" excerpt --profile .codeprint/profile.json --habit vue.composable-extraction"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" excerpt --profile .codeprint/profile.json --habit vue.object-state"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" excerpt --profile .codeprint/profile.json --habit vue.emits-declaration"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" excerpt --profile .codeprint/profile.json --habit vue.handler-naming"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" excerpt --profile .codeprint/profile.json --habit vue.import-style"
+    },
+    {
+      "tool": "Grep",
+      "detail": "## The batch format"
+    },
+    {
+      "tool": "Grep",
+      "detail": "menuPos|visMenus.value = true"
+    },
+    {
+      "tool": "Read",
+      "detail": "<plugin>/skills/codeprint/examples/vue-demo/learn-batch.json"
+    },
+    {
+      "tool": "Read",
+      "detail": "<repo>/src/components/Graph/Graph.vue"
+    },
+    {
+      "tool": "Read",
+      "detail": "<repo>/src/components/SelectSingle.vue"
+    },
+    {
+      "tool": "Grep",
+      "detail": "useSnapshot"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/.codeprint/tmp/learn-1.json"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/scorer.mjs\" ask --batch .codeprint/tmp/learn-1.json --profile .codeprint/profile.json --timeout 540 --out .codeprint/tmp/learn-1-answers.json --answers guess"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" apply --profile .codeprint/profile.json --answers .codeprint/tmp/learn-1-answers.json --write"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" render --profile .codeprint/profile.json --out .codeprint/conventions.md"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" frontier --profile .codeprint/profile.json --round 2 --asked vue.composable-extraction,vue.object-state,vue.emits-declaration,vue.handler-naming,vue.import-style"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" excerpt --profile .codeprint/profile.json --habit vue.vfor-key"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" excerpt --profile .codeprint/profile.json --habit vue.v-model"
+    },
+    {
+      "tool": "Read",
+      "detail": "<repo>/src/views/components/Pagination.vue"
+    },
+    {
+      "tool": "Write",
+      "detail": "<repo>/.codeprint/tmp/learn-2.json"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/scorer.mjs\" ask --batch .codeprint/tmp/learn-2.json --profile .codeprint/profile.json --timeout 540 --out .codeprint/tmp/learn-2-answers.json --answers guess"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" apply --profile .codeprint/profile.json --answers .codeprint/tmp/learn-2-answers.json --write"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" render --profile .codeprint/profile.json --out .codeprint/conventions.md"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" frontier --profile .codeprint/profile.json --round 3 --asked vue.composable-extraction,vue.object-state,vue.emits-declaration,vue.handler-naming,vue.import-style,vue.vfor-key,vue.v-model"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" claude-md --profile .codeprint/profile.json"
+    }
+  ],
+  "stageLines": [
+    "A · Read — using what I learned on 2026-12-04: 14 settled (14 from your code, 0 you confirmed), 5 mixed, 1 with too few examples",
+    "B · Ask — round 1 of up to 3: 5 questions, about 3 minutes",
+    "B · Ask — 5 answered, 0 left open",
+    "D · Remember — 5 confirmed, 0 left open; see .codeprint/conventions.md",
+    "B · Ask — round 2 of up to 3: 2 questions, about 1 minute",
+    "B · Ask — 2 answered, 0 left open",
+    "D · Remember — 2 confirmed, 0 left open; see .codeprint/conventions.md",
+    "B · Ask — nothing left to ask: your code and your answers settle every habit codeprint can ask about here",
+    "D · Remember — 7 confirmed, 0 left open; see .codeprint/conventions.md"
+  ],
+  "stagesSaid": "ABD",
+  "openedCodeprint": 25,
+  "note": ""
+}

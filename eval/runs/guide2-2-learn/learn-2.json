@@ -1,0 +1,61 @@
+{
+  "feature": "Learn your style",
+  "mode": "learn",
+  "round": 2,
+  "questions": [
+    {
+      "id": "q1",
+      "habitId": "vue.vfor-key",
+      "direction": true,
+      "excerptFrom": "src/components/Graph/GraphSelector.vue:32-43",
+      "title": "New lists key v-for by the loop index; existing code stays as it is?",
+      "why": "Your code does both: 42 files key by the index (NavBar.vue), 34 by the item's own value or id (GraphSelector.vue).",
+      "affects": "Decides what new v-for lists use as their key. Nothing that exists is changed.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "The loop index",
+          "value": "index",
+          "lang": "vue",
+          "code": "<12 lines, not kept>"
+        },
+        {
+          "label": "The item's own value or id",
+          "value": "id",
+          "lang": "vue",
+          "code": "<12 lines, not kept>",
+          "note": "Keeps rows matched to their data when the list is reordered or filtered."
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "keying v-for lists"
+    },
+    {
+      "id": "q2",
+      "habitId": "vue.v-model",
+      "excerptFrom": "src/views/components/Pagination.vue:33-96",
+      "title": "When a component supports v-model, which do you want?",
+      "why": "Only Pagination.vue shows it, with a currentPage prop and an update:currentPage emit. Your package.json has vue ^3.2.45; defineModel() needs Vue 3.4 or later.",
+      "affects": "Decides how the next component with v-model is written.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "A prop + update:x event",
+          "value": "prop-emit",
+          "lang": "ts",
+          "code": "<13 lines, not kept>"
+        },
+        {
+          "label": "defineModel()",
+          "value": "define-model",
+          "lang": "ts",
+          "code": "<12 lines, not kept>",
+          "note": "Needs Vue 3.4+; your package.json allows ^3.2.45."
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "supporting v-model"
+    }
+  ],
+  "redacted": "option code is an excerpt of the project's source and is not kept; the grader checks everything else"
+}

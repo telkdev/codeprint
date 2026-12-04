@@ -1,0 +1,105 @@
+{
+  "real": "skywalking-booster-ui",
+  "repo": {
+    "url": "https://github.com/apache/skywalking-booster-ui",
+    "commit": "2d2eeb4da79a96d356bd4bd0e7c44d61a850b5a5",
+    "licence": "Apache-2.0"
+  },
+  "stack": {
+    "vue": "^3.2.45",
+    "typescript": true,
+    "pinia": true,
+    "vuex": false,
+    "utilityCss": false,
+    "autoImports": true,
+    "vitest": true
+  },
+  "handWritten": false,
+  "prompt": "/codeprint:codeprint scan",
+  "model": "default",
+  "date": "2026-12-04",
+  "claudeVersion": "2.1.336",
+  "answersFile": null,
+  "allowedTools": "Read,Edit,Write,Glob,Grep,Skill,Bash(node:*),Bash(npm:*),Bash(npx:*),Bash(pnpm:*),Bash(git:*),Bash(ls:*),Bash(mkdir:*),Bash(cat:*),Bash(cp:*)",
+  "permissionMode": "acceptEdits",
+  "confirmed": {},
+  "checks": {
+    "exitCode": 0,
+    "timedOut": false,
+    "batchValid": null,
+    "questions": 0,
+    "learnRounds": 0,
+    "guessed": null,
+    "typecheck": null,
+    "lint": null,
+    "test": null,
+    "profileWritten": true,
+    "conventionsWritten": true,
+    "changesFiles": [],
+    "claudeMdChanged": false,
+    "claudeMdImport": "unasked"
+  },
+  "stats": {
+    "turns": 10,
+    "costUsd": 0.31411940000000005,
+    "durationSeconds": 18,
+    "usage": {
+      "input": 16,
+      "output": 1925,
+      "cacheRead": 384697,
+      "cacheWrite": 24827
+    },
+    "resultSubtype": "success",
+    "isError": false
+  },
+  "skillListed": true,
+  "permissionDenials": [],
+  "toolErrors": [
+    "Exit code 2\n  \"name\": \"skywalking-booster-ui\",\n    \"vue\": \"^3.2.45\",\nLICENSE\nREADME.md\ncommitlint.config.js\ncypress\ncypress.config.ts\nenv.d.ts\nindex.html\nnode_modules\npackage-lock.json\npackage.json\npostcss.config.js\nprettier.config.js\npublic\nrun.sh\nsrc\nstylelint.config.js\ntsconfig.app.json\ntsconfig."
+  ],
+  "toolUses": [
+    {
+      "tool": "Grep",
+      "detail": "^#+ "
+    },
+    {
+      "tool": "Read",
+      "detail": "<plugin>/skills/codeprint/reference/workflow.md"
+    },
+    {
+      "tool": "Read",
+      "detail": "<plugin>/skills/codeprint/reference/workflow.md"
+    },
+    {
+      "tool": "Bash",
+      "detail": "grep -E '\"vue\"|\"name\"' package.json; ls; ls .codeprint 2>/dev/null"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/scan-vue.mjs\" . --out .codeprint/tmp/scan.json"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" merge-scan --profile .codeprint/profile.json --scan .codeprint/tmp/scan.json --write"
+    },
+    {
+      "tool": "Bash",
+      "detail": "ls CLAUDE.md AGENTS.md CONTRIBUTING.md .cursor/rules .github/copilot-instructions.md 2>&1; cat prettier.config.js"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" render --profile .codeprint/profile.json --out .codeprint/conventions.md --hint"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" claude-md --profile .codeprint/profile.json"
+    }
+  ],
+  "stageLines": [
+    "A · Read — 373 files, 180 components: 14 habits settled, 5 mixed, 1 with too few examples",
+    "A · Read — 373 files, 180 components: 14 habits settled, 5 mixed, 1 with too few examples"
+  ],
+  "stagesSaid": "A",
+  "openedCodeprint": 5,
+  "note": ""
+}

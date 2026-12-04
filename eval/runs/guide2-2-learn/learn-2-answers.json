@@ -1,0 +1,41 @@
+{
+  "feature": "Learn your style",
+  "mode": "learn",
+  "round": 2,
+  "status": "submitted",
+  "elapsedSeconds": 0,
+  "answers": [
+    {
+      "id": "q1",
+      "habitId": "vue.vfor-key",
+      "trait": "keying v-for lists",
+      "kind": "pick",
+      "direction": true,
+      "source": "pick",
+      "choice": 1,
+      "value": "id",
+      "label": "The item's own value or id",
+      "guess": {
+        "choice": 0,
+        "value": "index",
+        "label": "The loop index"
+      }
+    },
+    {
+      "id": "q2",
+      "habitId": "vue.v-model",
+      "trait": "supporting v-model",
+      "kind": "pick",
+      "source": "pick",
+      "choice": 0,
+      "value": "prop-emit",
+      "label": "A prop + update:x event",
+      "guess": {
+        "choice": 0,
+        "value": "prop-emit",
+        "label": "A prop + update:x event"
+      }
+    }
+  ],
+  "guessed": []
+}
