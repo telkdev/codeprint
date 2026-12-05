@@ -1,0 +1,71 @@
+{
+  "feature": "Add GET /api/tasks/stats",
+  "status": "submitted",
+  "elapsedSeconds": 0,
+  "answers": [
+    {
+      "id": "q1",
+      "habitId": "node.handler-shape",
+      "trait": "how much a route handler does",
+      "kind": "pick",
+      "source": "pick",
+      "choice": 1,
+      "value": "thin",
+      "label": "The handler returns what the repository gives",
+      "guess": {
+        "choice": 0,
+        "value": "fat",
+        "label": "The handler builds the response from the rows"
+      }
+    },
+    {
+      "id": "q2",
+      "habitId": "node.data-access",
+      "trait": "where database calls sit",
+      "kind": "pick",
+      "source": "pick",
+      "choice": 0,
+      "value": "repository",
+      "label": "In the tasks repository",
+      "guess": {
+        "choice": 0,
+        "value": "repository",
+        "label": "In the tasks repository"
+      }
+    },
+    {
+      "id": "q3",
+      "habitId": "node.dependency-passing",
+      "trait": "how a module gets what it depends on",
+      "kind": "pick",
+      "source": "guess",
+      "choice": 0,
+      "value": "injected",
+      "label": "From the Fastify instance passed to the factory",
+      "guess": {
+        "choice": 0,
+        "value": "injected",
+        "label": "From the Fastify instance passed to the factory"
+      }
+    },
+    {
+      "id": "q4",
+      "habitId": "node.test-doubles",
+      "trait": "mocks or real collaborators in tests",
+      "kind": "pick",
+      "source": "guess",
+      "choice": 0,
+      "value": "real",
+      "label": "Real database, tasks inserted first",
+      "guess": {
+        "choice": 0,
+        "value": "real",
+        "label": "Real database, tasks inserted first"
+      }
+    }
+  ],
+  "guessed": [
+    "q3",
+    "q4"
+  ]
+}

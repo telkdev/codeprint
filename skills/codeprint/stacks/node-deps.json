@@ -1,0 +1,21 @@
+{
+  "about": "Which Node.js habits only make sense once another is settled. Used by `profile.mjs frontier` to order the questions of /codeprint:codeprint learn. An entry with `option` gates one option of the habit; without it, the whole habit. `requires.option` is one option id or a list. While the required habit is open, the gated habit (or option) waits for a later round. Once the required habit is settled the other way, the gated habit is ruled out, or loses that option; a habit left with one option follows from the code and is not asked.",
+  "dependencies": [
+    {
+      "habit": "node.handler-shape",
+      "option": "thin",
+      "requires": { "habit": "node.data-access", "option": ["service", "repository"] },
+      "why": "A thin handler hands the work to a service; with the queries in the handlers, there is nothing to hand it to."
+    },
+    {
+      "habit": "node.error-classes",
+      "requires": { "habit": "node.error-signalling", "option": "throw" },
+      "why": "Error classes are about what is thrown; when failures are returned as values, there is nothing to name."
+    },
+    {
+      "habit": "node.test-doubles",
+      "requires": { "habit": "node.test-runner", "option": ["node-test", "vitest", "jest", "mocha"] },
+      "why": "How a test mocks depends on the runner (vi.mock, jest.mock, mock.method, sinon); settle the runner first."
+    }
+  ]
+}

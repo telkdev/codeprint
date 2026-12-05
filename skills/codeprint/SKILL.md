@@ -3,7 +3,7 @@ name: codeprint
 description: Build a feature while learning how this developer writes code. Reads the repo first, asks at most a handful of side-by-side "which of these is more you?" questions in one batch before coding, builds the feature, then records the confirmed conventions in .codeprint/conventions.md for later sessions. Also saves the rules the code already shows (scan) and asks about open habits before anything is built (learn). Use when the user runs /codeprint:codeprint, or asks to learn, capture, review or show their coding conventions.
 argument-hint: "<feature to build> [--terminal] | scan | learn | review | profile | resolve | check"
 disable-model-invocation: true
-allowed-tools: Read(/${CLAUDE_SKILL_DIR}/**), Bash(node "${CLAUDE_SKILL_DIR}/scripts/scan-vue.mjs":*), Bash(node "${CLAUDE_SKILL_DIR}/scripts/profile.mjs":*), Bash(node "${CLAUDE_SKILL_DIR}/scripts/scorer.mjs":*)
+allowed-tools: Read(/${CLAUDE_SKILL_DIR}/**), Bash(node "${CLAUDE_SKILL_DIR}/scripts/scan-vue.mjs":*), Bash(node "${CLAUDE_SKILL_DIR}/scripts/scan-node.mjs":*), Bash(node "${CLAUDE_SKILL_DIR}/scripts/profile.mjs":*), Bash(node "${CLAUDE_SKILL_DIR}/scripts/scorer.mjs":*)
 ---
 
 # codeprint
@@ -48,8 +48,8 @@ Details for every stage are in the workflow. Read it before the first run in a s
 
 ### A · Read
 
-1. **Detect the stack** from `package.json`. Vue 3: use [stacks/vue.md](stacks/vue.md). Anything else: say in one line that only general habits are covered, and continue with those.
-2. **Scan** if `.codeprint/profile.json` is missing or its `scannedAt` is over 14 days old:
+1. **Detect the stack**: run `node "${CLAUDE_SKILL_DIR}/scripts/profile.mjs" detect`. It names each package it found: Vue 3 uses [stacks/vue.md](stacks/vue.md), Node.js uses [stacks/node.md](stacks/node.md), and a repo can have both (a Vue app and a server in separate packages). For anything else it says only general habits are covered: say so in one line and continue with those.
+2. **Scan** if `.codeprint/profile.json` is missing or its `scannedAt` is over 14 days old: run the commands `detect` printed, one per Bash call, in order. For a Vue repo they are:
 
    ```bash
    node "${CLAUDE_SKILL_DIR}/scripts/scan-vue.mjs" . --out .codeprint/tmp/scan.json
@@ -94,9 +94,9 @@ Details for every stage are in the workflow. Read it before the first run in a s
 
 ## Files
 
-- `${CLAUDE_SKILL_DIR}/scripts/`: `scan-vue.mjs`, `scorer.mjs`, `profile.mjs` (and the modules they import). Node 18+, no dependencies. Each prints usage when run without arguments. Run them exactly as written above: one command per Bash call, from the repo root, with no `cd`, no `; echo $?` and no shell variables, so they match the skill's `allowed-tools` and run without a permission prompt. The `.codeprint/` paths are relative to the repo root, so never `cd` elsewhere during the skill (the shell keeps its directory between calls); read files with Read, or by path.
+- `${CLAUDE_SKILL_DIR}/scripts/`: `scan-vue.mjs`, `scan-node.mjs`, `scorer.mjs`, `profile.mjs` (and the modules they import). Node 18+, no dependencies. Each prints usage when run without arguments. Run them exactly as written above: one command per Bash call, from the repo root, with no `cd`, no `; echo $?` and no shell variables, so they match the skill's `allowed-tools` and run without a permission prompt. The `.codeprint/` paths are relative to the repo root, so never `cd` elsewhere during the skill (the shell keeps its directory between calls); read files with Read, or by path.
 - [reference/workflow.md](reference/workflow.md): each stage in detail, the stage lines, the terminal fallback, `scan`, review, the CLAUDE.md offer.
 - [reference/question-design.md](reference/question-design.md): choosing and writing questions, the batch format.
 - [reference/learn.md](reference/learn.md): the `learn` rounds, adapted from Matt Pocock's grilling method (MIT, credited there); writing a question from the developer's own code.
 - [reference/profile-format.md](reference/profile-format.md): the profile, how answers change it, the conventions file.
-- [stacks/vue.md](stacks/vue.md): the Vue 3 habits; [stacks/vue-deps.json](stacks/vue-deps.json): which habits wait on others. [stacks/node.md](stacks/node.md): planned, not usable yet.
+- [stacks/vue.md](stacks/vue.md): the Vue 3 habits; [stacks/vue-deps.json](stacks/vue-deps.json): which habits wait on others. [stacks/node.md](stacks/node.md): the Node.js habits; [stacks/node-deps.json](stacks/node-deps.json): which of them wait on others.

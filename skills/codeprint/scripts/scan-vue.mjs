@@ -9,9 +9,10 @@
 // not as facts. Habits that need judgment (see stacks/vue.md) are not here.
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { basename, dirname, extname, join, relative, resolve, sep } from 'node:path';
+import { basename, dirname, extname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { parseArgs } from 'node:util';
 import { pathToFileURL } from 'node:url';
+import { isOwnPackage } from './own-package.mjs';
 
 // Build output, vendored code, and end-to-end harnesses and build scripts, which follow their own conventions.
 const SKIP_DIRS = new Set(['node_modules', 'dist', 'build', 'coverage', 'public', '.git', '.nuxt', '.output', '.codeprint', '.vite', 'cypress', 'playwright', 'e2e', 'scripts']);
@@ -411,7 +412,8 @@ function listFiles(root, maxFiles) {
       if (all.length >= MAX_CANDIDATES) return;
       const full = join(dir, entry.name);
       if (entry.isDirectory()) {
-        if (!SKIP_DIRS.has(entry.name)) walk(full);
+        // A folder with a package of its own (a server beside the app) is scanned on its own.
+        if (!SKIP_DIRS.has(entry.name) && !isOwnPackage(full)) walk(full);
       } else if (EXTENSIONS.has(extname(entry.name)) && !entry.name.endsWith('.d.ts') && !entry.name.includes('.min.')) {
         if (statSync(full).size <= MAX_FILE_BYTES) all.push(full);
       }
@@ -581,7 +583,10 @@ function main(argv) {
     }
   }
 
-  const text = `${JSON.stringify(scanVue(root, { maxFiles }), null, 2)}\n`;
+  // A package in its own folder (web/ beside server/) says where it is; its paths stay relative to that folder.
+  const scan = scanVue(root, { maxFiles });
+  const folder = isAbsolute(root) ? '' : relative('.', root).split(sep).join('/');
+  const text = `${JSON.stringify(folder && !folder.startsWith('..') ? { ...scan, root: folder } : scan, null, 2)}\n`;
   if (values.out) {
     mkdirSync(dirname(values.out), { recursive: true });
     writeFileSync(values.out, text);

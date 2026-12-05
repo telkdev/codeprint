@@ -8,7 +8,7 @@ The stages are A · Read, B · Ask, D · Remember. There is no C: nothing is bui
 
 Adapted from Matt Pocock's grilling skill ([github.com/mattpocock/skills](https://github.com/mattpocock/skills), MIT; notice in [THIRD_PARTY_NOTICES.md](../../../THIRD_PARTY_NOTICES.md)), in codeprint's own terms:
 
-- **Habits form a tree.** Some only make sense once another is settled: setup or option stores only once Pinia is the store library; typed props only in TypeScript; `defineModel()` only in `<script setup>`. The map is data, in [stacks/vue-deps.json](../stacks/vue-deps.json).
+- **Habits form a tree.** Some only make sense once another is settled: setup or option stores only once Pinia is the store library; typed props only in TypeScript; `defineModel()` only in `<script setup>`. The map is data, in [stacks/vue-deps.json](../stacks/vue-deps.json) and, for Node.js (error classes only once failures are thrown; thin handlers only when database calls sit outside them), [stacks/node-deps.json](../stacks/node-deps.json).
 - **Ask in rounds.** Each round asks only what can be asked now without guessing at an answer not given yet. A question that depends on another question in the same round waits for the next round. `profile.mjs frontier` works this out; do not choose by feel.
 - **Every question comes with a recommended answer, already selected**, and is worded so that accepting it is one key press: "New code names handlers onX; existing code stays as it is?" Pressing the pre-selected option is the "yes".
 - **Answers move the line.** "Pinia, not Vuex" opens the question about store style for the next round; "Vuex" rules it out. Recompute after every round.
@@ -37,7 +37,7 @@ Nobody is here to answer, so I saved nothing new. Run /codeprint:codeprint learn
 
 ### 1. A · Read
 
-As stage A in [workflow.md](workflow.md#a--read): detect the stack (Vue 3 only; otherwise say so and stop), scan if there is no profile or it is over 14 days old, and read the repo's own notes on style. Say the A line the script ends with (`merge-scan`, or `show --stage` when no scan is needed).
+As stage A in [workflow.md](workflow.md#a--read): detect the stack (Vue 3 or Node.js; otherwise say so and stop), scan if there is no profile or it is over 14 days old, and read the repo's own notes on style. Say the A line the script ends with (`merge-scan`, or `show --stage` when no scan is needed).
 
 ### 2. B · Ask, one round at a time
 

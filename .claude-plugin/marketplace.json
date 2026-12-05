@@ -9,9 +9,9 @@
     {
       "name": "codeprint",
       "source": "./",
-      "description": "Pick between two versions of the code Claude is about to write; it builds in your style and remembers. Vue 3 supported; Node.js planned.",
+      "description": "Pick between two versions of the code Claude is about to write; it builds in your style and remembers. For Vue 3 apps and Node.js servers and command-line tools.",
       "category": "development",
-      "tags": ["conventions", "code-style", "vue"]
+      "tags": ["conventions", "code-style", "vue", "nodejs"]
     }
   ]
 }

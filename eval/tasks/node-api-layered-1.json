@@ -1,0 +1,17 @@
+{
+  "id": "node-api-layered-1",
+  "fixture": "node-api-layered",
+  "prompt": "Add refunds: POST /orders/:id/refunds records a refund for an order, and the refunds of one order can never add up to more than its total.",
+  "touches": [
+    "node.folder-layout",
+    "node.handler-shape",
+    "node.data-access",
+    "node.dependency-passing",
+    "node.validation",
+    "node.response-shape",
+    "node.error-signalling",
+    "node.error-classes",
+    "node.error-handling",
+    "node.test-doubles"
+  ]
+}

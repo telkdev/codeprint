@@ -1,0 +1,591 @@
+{
+  "version": 1,
+  "stack": "node",
+  "updated": "2026-12-05",
+  "scannedAt": "2026-12-05",
+  "budget": 5,
+  "claudeMdImport": "unasked",
+  "habits": [
+    {
+      "id": "node.module-system",
+      "stack": "node",
+      "title": "How modules are loaded",
+      "options": [
+        {
+          "id": "esm",
+          "label": "ES modules",
+          "rule": "Write modules with import and export."
+        },
+        {
+          "id": "commonjs",
+          "label": "CommonJS",
+          "rule": "Write modules with require() and module.exports."
+        }
+      ],
+      "status": "consistent",
+      "choice": "esm",
+      "confidence": 0.9,
+      "evidence": {
+        "counts": {
+          "esm": 33,
+          "commonjs": 0
+        },
+        "examples": [
+          "scripts/create-database.ts",
+          "scripts/drop-database.ts",
+          "scripts/migrate.ts"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-05",
+          "feature": null,
+          "source": "scan",
+          "detail": "33 of 33 files use \"ES modules\""
+        }
+      ]
+    },
+    {
+      "id": "node.export-style",
+      "stack": "node",
+      "title": "What a module exports",
+      "options": [
+        {
+          "id": "named",
+          "label": "Named exports only",
+          "rule": "Export functions and values by name, with no default export."
+        },
+        {
+          "id": "default",
+          "label": "One default export",
+          "rule": "Give each module one default export."
+        }
+      ],
+      "status": "consistent",
+      "choice": "default",
+      "confidence": 0.8,
+      "evidence": {
+        "counts": {
+          "named": 4,
+          "default": 24
+        },
+        "examples": [
+          "src/app.ts",
+          "src/plugins/app/authorization.ts",
+          "src/plugins/app/file-manager.ts"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-05",
+          "feature": null,
+          "source": "scan",
+          "detail": "24 of 28 files use \"One default export\""
+        }
+      ]
+    },
+    {
+      "id": "node.type-checking",
+      "stack": "node",
+      "title": "TypeScript, JSDoc types, or neither",
+      "options": [
+        {
+          "id": "ts",
+          "label": "TypeScript",
+          "rule": "Write new files in TypeScript."
+        },
+        {
+          "id": "jsdoc",
+          "label": "JavaScript with JSDoc types",
+          "rule": "Write JavaScript with JSDoc types (@param, @returns) on exported functions."
+        },
+        {
+          "id": "none",
+          "label": "Plain JavaScript",
+          "rule": "Write plain JavaScript without type annotations."
+        }
+      ],
+      "status": "consistent",
+      "choice": "ts",
+      "confidence": 0.9,
+      "evidence": {
+        "counts": {
+          "ts": 33,
+          "jsdoc": 0,
+          "none": 0
+        },
+        "examples": [
+          "scripts/create-database.ts",
+          "scripts/drop-database.ts",
+          "scripts/migrate.ts"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-05",
+          "feature": null,
+          "source": "scan",
+          "detail": "33 of 33 files use \"TypeScript\""
+        }
+      ]
+    },
+    {
+      "id": "node.folder-layout",
+      "stack": "node",
+      "title": "How code is grouped",
+      "options": [
+        {
+          "id": "by-layer",
+          "label": "Grouped by layer",
+          "rule": "Group files by layer, one folder per layer (routes, services, data access)."
+        },
+        {
+          "id": "by-feature",
+          "label": "Grouped by feature",
+          "rule": "Group files by feature, one folder per feature holding its routes, service and data access."
+        }
+      ],
+      "status": "consistent",
+      "choice": "by-layer",
+      "confidence": 0.75,
+      "evidence": {
+        "counts": {
+          "by-layer": 6,
+          "by-feature": 0
+        },
+        "examples": [
+          "src/routes/api/auth/index.ts",
+          "src/routes/api/autohooks.ts",
+          "src/routes/api/index.ts"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-05",
+          "feature": null,
+          "source": "scan",
+          "detail": "6 of 6 files use \"Grouped by layer\""
+        }
+      ]
+    },
+    {
+      "id": "node.data-access",
+      "stack": "node",
+      "title": "Where database calls sit",
+      "options": [
+        {
+          "id": "handler",
+          "label": "In the route handler",
+          "rule": "Call the database from the route handler."
+        },
+        {
+          "id": "service",
+          "label": "In the service",
+          "rule": "Call the database from the service layer; handlers never touch it."
+        },
+        {
+          "id": "repository",
+          "label": "In a data-access module",
+          "rule": "Keep database calls in data-access modules (repositories); services call those."
+        }
+      ],
+      "status": "silent",
+      "choice": "repository",
+      "confidence": 0.2,
+      "evidence": {
+        "counts": {
+          "handler": 0,
+          "service": 0,
+          "repository": 2
+        },
+        "examples": [
+          "src/plugins/app/tasks/tasks-repository.ts",
+          "src/plugins/app/users/users-repository.ts"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-05",
+          "feature": null,
+          "source": "scan",
+          "detail": "2 of 2 files use \"In a data-access module\""
+        }
+      ]
+    },
+    {
+      "id": "node.validation",
+      "stack": "node",
+      "title": "How request input is checked",
+      "options": [
+        {
+          "id": "schema",
+          "label": "A schema at the edge",
+          "rule": "Validate request input with a schema before it reaches the logic."
+        },
+        {
+          "id": "manual",
+          "label": "Checks by hand",
+          "rule": "Check request input by hand in the handler and answer 400 when it is wrong."
+        }
+      ],
+      "status": "consistent",
+      "choice": "schema",
+      "confidence": 0.6,
+      "evidence": {
+        "counts": {
+          "schema": 3,
+          "manual": 0
+        },
+        "examples": [
+          "src/routes/api/auth/index.ts",
+          "src/routes/api/tasks/index.ts",
+          "src/routes/api/users/index.ts"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-05",
+          "feature": null,
+          "source": "scan",
+          "detail": "3 of 3 files use \"A schema at the edge\""
+        }
+      ]
+    },
+    {
+      "id": "node.error-classes",
+      "stack": "node",
+      "title": "What gets thrown",
+      "options": [
+        {
+          "id": "custom",
+          "label": "The repo's own error classes",
+          "rule": "Throw named error classes that say what failed, not a bare Error."
+        },
+        {
+          "id": "plain",
+          "label": "A plain Error with a message",
+          "rule": "Throw a plain Error with a message."
+        }
+      ],
+      "status": "consistent",
+      "choice": "plain",
+      "confidence": 0.71,
+      "evidence": {
+        "counts": {
+          "custom": 0,
+          "plain": 5
+        },
+        "examples": [
+          "scripts/create-database.ts",
+          "scripts/drop-database.ts",
+          "scripts/migrate.ts"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-05",
+          "feature": null,
+          "source": "scan",
+          "detail": "5 of 5 files use \"A plain Error with a message\""
+        }
+      ]
+    },
+    {
+      "id": "node.error-handling",
+      "stack": "node",
+      "title": "Where errors from handlers are caught",
+      "options": [
+        {
+          "id": "edge",
+          "label": "One handler at the edge",
+          "rule": "Let errors from handlers reach the one error handler instead of catching them in each handler."
+        },
+        {
+          "id": "local",
+          "label": "try/catch in each handler",
+          "rule": "Catch errors in each handler and send the error response there."
+        }
+      ],
+      "status": "consistent",
+      "choice": "edge",
+      "confidence": 0.6,
+      "evidence": {
+        "counts": {
+          "edge": 3,
+          "local": 0
+        },
+        "examples": [
+          "src/routes/api/auth/index.ts",
+          "src/routes/api/tasks/index.ts",
+          "src/routes/api/users/index.ts"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-05",
+          "feature": null,
+          "source": "scan",
+          "detail": "3 of 3 files use \"One handler at the edge\""
+        }
+      ]
+    },
+    {
+      "id": "node.config-access",
+      "stack": "node",
+      "title": "How configuration is read",
+      "options": [
+        {
+          "id": "config-module",
+          "label": "One config module",
+          "rule": "Read configuration from the config module; only that module reads process.env."
+        },
+        {
+          "id": "process-env",
+          "label": "process.env where needed",
+          "rule": "Read process.env where the value is needed."
+        }
+      ],
+      "status": "consistent",
+      "choice": "config-module",
+      "confidence": 0.67,
+      "evidence": {
+        "counts": {
+          "config-module": 6,
+          "process-env": 1
+        },
+        "examples": [
+          "src/plugins/app/tasks/tasks-file-manager.ts",
+          "src/plugins/external/knex.ts",
+          "src/plugins/external/rate-limit.ts"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-05",
+          "feature": null,
+          "source": "scan",
+          "detail": "6 of 7 files use \"One config module\""
+        }
+      ]
+    },
+    {
+      "id": "node.logging",
+      "stack": "node",
+      "title": "How things are logged",
+      "options": [
+        {
+          "id": "structured",
+          "label": "Logger with fields",
+          "rule": "Log through the logger, with the details as fields of an object rather than inside the message."
+        },
+        {
+          "id": "message",
+          "label": "Logger with a message string",
+          "rule": "Log through the logger, with the details written into the message."
+        },
+        {
+          "id": "console",
+          "label": "console",
+          "rule": "Log with console."
+        }
+      ],
+      "status": "split",
+      "choice": "structured",
+      "confidence": 0.38,
+      "evidence": {
+        "counts": {
+          "structured": 3,
+          "message": 1,
+          "console": 0
+        },
+        "examples": [
+          "src/app.ts",
+          "src/plugins/external/under-pressure.ts",
+          "src/server.ts"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-05",
+          "feature": null,
+          "source": "scan",
+          "detail": "3 of 4 files use \"Logger with fields\""
+        }
+      ]
+    },
+    {
+      "id": "node.async-style",
+      "stack": "node",
+      "title": "How async code is written",
+      "options": [
+        {
+          "id": "async-await",
+          "label": "async/await",
+          "rule": "Write async code with async and await."
+        },
+        {
+          "id": "then",
+          "label": "Promise chains",
+          "rule": "Write async code with .then() chains."
+        },
+        {
+          "id": "callback",
+          "label": "Node-style callbacks",
+          "rule": "Write async code with Node-style callbacks (error first)."
+        }
+      ],
+      "status": "consistent",
+      "choice": "async-await",
+      "confidence": 0.8,
+      "evidence": {
+        "counts": {
+          "async-await": 16,
+          "then": 0,
+          "callback": 2
+        },
+        "examples": [
+          "scripts/create-database.ts",
+          "scripts/drop-database.ts",
+          "scripts/migrate.ts"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-05",
+          "feature": null,
+          "source": "scan",
+          "detail": "16 of 18 files use \"async/await\""
+        }
+      ]
+    },
+    {
+      "id": "node.test-runner",
+      "stack": "node",
+      "title": "Which test runner the tests use",
+      "options": [
+        {
+          "id": "node-test",
+          "label": "node:test",
+          "rule": "Write tests for node:test, with node:assert."
+        },
+        {
+          "id": "vitest",
+          "label": "Vitest",
+          "rule": "Write tests for Vitest."
+        },
+        {
+          "id": "jest",
+          "label": "Jest",
+          "rule": "Write tests for Jest."
+        },
+        {
+          "id": "mocha",
+          "label": "Mocha",
+          "rule": "Write tests for Mocha."
+        }
+      ],
+      "status": "consistent",
+      "choice": "node-test",
+      "confidence": 0.86,
+      "evidence": {
+        "counts": {
+          "node-test": 12,
+          "vitest": 0,
+          "jest": 0,
+          "mocha": 0
+        },
+        "examples": [
+          "test/app/cors.test.ts",
+          "test/app/env.test.ts",
+          "test/app/error-handler.test.ts"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-05",
+          "feature": null,
+          "source": "scan",
+          "detail": "12 of 12 files use \"node:test\""
+        }
+      ]
+    },
+    {
+      "id": "node.test-doubles",
+      "stack": "node",
+      "title": "Mocks or real collaborators in tests",
+      "options": [
+        {
+          "id": "mocks",
+          "label": "Mock the collaborators",
+          "rule": "In tests, replace collaborators with mocks and check the calls made to them."
+        },
+        {
+          "id": "real",
+          "label": "Real collaborators",
+          "rule": "In tests, use real collaborators (the app itself, a test database, in-memory fakes) instead of mocking modules."
+        }
+      ],
+      "status": "split",
+      "choice": "real",
+      "confidence": 0.36,
+      "evidence": {
+        "counts": {
+          "mocks": 3,
+          "real": 8
+        },
+        "examples": [
+          "test/app/cors.test.ts",
+          "test/app/env.test.ts",
+          "test/app/error-handler.test.ts"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-05",
+          "feature": null,
+          "source": "scan",
+          "detail": "8 of 11 files use \"Real collaborators\""
+        }
+      ]
+    },
+    {
+      "id": "node.test-location",
+      "stack": "node",
+      "title": "Where tests live",
+      "options": [
+        {
+          "id": "colocated",
+          "label": "Next to the code",
+          "rule": "Put each test file next to the file it tests."
+        },
+        {
+          "id": "separate",
+          "label": "A test folder",
+          "rule": "Put tests in the separate top-level test folder."
+        }
+      ],
+      "status": "consistent",
+      "choice": "separate",
+      "confidence": 0.85,
+      "evidence": {
+        "counts": {
+          "colocated": 0,
+          "separate": 11
+        },
+        "examples": [
+          "test/app/cors.test.ts",
+          "test/app/env.test.ts",
+          "test/app/error-handler.test.ts"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-05",
+          "feature": null,
+          "source": "scan",
+          "detail": "11 of 11 files use \"A test folder\""
+        }
+      ]
+    }
+  ]
+}

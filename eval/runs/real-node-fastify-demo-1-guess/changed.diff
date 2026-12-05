@@ -1,0 +1,219 @@
+diff --git a/src/plugins/app/tasks/tasks-repository.ts b/src/plugins/app/tasks/tasks-repository.ts
+index 049c69c..8ae7b25 100644
+--- a/src/plugins/app/tasks/tasks-repository.ts
++++ b/src/plugins/app/tasks/tasks-repository.ts
+@@ -6,0 +7 @@ import {
++  QueryTaskStatsSchema,
+@@ -7,0 +9 @@ import {
++  TaskStatusType,
+@@ -24,0 +27 @@ type TaskQuery = Static<typeof QueryTaskPaginationSchema>
++type TaskStatsQuery = Static<typeof QueryTaskStatsSchema>
+@@ -65,0 +69,16 @@ function createRepository (fastify: FastifyInstance) {
++    async countByStatus (q: TaskStatsQuery) {
++      const query = knex('tasks')
++        .select('status')
++        .count('* as count')
++        .groupBy('status')
++
++      if (q.assigned_user_id !== undefined) {
++        query.where({ assigned_user_id: q.assigned_user_id })
++      }
++
++      const rows = await query
++
++      // MySQL returns COUNT(*) as a number, other drivers as a string
++      return rows as { status: TaskStatusType; count: number | string }[]
++    },
++
+diff --git a/src/routes/api/tasks/index.ts b/src/routes/api/tasks/index.ts
+index 478e7d2..43e1599 100644
+--- a/src/routes/api/tasks/index.ts
++++ b/src/routes/api/tasks/index.ts
+@@ -11 +11,4 @@ import {
+-  TaskPaginationResultSchema
++  TaskPaginationResultSchema,
++  QueryTaskStatsSchema,
++  TaskStatsSchema,
++  TaskStats
+@@ -34,0 +38,26 @@ const plugin: FastifyPluginAsyncTypebox = async (fastify) => {
++  fastify.get(
++    '/stats',
++    {
++      schema: {
++        querystring: QueryTaskStatsSchema,
++        response: {
++          200: TaskStatsSchema,
++          400: Type.Object({ message: Type.String() })
++        },
++        tags: ['Tasks']
++      }
++    },
++    async function (request) {
++      const rows = await tasksRepository.countByStatus(request.query)
++
++      const stats = Object.fromEntries(
++        Object.values(TaskStatusEnum).map((status) => [status, 0])
++      ) as TaskStats
++      for (const { status, count } of rows) {
++        stats[status] = Number(count)
++      }
++
++      return stats
++    }
++  )
++
+diff --git a/src/schemas/tasks.ts b/src/schemas/tasks.ts
+index f5945eb..b5e6652 100644
+--- a/src/schemas/tasks.ts
++++ b/src/schemas/tasks.ts
+@@ -63,0 +64,17 @@ export const TaskPaginationResultSchema = Type.Object({
++
++export const QueryTaskStatsSchema = Type.Object({
++  assigned_user_id: Type.Optional(IdSchema)
++})
++
++const CountSchema = Type.Integer({ minimum: 0 })
++
++export const TaskStatsSchema = Type.Object({
++  new: CountSchema,
++  'in-progress': CountSchema,
++  'on-hold': CountSchema,
++  completed: CountSchema,
++  canceled: CountSchema,
++  archived: CountSchema
++})
++
++export type TaskStats = Static<typeof TaskStatsSchema>
+diff --git a/test/routes/api/tasks/tasks.test.ts b/test/routes/api/tasks/tasks.test.ts
+index 1406820..4b4895c 100644
+--- a/test/routes/api/tasks/tasks.test.ts
++++ b/test/routes/api/tasks/tasks.test.ts
+@@ -876,0 +877,128 @@ describe('Tasks api (logged user only)', () => {
++
++  describe('GET /api/tasks/stats', () => {
++    let userId1: number
++    let userId2: number
++
++    before(async () => {
++      const app = await build()
++      await app.knex('tasks').del()
++
++      userId1 = await createUser(app, {
++        username: 'stats-user1',
++        email: 'stats-user1@example.com',
++        password: 'password1'
++      })
++      userId2 = await createUser(app, {
++        username: 'stats-user2',
++        email: 'stats-user2@example.com',
++        password: 'password2'
++      })
++
++      await createTask(app, {
++        name: 'Stats 1',
++        author_id: userId1,
++        assigned_user_id: userId1,
++        status: TaskStatusEnum.New
++      })
++      await createTask(app, {
++        name: 'Stats 2',
++        author_id: userId1,
++        assigned_user_id: userId1,
++        status: TaskStatusEnum.New
++      })
++      await createTask(app, {
++        name: 'Stats 3',
++        author_id: userId1,
++        assigned_user_id: userId1,
++        status: TaskStatusEnum.Completed
++      })
++      await createTask(app, {
++        name: 'Stats 4',
++        author_id: userId1,
++        status: TaskStatusEnum.InProgress
++      })
++
++      await app.close()
++    })
++
++    it('should count every task per status', async (t) => {
++      const app = await build(t)
++
++      const res = await app.injectWithLogin('basic@example.com', {
++        method: 'GET',
++        url: '/api/tasks/stats'
++      })
++
++      assert.strictEqual(res.statusCode, 200)
++      assert.deepStrictEqual(JSON.parse(res.payload), {
++        new: 2,
++        'in-progress': 1,
++        'on-hold': 0,
++        completed: 1,
++        canceled: 0,
++        archived: 0
++      })
++    })
++
++    it('should only count tasks assigned to assigned_user_id', async (t) => {
++      const app = await build(t)
++
++      const res = await app.injectWithLogin('basic@example.com', {
++        method: 'GET',
++        url: '/api/tasks/stats',
++        query: { assigned_user_id: userId1.toString() }
++      })
++
++      assert.strictEqual(res.statusCode, 200)
++      assert.deepStrictEqual(JSON.parse(res.payload), {
++        new: 2,
++        'in-progress': 0,
++        'on-hold': 0,
++        completed: 1,
++        canceled: 0,
++        archived: 0
++      })
++    })
++
++    it('should return zero for every status if the user has no tasks', async (t) => {
++      const app = await build(t)
++
++      const res = await app.injectWithLogin('basic@example.com', {
++        method: 'GET',
++        url: '/api/tasks/stats',
++        query: { assigned_user_id: userId2.toString() }
++      })
++
++      assert.strictEqual(res.statusCode, 200)
++      assert.deepStrictEqual(JSON.parse(res.payload), {
++        new: 0,
++        'in-progress': 0,
++        'on-hold': 0,
++        completed: 0,
++        canceled: 0,
++        archived: 0
++      })
++    })
++
++    // One app per value: each injectWithLogin is two requests against the rate limit
++    const invalidUserIds = [
++      { value: '0', message: 'querystring/assigned_user_id must be >= 1' },
++      { value: '-3', message: 'querystring/assigned_user_id must be >= 1' },
++      { value: '1.5', message: 'querystring/assigned_user_id must be integer' },
++      { value: 'abc', message: 'querystring/assigned_user_id must be integer' }
++    ]
++
++    for (const { value, message } of invalidUserIds) {
++      it(`should return 400 if assigned_user_id is "${value}"`, async (t) => {
++        const app = await build(t)
++
++        const res = await app.injectWithLogin('basic@example.com', {
++          method: 'GET',
++          url: '/api/tasks/stats',
++          query: { assigned_user_id: value }
++        })
++
++        expectValidationError(res, message)
++      })
++    }
++  })

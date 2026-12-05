@@ -1,6 +1,6 @@
 {
   "name": "codeprint",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "A Claude Code plugin that learns how you write code while it builds a real feature.",
   "private": true,
   "type": "module",

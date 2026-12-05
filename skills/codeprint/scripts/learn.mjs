@@ -8,8 +8,9 @@
 // yet; the answers move that line outward for the next round. Facts come from the
 // code; only decisions go to the developer.
 
-import { READ, WEIGHT } from './touches.mjs';
+import { READ, WEIGHT, stackOfHabit, stacksOf } from './touches.mjs';
 import { answerTime } from './answer-time.mjs';
+import { ANCHORS as NODE_ANCHORS } from './node-anchors.mjs';
 import { sayLine } from './say-line.mjs';
 
 export const LEARN_BUDGET = 5; // questions per round
@@ -122,7 +123,9 @@ export function frontier(profile, deps, { round = 1, asked = [], catalog = {} } 
   const inProfile = new Set(profile.habits.map((h) => h.id));
   // Habits only reading can settle are not in the profile until someone has read them.
   // Habits only reading can settle enter the profile when someone reads them (profile.mjs read) or answers them.
-  const unread = [...READ].filter((id) => !inProfile.has(id));
+  // Only the stacks this profile holds: a Vue repo is never sent to read Node.js habits.
+  const stacks = stacksOf(profile);
+  const unread = [...READ].filter((id) => !inProfile.has(id) && stacks.includes(stackOfHabit(id)));
   const candidates = [
     ...profile.habits.filter((h) => OPEN.has(h.status) && !(READ.has(h.id) && unread.includes(h.id))).map((h) => h.id),
     ...unread,
@@ -212,7 +215,8 @@ export function learnable(profile, deps, catalog = {}) {
 // --- excerpts: real code from the developer's repo ----------------------------------
 
 // Where in a file a habit shows. One pattern per option, or one for the whole habit.
-export const ANCHORS = {
+// The Node.js anchors are in node-anchors.mjs; ids carry their stack, so one table holds both.
+const VUE_ANCHORS = {
   'vue.component-api': { 'script-setup': /<script\b[^>]*\bsetup\b/, 'define-component': /\bdefineComponent\s*\(/, 'options-api': /export\s+default\s*\{/ },
   'vue.script-lang': { ts: /<script\b[^>]*lang=["']ts/, js: /<script\b(?![^>]*lang=)[^>]*>/ },
   'vue.props-declaration': { 'type-based': /\bdefineProps\s*</, runtime: /\bdefineProps\s*\(\s*[{[]/ },
@@ -240,6 +244,7 @@ export const ANCHORS = {
   'vue.comments': { '*': /\/\*\*|^\s*\/\// },
   'vue.auto-imports': { '*': /from\s+['"]vue['"]|\bref\s*\(/ },
 };
+export const ANCHORS = { ...VUE_ANCHORS, ...NODE_ANCHORS };
 const BEFORE = 3;
 const WINDOW = 18; // lines; a question's code is 5-25
 
@@ -252,7 +257,8 @@ const WINDOW = 18; // lines; a question's code is 5-25
  */
 export function excerpts(habitId, files, { max = 3, fallback = false } = {}) {
   // With no file showing the habit, start where the code starts, in a file of the right kind.
-  const anchors = fallback ? { '*': /<script\b|^\s*(?:export|import)\s/ } : ANCHORS[habitId] ?? { '*': /\S/ };
+  const start = habitId.startsWith('node.') ? /^\s*(?:export|import)\s|\brequire\s*\(/ : /<script\b|^\s*(?:export|import)\s/;
+  const anchors = fallback ? { '*': start } : ANCHORS[habitId] ?? { '*': /\S/ };
   const found = [];
   for (const file of files) {
     const lines = file.src.split('\n');

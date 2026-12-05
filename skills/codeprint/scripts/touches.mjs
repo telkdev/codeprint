@@ -8,88 +8,96 @@
 
 import { answerTime } from './answer-time.mjs';
 import { sayLine } from './say-line.mjs';
+import * as VUE from './touches-vue.mjs';
+import * as NODE from './touches-node.mjs';
 
-/** What kind of file a planned path is. */
-export function fileKind(path) {
-  const p = path.replace(/\\/g, '/');
-  if (/\.(spec|test)\.[jt]sx?$/.test(p)) return 'test';
-  if (p.endsWith('.vue')) return 'component';
-  if (/(^|\/)(stores?|pinia|vuex)\//.test(p) || /store\.[jt]s$/i.test(p)) return 'store';
-  if (/(^|\/)composables?\//.test(p) || /(^|\/)use[A-Z-][^/]*\.[jt]s$/.test(p)) return 'composable';
-  if (/(^|\/)(apis?|services?|http|requests?)(\/|\.[jt]s$)/.test(p)) return 'api';
-  return 'other';
+// Per stack: what kind of file a planned path is, and which habits kinds and words touch.
+// Habit ids carry their stack ("vue.", "node."), so every lookup by id uses one table.
+export const STACK_TOUCHES = { vue: VUE, node: NODE };
+
+/** The Vue kinds, as before Node.js was a stack (stacks other than Vue: STACK_TOUCHES). */
+export const fileKind = VUE.fileKind;
+
+// How much a wrong guess costs to undo (stacks/<stack>.md, "Worth asking"). Shape before surface.
+// 0 means never worth a question: follow the repo, or guess.
+export const WEIGHT = { ...VUE.WEIGHT, ...NODE.WEIGHT };
+
+// Habits only reading can settle. Before Claude has read them they show no evidence at all.
+export const READ = new Set([...VUE.READ, ...NODE.READ]);
+
+/** The stack a habit belongs to: the prefix of its id. */
+export const stackOfHabit = (id) => id.split('.')[0];
+
+/**
+ * The stacks a profile holds: its own, then any other package scanned into it.
+ * A profile with no known stack is read as Vue, as every profile was before Node.js.
+ */
+export function stacksOf(profile) {
+  const found = [profile?.stack, ...Object.keys(profile?.stacks ?? {})].filter((s, i, all) => STACK_TOUCHES[s] && all.indexOf(s) === i);
+  return found.length ? found : ['vue'];
 }
 
-// The habits each kind of new or changed file has to pick an option for.
-const BY_KIND = {
-  component: ['vue.component-api', 'vue.script-lang', 'vue.props-declaration', 'vue.emits-declaration', 'vue.handler-naming', 'vue.styling', 'vue.block-order', 'vue.file-naming', 'vue.folder-layout', 'vue.template-conditions', 'vue.import-style', 'vue.composable-extraction', 'vue.auto-imports'],
-  composable: ['vue.composable-state', 'vue.composable-extraction', 'vue.object-state', 'vue.import-style', 'vue.async-style', 'vue.auto-imports'],
-  store: ['vue.state-library', 'vue.store-style', 'vue.object-state', 'vue.import-style', 'vue.async-style'],
-  api: ['vue.fetch-location', 'vue.async-style', 'vue.import-style'],
-  test: ['vue.test-library', 'vue.test-mount', 'vue.test-naming'],
-  other: ['vue.import-style'],
-};
+/**
+ * Which stack a planned file belongs to: a .vue file is Vue; otherwise the stack whose
+ * package folder (profile.stacks) is the deepest one holding the path; otherwise the profile's own.
+ */
+export function stackOfFile(profile, path) {
+  const p = path.replace(/\\/g, '/').replace(/^\.\//, '');
+  if (p.endsWith('.vue')) return 'vue';
+  let best = null;
+  for (const [stack, dir] of Object.entries(profile?.stacks ?? {})) {
+    const d = String(dir).replace(/\\/g, '/').replace(/^\.\/?/, '').replace(/\/$/, '');
+    if (d && !p.startsWith(`${d}/`)) continue;
+    if (!best || d.length > best.d.length) best = { stack, d };
+  }
+  const stack = best ? best.stack : profile?.stack;
+  return STACK_TOUCHES[stack] ? stack : stacksOf(profile)[0];
+}
 
-// Words in the request that bring in habits no file name shows.
-const BY_WORD = [
-  [/\b(load|loads|loading|fetch|api|server|sync|save|saves|saving|submit|delete|remove|create|request|endpoint|upload|retry|fail|fails|error)\b/i, ['vue.fetch-location', 'vue.loading-state', 'vue.error-reporting', 'vue.async-style']],
-  [/\b(form|input|field|edit|dialog|textarea|select|checkbox|toggle|filter|search)\b/i, ['vue.v-model', 'vue.object-state']],
-  [/\b(list|table|rows?|items|tags|menu|history|recent|feed|tabs?)\b/i, ['vue.vfor-key']],
-];
+/**
+ * The path inside its package: `api/src/lib/util.ts` is `src/lib/util.ts` when the stack's package is api/.
+ * The kind of file is read from this, as the scanner reads it, so api/ or server/ never makes a file a handler.
+ */
+export function pathInPackage(profile, stack, path) {
+  const p = path.replace(/\\/g, '/').replace(/^\.\//, '');
+  const dir = String(profile?.stacks?.[stack] ?? '').replace(/\\/g, '/').replace(/^\.\/?/, '').replace(/\/$/, '');
+  return dir && p.startsWith(`${dir}/`) ? p.slice(dir.length + 1) : p;
+}
 
-// How much a wrong guess costs to undo (stacks/vue.md, "Worth asking"). Shape before surface.
-// 0 means never worth a question: follow the repo, or guess.
-export const WEIGHT = {
-  'vue.fetch-location': 10,
-  'vue.composable-extraction': 9,
-  'vue.folder-layout': 9,
-  'vue.store-style': 8,
-  'vue.composable-state': 8,
-  'vue.loading-state': 7,
-  'vue.error-reporting': 7,
-  'vue.object-state': 6,
-  'vue.props-declaration': 5,
-  'vue.v-model': 5,
-  'vue.styling': 4,
-  'vue.emits-declaration': 3,
-  'vue.template-conditions': 3,
-  'vue.test-library': 3,
-  'vue.async-style': 2,
-  'vue.test-mount': 2,
-  'vue.file-naming': 2,
-  'vue.handler-naming': 1,
-  'vue.component-api': 1,
-  'vue.script-lang': 1,
-  'vue.derived-state': 1,
-  'vue.vfor-key': 0,
-  'vue.block-order': 0,
-  'vue.import-style': 0,
-  'vue.test-naming': 0,
-  'vue.comments': 0,
-  'vue.auto-imports': 0,
-  'vue.early-return': 0,
-  'vue.state-library': 0,
-};
+/** For each planned path: its stack, its kind of file in that stack, and the habits that kind touches. */
+export function fileRules(profile) {
+  return (path) => {
+    const stack = stackOfFile(profile, path);
+    const tables = STACK_TOUCHES[stack];
+    const kind = tables.fileKind(pathInPackage(profile, stack, path));
+    return { stack, kind, habits: tables.BY_KIND[kind] ?? [] };
+  };
+}
 
 const OPEN = new Set(['split', 'silent', 'guessed', 'rejected']);
-// Habits only reading can settle. Before Claude has read them they show no evidence at all.
-export const READ = new Set(['vue.composable-extraction', 'vue.composable-state', 'vue.loading-state', 'vue.error-reporting', 'vue.template-conditions', 'vue.derived-state', 'vue.early-return', 'vue.comments', 'vue.auto-imports']);
 
 // One estimate for every place that says how long the questions take.
 export const minutes = answerTime;
 
 /**
  * @param {object} profile
- * @param {{ files: string[], feature?: string, budget?: number, catalog?: object }} plan  catalog: titles for habits not in the profile yet
+ * @param {{ files: string[], feature?: string, budget?: number, catalog?: object, rules?: Function }} plan
+ *   catalog: titles for habits not in the profile yet. rules: path => { stack, kind, habits }; by default
+ *   each file follows its package (fileRules), which for a Vue-only profile is the Vue table.
  * @returns {{ ask: object[], guess: object[], unread: object[], settled: object[], why: Record<string, string> }}
  */
-export function openHabits(profile, { files, feature = '', budget = profile.budget ?? 5, catalog = {} }) {
+export function openHabits(profile, { files, feature = '', budget = profile.budget ?? 5, catalog = {}, rules = fileRules(profile) }) {
   const why = {};
   const touch = (id, reason) => (why[id] ??= reason);
-  for (const file of files) for (const id of BY_KIND[fileKind(file)]) touch(id, file);
-  for (const [pattern, ids] of BY_WORD) {
-    const word = feature.match(pattern)?.[0];
-    if (word) for (const id of ids) touch(id, `the request says "${word}"`);
+  const planned = files.map((file) => ({ file, ...rules(file) }));
+  for (const { file, habits } of planned) for (const id of habits) touch(id, file);
+  // The request's words bring in habits only for the stacks a planned file belongs to.
+  const stacks = planned.length ? [...new Set(planned.map((p) => p.stack))] : [stacksOf(profile)[0]];
+  for (const stack of stacks) {
+    for (const [pattern, ids] of STACK_TOUCHES[stack]?.BY_WORD ?? []) {
+      const word = feature.match(pattern)?.[0];
+      if (word) for (const id of ids) touch(id, `the request says "${word}"`);
+    }
   }
 
   const habit = (id) => profile.habits.find((h) => h.id === id);
@@ -98,7 +106,9 @@ export function openHabits(profile, { files, feature = '', budget = profile.budg
   // even when the reading found no example at all (and so left no history entry).
   const unreadHabit = (id) => READ.has(id) && !habit(id);
   // Testing Library's render() always mounts fully: there is no shallow option to ask about.
-  const skip = (id) => id === 'vue.test-mount' && habit('vue.test-library')?.choice === 'testing-library' && !OPEN.has(statusOf('vue.test-library'));
+  // Failures returned as values leave nothing to throw, so no error class to name.
+  const settledAs = (id, choice) => habit(id)?.choice === choice && !OPEN.has(statusOf(id));
+  const skip = (id) => (id === 'vue.test-mount' && settledAs('vue.test-library', 'testing-library')) || (id === 'node.error-classes' && settledAs('node.error-signalling', 'result'));
 
   // A counted habit missing from the profile was never scanned (another stack): leave it out.
   const touched = Object.keys(why).filter((id) => !skip(id) && (habit(id) || READ.has(id)));
@@ -145,7 +155,9 @@ export function openReport(result) {
     for (const h of result.guess) out.push(`- ${h.id}: ${h.title}: ${h.choice ?? 'what fits the rest of the repo'} (${h.reason})`);
     out.push('');
   }
-  out.push(`Settled, follow these: ${result.settled.map((h) => h.id.replace('vue.', '')).join(', ') || 'none'}.`);
+  // One stack: short names. Two: the full ids, since both have a folder-layout and an async-style.
+  const oneStack = new Set(result.settled.map((h) => h.id.split('.')[0])).size <= 1;
+  out.push(`Settled, follow these: ${result.settled.map((h) => (oneStack ? h.id.replace(/^(vue|node)\./, '') : h.id)).join(', ') || 'none'}.`);
   if (result.unread.length) {
     out.push('', 'No B line yet: read and record the habits above, then run `open` again. That run ends with the B line to say.');
     return `${out.join('\n')}\n`;

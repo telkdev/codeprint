@@ -1,0 +1,75 @@
+{
+  "description": "Sync server for a budgeting app. Express, ESM TypeScript (4 JavaScript files left), one folder per bank-sync integration, logic and checks by hand in the handlers, a {status, data} / {status, reason} envelope, try/catch in each handler, config.get() from one config module, console logging, Vitest tests next to the code.",
+  "writtenBy": "hand, from reading the source before the scanner was run on it",
+  "habits": {
+    "node.module-system": {
+      "status": "consistent",
+      "choice": "esm"
+    },
+    "node.export-style": {
+      "status": "split"
+    },
+    "node.type-checking": {
+      "status": "consistent",
+      "choice": "ts"
+    },
+    "node.folder-layout": {
+      "status": "consistent",
+      "choice": "by-feature"
+    },
+    "node.data-access": {
+      "status": "split"
+    },
+    "node.validation": {
+      "status": "consistent",
+      "choice": "manual"
+    },
+    "node.error-classes": {
+      "status": "split"
+    },
+    "node.error-handling": {
+      "status": "consistent",
+      "choice": "local"
+    },
+    "node.config-access": {
+      "status": "consistent",
+      "choice": "config-module"
+    },
+    "node.logging": {
+      "status": "consistent",
+      "choice": "console"
+    },
+    "node.async-style": {
+      "status": "consistent",
+      "choice": "async-await"
+    },
+    "node.test-runner": {
+      "status": "consistent",
+      "choice": "vitest"
+    },
+    "node.test-doubles": {
+      "status": "split"
+    },
+    "node.test-location": {
+      "status": "consistent",
+      "choice": "colocated"
+    }
+  },
+  "read": {
+    "node.handler-shape": {
+      "status": "consistent",
+      "choice": "fat"
+    },
+    "node.dependency-passing": {
+      "status": "consistent",
+      "choice": "imported"
+    },
+    "node.response-shape": {
+      "status": "consistent",
+      "choice": "envelope"
+    },
+    "node.error-signalling": {
+      "status": "split"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "id": "node-orders-split-2",
+  "fixture": "node-orders-split",
+  "prompt": "Add a delivery address to customers: PUT /customers/:id/address with street, city and postcode, checked before it is saved.",
+  "touches": [
+    "node.validation",
+    "node.error-handling",
+    "node.data-access",
+    "node.logging",
+    "node.test-doubles"
+  ]
+}

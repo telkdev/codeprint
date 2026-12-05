@@ -63,7 +63,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { validateBatch } from '../skills/codeprint/scripts/batch.mjs';
-import { readStack } from '../skills/codeprint/scripts/scan-vue.mjs';
+import { STACKS, detectStacks } from '../skills/codeprint/scripts/stacks.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '..');
@@ -72,7 +72,11 @@ const ALLOWED_TOOLS = ['Read', 'Edit', 'Write', 'Glob', 'Grep', 'Skill', 'Bash(n
 
 const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'));
 /** What the scanner reads from package.json and tsconfig, for grading without the project's source. */
-const stackOf = (dir) => readStack(dir);
+const stackOf = (dir) => {
+  const found = detectStacks(dir).find((p) => STACKS[p.stack]);
+  const stack = STACKS[found?.stack] ?? STACKS.vue;
+  return stack.readStack(found && found.dir !== '.' ? join(dir, found.dir) : dir);
+};
 const sh = (cmd, args, cwd, extra = {}) => spawnSync(cmd, args, { cwd, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, ...extra });
 
 function setUpRepo(fixture, work) {

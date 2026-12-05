@@ -291,8 +291,8 @@ The rules also carry what the code settles, and what they wrongly claim it settl
 - **Terminal only, SSH or a cloud session.** No browser can be opened, so Claude asks the same questions in the terminal, with the code shown as previews. Force it with `--terminal`: `/codeprint:codeprint --terminal <feature>`.
 - **Nobody to answer** (`claude -p`, a script, CI). For a feature, Claude goes ahead on best guesses, records them as guesses, and says so. `learn` saves nothing. `CLAUDE.md` is never changed without a yes. To answer from a file, set `CODEPRINT_ANSWERS`; the format is in [eval/README.md](../eval/README.md#answering-without-a-person).
 - **Permission prompts.** codeprint's own `node` commands run without a prompt. Your tests and type check prompt as they normally would; allow them with `/permissions`, for example `Bash(npm run:*)` and `Bash(npx vitest:*)`. If Claude cannot run the tests, the summary says the code is untested.
-- **A monorepo.** Start Claude Code in the Vue app's own folder (the one with its `package.json`), and run codeprint there. `.codeprint/` is created in that folder.
-- **No Vue 3.** `scan` says codeprint only knows Vue 3 so far and writes nothing. A feature still gets built, with only a few general habits.
+- **A monorepo.** Run codeprint from the repo root. `detect` looks in the folders `workspaces` or `pnpm-workspace.yaml` name and in `client/`, `web/`, `frontend/`, `server/`, `api/` and `backend/`, and scans each Vue 3 or Node.js package in its own folder; `.codeprint/` is created at the root. If it does not find your app, start Claude Code in the app's own folder (the one with its `package.json`) and run codeprint there.
+- **Neither Vue 3 nor Node.js.** `scan` says codeprint only knows Vue 3 and Node.js so far and writes nothing. A feature still gets built, with only a few general habits.
 - **Start over.** Delete `.codeprint/` and run `scan` again. Your answers go with it.
 - **Stop the rules applying.** Remove the line `@.codeprint/conventions.md` from `CLAUDE.md`. codeprint notices and never adds it back on its own.
 - **A rule is wrong.** Use `review` with the correction, as in step 4.

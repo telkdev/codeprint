@@ -1,0 +1,14 @@
+{
+  "name": "node-cli-tiny",
+  "version": "1.0.0",
+  "type": "module",
+  "bin": {
+    "tidy-json": "bin/tidy-json.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}

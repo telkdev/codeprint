@@ -1,0 +1,509 @@
+{
+  "tool": "codeprint scan-node",
+  "heuristic": true,
+  "note": "Regex counts, not a parser. Each count is the number of files showing that option; a file can count for more than one. Check a few example files before trusting a close call.",
+  "stack": "node",
+  "root": "packages/sync-server",
+  "detected": {
+    "node": null,
+    "type": null,
+    "framework": null,
+    "typescript": false,
+    "tsModule": null,
+    "checkJs": false,
+    "schemaLibrary": null,
+    "logger": null,
+    "database": null,
+    "jest": false,
+    "mocha": false,
+    "vitest": false,
+    "bin": false,
+    "errorMiddleware": false
+  },
+  "files": {
+    "scanned": 200,
+    "handlers": 12,
+    "tests": 74,
+    "truncated": false
+  },
+  "habits": [
+    {
+      "id": "node.module-system",
+      "title": "How modules are loaded",
+      "options": [
+        {
+          "id": "esm",
+          "label": "ES modules",
+          "rule": "Write modules with import and export."
+        },
+        {
+          "id": "commonjs",
+          "label": "CommonJS",
+          "rule": "Write modules with require() and module.exports."
+        }
+      ],
+      "counts": {
+        "esm": 126,
+        "commonjs": 0
+      },
+      "examples": {
+        "esm": [
+          "app.ts",
+          "bin/actual-server.ts",
+          "migrations/1694360000000-create-folders.ts"
+        ],
+        "commonjs": []
+      }
+    },
+    {
+      "id": "node.export-style",
+      "title": "What a module exports",
+      "options": [
+        {
+          "id": "named",
+          "label": "Named exports only",
+          "rule": "Export functions and values by name, with no default export."
+        },
+        {
+          "id": "default",
+          "label": "One default export",
+          "rule": "Give each module one default export."
+        }
+      ],
+      "counts": {
+        "named": 66,
+        "default": 48
+      },
+      "examples": {
+        "named": [
+          "migrations/1694360000000-create-folders.ts",
+          "migrations/1694360479680-create-account-db.ts",
+          "migrations/1694362247011-create-secret-table.ts"
+        ],
+        "default": [
+          "src/app-enablebanking/banks/ing_it.ts",
+          "src/app-enablebanking/banks/integration-bank.ts",
+          "src/app-gocardless/banks/abanca_caglesmm.ts"
+        ]
+      }
+    },
+    {
+      "id": "node.type-checking",
+      "title": "TypeScript, JSDoc types, or neither",
+      "options": [
+        {
+          "id": "ts",
+          "label": "TypeScript",
+          "rule": "Write new files in TypeScript."
+        },
+        {
+          "id": "jsdoc",
+          "label": "JavaScript with JSDoc types",
+          "rule": "Write JavaScript with JSDoc types (@param, @returns) on exported functions."
+        },
+        {
+          "id": "none",
+          "label": "Plain JavaScript",
+          "rule": "Write plain JavaScript without type annotations."
+        }
+      ],
+      "counts": {
+        "ts": 122,
+        "jsdoc": 0,
+        "none": 4
+      },
+      "examples": {
+        "ts": [
+          "app.ts",
+          "bin/actual-server.ts",
+          "migrations/1694360000000-create-folders.ts"
+        ],
+        "jsdoc": [],
+        "none": [
+          "src/account-db.js",
+          "src/accounts/password.js",
+          "src/app-account.js"
+        ]
+      }
+    },
+    {
+      "id": "node.folder-layout",
+      "title": "How code is grouped",
+      "options": [
+        {
+          "id": "by-layer",
+          "label": "Grouped by layer",
+          "rule": "Group files by layer, one folder per layer (routes, services, data access)."
+        },
+        {
+          "id": "by-feature",
+          "label": "Grouped by feature",
+          "rule": "Group files by feature, one folder per feature holding its routes, service and data access."
+        }
+      ],
+      "counts": {
+        "by-layer": 2,
+        "by-feature": 70
+      },
+      "examples": {
+        "by-layer": [
+          "src/services/secrets-service.ts",
+          "src/services/user-service.ts"
+        ],
+        "by-feature": [
+          "src/app-enablebanking/app-enablebanking.ts",
+          "src/app-enablebanking/bank-factory.ts",
+          "src/app-enablebanking/banks/bank.interface.ts"
+        ]
+      }
+    },
+    {
+      "id": "node.data-access",
+      "title": "Where database calls sit",
+      "options": [
+        {
+          "id": "handler",
+          "label": "In the route handler",
+          "rule": "Call the database from the route handler."
+        },
+        {
+          "id": "service",
+          "label": "In the service",
+          "rule": "Call the database from the service layer; handlers never touch it."
+        },
+        {
+          "id": "repository",
+          "label": "In a data-access module",
+          "rule": "Keep database calls in data-access modules (repositories); handlers and services call those."
+        }
+      ],
+      "counts": {
+        "handler": 1,
+        "service": 3,
+        "repository": 0
+      },
+      "examples": {
+        "handler": [
+          "src/app-api-keys.ts"
+        ],
+        "service": [
+          "src/app-sync/services/files-service.ts",
+          "src/services/secrets-service.ts",
+          "src/services/user-service.ts"
+        ],
+        "repository": []
+      }
+    },
+    {
+      "id": "node.validation",
+      "title": "How request input is checked",
+      "options": [
+        {
+          "id": "schema",
+          "label": "A schema at the edge",
+          "rule": "Validate request input with a schema before it reaches the logic."
+        },
+        {
+          "id": "manual",
+          "label": "Checks by hand",
+          "rule": "Check request input by hand in the handler and answer 400 when it is wrong."
+        }
+      ],
+      "counts": {
+        "schema": 0,
+        "manual": 3
+      },
+      "examples": {
+        "schema": [],
+        "manual": [
+          "src/app-account.js",
+          "src/app-cors-proxy.ts",
+          "src/app-sync.ts"
+        ]
+      }
+    },
+    {
+      "id": "node.error-classes",
+      "title": "What gets thrown",
+      "options": [
+        {
+          "id": "custom",
+          "label": "The repo's own error classes",
+          "rule": "Throw named error classes that say what failed, not a bare Error."
+        },
+        {
+          "id": "plain",
+          "label": "A plain Error with a message",
+          "rule": "Throw a plain Error with a message."
+        }
+      ],
+      "counts": {
+        "custom": 8,
+        "plain": 16
+      },
+      "examples": {
+        "custom": [
+          "src/app-enablebanking/services/enablebanking-service.ts",
+          "src/app-enablebanking/utils/errors.ts",
+          "src/app-gocardless/errors.ts"
+        ],
+        "plain": [
+          "src/accounts/openid.ts",
+          "src/app-cors-proxy.ts",
+          "src/app-gocardless/app-gocardless.ts"
+        ]
+      }
+    },
+    {
+      "id": "node.error-handling",
+      "title": "Where errors from handlers are caught",
+      "options": [
+        {
+          "id": "edge",
+          "label": "One handler at the edge",
+          "rule": "Let errors from handlers reach the one error handler instead of catching them in each handler."
+        },
+        {
+          "id": "local",
+          "label": "try/catch in each handler",
+          "rule": "Catch errors in each handler and send the error response there."
+        }
+      ],
+      "counts": {
+        "edge": 1,
+        "local": 7
+      },
+      "examples": {
+        "edge": [
+          "src/app-account.js"
+        ],
+        "local": [
+          "src/app-akahu/app-akahu.ts",
+          "src/app-enablebanking/app-enablebanking.ts",
+          "src/app-gocardless/app-gocardless.ts"
+        ]
+      }
+    },
+    {
+      "id": "node.config-access",
+      "title": "How configuration is read",
+      "options": [
+        {
+          "id": "config-module",
+          "label": "One config module",
+          "rule": "Read configuration from the config module; only that module reads process.env."
+        },
+        {
+          "id": "process-env",
+          "label": "process.env where needed",
+          "rule": "Read process.env where the value is needed."
+        }
+      ],
+      "counts": {
+        "config-module": 11,
+        "process-env": 1
+      },
+      "examples": {
+        "config-module": [
+          "migrations/1694360000000-create-folders.ts",
+          "src/account-db.js",
+          "src/accounts/openid.ts"
+        ],
+        "process-env": [
+          "src/util/middlewares.ts"
+        ]
+      }
+    },
+    {
+      "id": "node.logging",
+      "title": "How things are logged",
+      "options": [
+        {
+          "id": "structured",
+          "label": "Logger with fields",
+          "rule": "Log through the logger, with the details as fields of an object rather than inside the message."
+        },
+        {
+          "id": "message",
+          "label": "Logger with a message string",
+          "rule": "Log through the logger, with the details written into the message."
+        },
+        {
+          "id": "console",
+          "label": "console",
+          "rule": "Log with console."
+        }
+      ],
+      "counts": {
+        "structured": 0,
+        "message": 0,
+        "console": 18
+      },
+      "examples": {
+        "structured": [],
+        "message": [],
+        "console": [
+          "app.ts",
+          "src/account-db.js",
+          "src/accounts/openid.ts"
+        ]
+      }
+    },
+    {
+      "id": "node.async-style",
+      "title": "How async code is written",
+      "options": [
+        {
+          "id": "async-await",
+          "label": "async/await",
+          "rule": "Write async code with async and await."
+        },
+        {
+          "id": "then",
+          "label": "Promise chains",
+          "rule": "Write async code with .then() chains."
+        },
+        {
+          "id": "callback",
+          "label": "Node-style callbacks",
+          "rule": "Write async code with Node-style callbacks (error first)."
+        }
+      ],
+      "counts": {
+        "async-await": 33,
+        "then": 3,
+        "callback": 2
+      },
+      "examples": {
+        "async-await": [
+          "bin/actual-server.ts",
+          "migrations/1694360000000-create-folders.ts",
+          "migrations/1694360479680-create-account-db.ts"
+        ],
+        "then": [
+          "app.ts",
+          "src/scripts/health-check.ts",
+          "src/util/mutex.ts"
+        ],
+        "callback": [
+          "src/migrations.ts",
+          "src/util/ssrf.ts"
+        ]
+      }
+    },
+    {
+      "id": "node.test-runner",
+      "title": "Which test runner the tests use",
+      "options": [
+        {
+          "id": "node-test",
+          "label": "node:test",
+          "rule": "Write tests for node:test, with node:assert."
+        },
+        {
+          "id": "vitest",
+          "label": "Vitest",
+          "rule": "Write tests for Vitest."
+        },
+        {
+          "id": "jest",
+          "label": "Jest",
+          "rule": "Write tests for Jest."
+        },
+        {
+          "id": "mocha",
+          "label": "Mocha",
+          "rule": "Write tests for Mocha."
+        }
+      ],
+      "counts": {
+        "node-test": 0,
+        "vitest": 26,
+        "jest": 0,
+        "mocha": 0
+      },
+      "examples": {
+        "node-test": [],
+        "vitest": [
+          "src/api-key-budget-access.test.ts",
+          "src/app-akahu/app-akahu.test.ts",
+          "src/app-api-keys.test.ts"
+        ],
+        "jest": [],
+        "mocha": []
+      }
+    },
+    {
+      "id": "node.test-doubles",
+      "title": "Mocks or real collaborators in tests",
+      "options": [
+        {
+          "id": "mocks",
+          "label": "Mock the collaborators",
+          "rule": "In tests, replace collaborators with mocks and check the calls made to them."
+        },
+        {
+          "id": "real",
+          "label": "Real collaborators",
+          "rule": "In tests, use real collaborators (the app itself, a test database, in-memory fakes) instead of mocking modules."
+        }
+      ],
+      "counts": {
+        "mocks": 20,
+        "real": 49
+      },
+      "examples": {
+        "mocks": [
+          "src/accounts/password.test.ts",
+          "src/api-key-bank-sync.test.ts",
+          "src/app-akahu/app-akahu.test.ts"
+        ],
+        "real": [
+          "src/api-key-budget-access.test.ts",
+          "src/app-account.test.js",
+          "src/app-admin.test.js"
+        ]
+      }
+    },
+    {
+      "id": "node.test-location",
+      "title": "Where tests live",
+      "options": [
+        {
+          "id": "colocated",
+          "label": "Next to the code",
+          "rule": "Put each test file next to the file it tests."
+        },
+        {
+          "id": "separate",
+          "label": "A test folder",
+          "rule": "Put tests in the separate top-level test folder."
+        }
+      ],
+      "counts": {
+        "colocated": 69,
+        "separate": 0
+      },
+      "examples": {
+        "colocated": [
+          "src/accounts/password.test.ts",
+          "src/api-key-bank-sync.test.ts",
+          "src/api-key-budget-access.test.ts"
+        ],
+        "separate": []
+      }
+    }
+  ],
+  "signals": {
+    "handlerFiles": 12,
+    "handlerLines": 335,
+    "handlersImportingServices": 7,
+    "throwStatements": 94,
+    "resultReturns": 0,
+    "tryCatch": 80,
+    "jsdocBlocks": 150,
+    "commentLines": 1184,
+    "codeLines": 12284
+  },
+  "commit": "fe34284882eb7a5e6255df87e246ddc3fbac8598"
+}

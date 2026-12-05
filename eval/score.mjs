@@ -5,12 +5,12 @@
 //   node eval/score.mjs --json     the same as one JSON object
 //
 // Three graders (weights in WEIGHTS below, explained in eval/README.md):
-//   1. scan         does scan-vue read each fixture repo the way its expected.json says?
+//   1. scan         does the stack's scanner (scan-vue, scan-node) read each fixture repo the way its expected.json says?
 //   2. questions    does a batch the skill produced keep to the question rules?
 //   3. conformance  does the code the skill produced follow the settled habits?
 //
 // Grader 1 needs nothing but the fixtures. Graders 2 and 3 score recorded runs
-// in eval/runs/. Exit code 1 when scan accuracy drops below MIN_SCAN, or when a
+// in eval/runs/. Exit code 1 when scan accuracy on any stack's fixtures drops below MIN_SCAN, or when a
 // calibration run (one that is meant to score low or high) lands on the wrong side.
 
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
@@ -19,8 +19,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { validateBatch, DEFAULT_BUDGET, MAX_DIFFERING_SHARE, WHOLE_SHAPE, optionDifference } from '../skills/codeprint/scripts/batch.mjs';
 import { applyAnswers, mergeScan } from '../skills/codeprint/scripts/profile-core.mjs';
 import { habitGate, isMixed } from '../skills/codeprint/scripts/learn.mjs';
-import { loadDeps } from '../skills/codeprint/scripts/stack-deps.mjs';
-import { CATALOG, readStack, scanFiles, scanVue } from '../skills/codeprint/scripts/scan-vue.mjs';
+import { loadDeps, loadStackDeps } from '../skills/codeprint/scripts/stack-deps.mjs';
+import { CATALOG, STACKS, detectStacks } from '../skills/codeprint/scripts/stacks.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const WEIGHTS = { scan: 40, questions: 30, conformance: 30 };
@@ -39,9 +39,14 @@ const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'));
 const percent = (part, whole) => (whole === 0 ? null : Math.round((part / whole) * 1000) / 10);
 const mean = (numbers) => (numbers.length ? Math.round((numbers.reduce((a, b) => a + b, 0) / numbers.length) * 10) / 10 : null);
 
+/** The stack a fixture is, as the skill would detect it: its first supported package (Vue when nothing is detected). */
+export function fixtureStack(dir) {
+  return STACKS[detectStacks(dir).find((p) => STACKS[p.stack])?.stack] ?? STACKS.vue;
+}
+
 /** The profile codeprint would hold for a fixture right after its first scan. */
 export function fixtureProfile(dir) {
-  return mergeScan(null, scanVue(dir), '2026-01-01');
+  return mergeScan(null, fixtureStack(dir).scan(dir), '2026-01-01');
 }
 
 // --- 1. scan accuracy ----------------------------------------------------------
@@ -138,7 +143,7 @@ export function gradeBatch(batch, { profile, touches }) {
  * the answers of the rounds before), and the dependency map.
  * @param {{ start: object, rounds: { batch: object, answers: object|null }[], deps?: object, repoFiles?: Set<string>|null }} session
  */
-export function gradeLearn({ start, rounds, deps = loadDeps(), repoFiles = null }) {
+export function gradeLearn({ start, rounds, deps = start ? loadStackDeps(start) : loadDeps(), repoFiles = null }) {
   const asked = [];
   const bad = { budget: [], open: [], order: [], repeats: [], direction: [], excerpt: [], plain: [], valid: [] };
   let profile = start;
@@ -221,9 +226,10 @@ export function readTree(dir) {
  * @returns {{ id: string, counts: Record<string, number> }[]}
  */
 export function readHabitCounts(files, stack) {
+  // Vue only, for now: a Node.js run has no file-level check yet.
   const code = files.filter((f) => !/\.(spec|test)\.[jt]sx?$/.test(f.path));
   const extracted = code.some((f) => /\.(?:[jt]sx?|mjs)$/.test(f.path) && /^use[A-Z]/.test(f.path.split('/').pop()));
-  const fetchesInline = scanFiles(code.filter((f) => f.path.endsWith('.vue')), stack).habits.find((h) => h.id === 'vue.fetch-location').counts.component > 0;
+  const fetchesInline = STACKS.vue.scanFiles(code.filter((f) => f.path.endsWith('.vue')), stack).habits.find((h) => h.id === 'vue.fetch-location').counts.component > 0;
   return [{ id: 'vue.composable-extraction', counts: { inline: fetchesInline ? 1 : 0, extract: extracted ? 1 : 0 } }];
 }
 
@@ -237,7 +243,19 @@ export function readHabitCounts(files, stack) {
  * @param {{ readHabits?: boolean }} [options]
  */
 export function gradeConformance(files, profile, stack, { readHabits = false } = {}) {
-  const found = [...scanFiles(files, stack).habits, ...(readHabits ? readHabitCounts(files, stack) : [])];
+  const scanner = STACKS[profile.stack] ?? STACKS.vue;
+  // Lines added to a file that was already there (addedLines) follow that file: whether it has a
+  // default export is the file's, not the new code's, so those lines are not counted for it.
+  const whole = files.filter((f) => !f.added);
+  const fragments = files.filter((f) => f.added);
+  const found = [...scanner.scanFiles(whole, stack).habits, ...(readHabits && scanner.id === 'vue' ? readHabitCounts(whole, stack) : [])];
+  if (fragments.length) {
+    for (const h of scanner.scanFiles(fragments, stack).habits.filter((h) => !FILE_SHAPE.has(h.id))) {
+      const into = found.find((f) => f.id === h.id);
+      if (!into) found.push(h);
+      else for (const [option, n] of Object.entries(h.counts)) into.counts[option] = (into.counts[option] ?? 0) + n;
+    }
+  }
   const habits = [];
   for (const habit of profile.habits.filter((h) => SETTLED.has(h.status))) {
     const counts = found.find((f) => f.id === habit.id)?.counts;
@@ -248,6 +266,29 @@ export function gradeConformance(files, profile, stack, { readHabits = false } =
     habits.push({ id: habit.id, expected: habit.choice, followed, against, ok: against.length === 0 });
   }
   return { score: percent(habits.filter((h) => h.ok).length, habits.length), habits };
+}
+
+/** Habits a file has as a whole: lines added to a file that is already there do not decide them. */
+const FILE_SHAPE = new Set(['node.export-style']);
+
+/**
+ * The lines a run added to files it changed, one entry per file, from its changed.diff. On a real
+ * project only a diff of a changed file is kept, and a Node.js feature mostly adds to files that are
+ * already there (a route in the route file, a method in the repository), so without this most Node.js
+ * runs would have no code to grade. The detectors see the added lines only, at the file's path.
+ * @param {string} diff  `git diff --unified=0` output
+ * @returns {{ path: string, src: string }[]}
+ */
+export function addedLines(diff) {
+  const files = new Map();
+  let path = null;
+  for (const line of diff.split('\n')) {
+    if (line.startsWith('+++ ')) {
+      path = line === '+++ /dev/null' ? null : line.slice(4).replace(/^b\//, '');
+      if (path && !files.has(path)) files.set(path, []);
+    } else if (path && line.startsWith('+')) files.get(path).push(line.slice(1));
+  }
+  return [...files].filter(([, lines]) => lines.length).map(([p, lines]) => ({ path: p, src: `${lines.join('\n')}\n`, added: true }));
 }
 
 // --- recorded runs -------------------------------------------------------------------
@@ -289,14 +330,17 @@ export function gradeRun(dir, tasks) {
   if (!run.handWritten) result.model = run.model ?? null;
   // What eval/e2e.mjs saw when it ran the repo's own type check and tests after the run.
   if (run.checks) result.repoChecks = ['typecheck', 'lint', 'test'].filter((k) => run.checks[k]).map((k) => `${k} ${run.checks[k].ok ? 'ok' : 'FAILED'}`).join(', ') || null;
-  if (existsSync(join(dir, 'files'))) {
+  // A Node.js run on a real project is graded on the files it added and the lines it added to the others.
+  const diffPath = join(dir, 'changed.diff');
+  const added = profile?.stack === 'node' && existsSync(diffPath) ? addedLines(readFileSync(diffPath, 'utf8')) : [];
+  if (existsSync(join(dir, 'files')) || added.length) {
     // What the developer answered in this run counts as settled for the code that followed.
     profile = structuredClone(profile);
     for (const [habitId, choice] of Object.entries(run.confirmed ?? {})) {
       const habit = profile.habits.find((h) => h.id === habitId);
       if (habit) Object.assign(habit, { status: 'confirmed', choice });
     }
-    result.conformance = gradeConformance(readTree(join(dir, 'files')), profile, fixtureDir ? readStack(fixtureDir) : run.stack ?? {}, { readHabits: Boolean(run.readChecks) });
+    result.conformance = gradeConformance([...(existsSync(join(dir, 'files')) ? readTree(join(dir, 'files')) : []), ...added], profile, fixtureDir ? fixtureStack(fixtureDir).readStack(fixtureDir) : run.stack ?? {}, { readHabits: Boolean(run.readChecks) });
   }
 
   result.calibration = Object.values(result.expect).includes('low');
@@ -312,15 +356,19 @@ const folders = (dir) => (existsSync(dir) ? readdirSync(dir).filter((name) => st
 /** Run everything under eval/. */
 export function evaluate(root = HERE) {
   const fixtureNames = folders(join(root, 'fixtures'));
-  const fixtures = fixtureNames.map((name) => ({ name, ...gradeScan(join(root, 'fixtures', name)) }));
+  const fixtures = fixtureNames.map((name) => ({ name, stack: fixtureStack(join(root, 'fixtures', name)).id, ...gradeScan(join(root, 'fixtures', name)) }));
   const scan = scanSummary(fixtures);
+  // One row per stack, so one stack's fixtures cannot hide behind another's numbers.
+  const scanByStack = Object.fromEntries(Object.keys(STACKS).filter((id) => fixtures.some((f) => f.stack === id)).map((id) => [id, scanSummary(fixtures.filter((f) => f.stack === id))]));
   // Real projects nobody tuned the scanner for: the number that says how it does on a repo like yours.
   const realNames = folders(join(root, 'real')).filter((name) => existsSync(join(root, 'real', name, 'scan.json')));
   const realProjects = realNames.map((name) => {
     const dir = join(root, 'real', name);
-    return { name, url: readJson(join(dir, 'repo.json')).url, commit: readJson(join(dir, 'repo.json')).commit, ...gradeScan(dir, realProfile(dir)) };
+    const repo = readJson(join(dir, 'repo.json'));
+    return { name, stack: readJson(join(dir, 'scan.json')).stack ?? 'vue', url: repo.url, commit: repo.commit, heldOut: Boolean(repo.heldOut), ...gradeScan(dir, realProfile(dir)) };
   });
   const realScan = realProjects.length ? scanSummary(realProjects) : null;
+  const realScanByStack = Object.fromEntries(Object.keys(STACKS).filter((id) => realProjects.some((f) => f.stack === id)).map((id) => [id, scanSummary(realProjects.filter((f) => f.stack === id))]));
 
   const tasks = readdirSync(join(root, 'tasks')).filter((f) => f.endsWith('.json')).sort().map((f) => readJson(join(root, 'tasks', f)));
   const profiles = Object.fromEntries([
@@ -349,10 +397,10 @@ export function evaluate(root = HERE) {
   const score = Math.round(present.reduce((sum, k) => sum + parts[k] * WEIGHTS[k], 0) / weight * 10) / 10;
 
   const failures = [];
-  if (scan.accuracy < MIN_SCAN) failures.push(`scan accuracy ${scan.accuracy} is below ${MIN_SCAN}`);
+  for (const [id, s] of Object.entries(scanByStack)) if (s.accuracy < MIN_SCAN) failures.push(`scan accuracy on the ${STACKS[id].name} fixtures, ${s.accuracy}, is below ${MIN_SCAN}`);
   for (const run of runs.filter((r) => !r.asExpected)) failures.push(`run "${run.name}" did not score as its run.json expects`);
 
-  return { score, weights: WEIGHTS, parts, scan, fixtures, realScan, realProjects, tasks, runs, modelRuns: runs.filter((r) => !r.handWritten).length, failures };
+  return { score, weights: WEIGHTS, parts, scan, scanByStack, fixtures, realScan, realScanByStack, realProjects, tasks, runs, modelRuns: runs.filter((r) => !r.handWritten).length, failures };
 }
 
 // --- output ----------------------------------------------------------------------------
@@ -366,22 +414,30 @@ const show = (n) => (n === null || n === undefined ? '-' : String(n));
 
 export function report(result) {
   const out = [];
-  out.push('1. Scan accuracy (scan-vue against fixtures built to known conventions)', '');
+  out.push('1. Scan accuracy (scan-vue and scan-node against fixtures built to known conventions)', '');
   out.push(table([
-    ['fixture', 'correct', 'missed'],
-    ...result.fixtures.map((f) => [f.name, `${f.correct}/${f.total}`, f.habits.filter((h) => !h.ok).map((h) => `${h.id} (want ${h.expected.status}${h.expected.choice ? ` ${h.expected.choice}` : ''}, got ${h.got.status}${h.got.choice ? ` ${h.got.choice}` : ''})`).join('; ') || '-']),
+    ['fixture', 'stack', 'correct', 'missed'],
+    ...result.fixtures.map((f) => [f.name, f.stack, `${f.correct}/${f.total}`, f.habits.filter((h) => !h.ok).map((h) => `${h.id} (want ${h.expected.status}${h.expected.choice ? ` ${h.expected.choice}` : ''}, got ${h.got.status}${h.got.choice ? ` ${h.got.choice}` : ''})`).join('; ') || '-']),
   ]));
   out.push('', table([
     ['status', 'precision', 'recall', 'expected'],
     ...Object.entries(result.scan.byStatus).map(([status, s]) => [status, show(s.precision), show(s.recall), s.expected]),
   ]));
-  out.push('', `accuracy: ${result.scan.accuracy}% (${result.scan.correct} of ${result.scan.total} habit readings)`, '');
+  out.push('', table([
+    ['stack', 'accuracy', 'readings'],
+    ...Object.entries(result.scanByStack).map(([id, s]) => [id, `${s.accuracy}%`, `${s.correct} of ${s.total}`]),
+  ]));
+  out.push('', `accuracy: ${result.scan.accuracy}% (${result.scan.correct} of ${result.scan.total} habit readings; each stack must stay at ${MIN_SCAN} or above on its own)`, '');
 
   if (result.realScan) {
     out.push('1b. Scan accuracy on real projects (expected.json written by hand from reading the code; not weighted)', '');
     out.push(table([
-      ['project', 'commit', 'correct', 'missed'],
-      ...result.realProjects.map((f) => [f.name, f.commit.slice(0, 7), `${f.correct}/${f.total}`, f.habits.filter((h) => !h.ok).map((h) => `${h.id} (want ${h.expected.status}${h.expected.choice ? ` ${h.expected.choice}` : ''}, got ${h.got.status}${h.got.choice ? ` ${h.got.choice}` : ''})`).join('; ') || '-']),
+      ['project', 'stack', 'commit', 'correct', 'missed'],
+      ...result.realProjects.map((f) => [`${f.name}${f.heldOut ? ' (held out)' : ''}`, f.stack, f.commit.slice(0, 7), `${f.correct}/${f.total}`, f.habits.filter((h) => !h.ok).map((h) => `${h.id} (want ${h.expected.status}${h.expected.choice ? ` ${h.expected.choice}` : ''}, got ${h.got.status}${h.got.choice ? ` ${h.got.choice}` : ''})`).join('; ') || '-']),
+    ]));
+    out.push('', table([
+      ['stack', 'accuracy', 'readings'],
+      ...Object.entries(result.realScanByStack).map(([id, s]) => [id, `${s.accuracy}%`, `${s.correct} of ${s.total}`]),
     ]));
     out.push('', `accuracy: ${result.realScan.accuracy}% (${result.realScan.correct} of ${result.realScan.total} habit readings, from the stored scans in eval/real/*/scan.json)`, '');
   }

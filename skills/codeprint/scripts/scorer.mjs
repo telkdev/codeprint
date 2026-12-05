@@ -47,8 +47,8 @@ import { styleSummary } from './profile-core.mjs';
 import { minutes } from './touches.mjs';
 import { sayLine } from './say-line.mjs';
 import { checkLearnBatch } from './learn.mjs';
-import { loadDeps } from './stack-deps.mjs';
-import { CATALOG } from './scan-vue.mjs';
+import { loadStackDeps } from './stack-deps.mjs';
+import { CATALOG } from './stacks.mjs';
 
 const UI_DIR = new URL('../ui/', import.meta.url);
 const UI_FILES = {
@@ -298,7 +298,7 @@ async function main(argv) {
   const profile = values.profile ? readJson(values.profile, 'profile') : null;
   if (batch.mode === 'learn') {
     if (!profile) throw new Error('a learn batch needs --profile, to check that it asks only about open habits, in order');
-    const learn = checkLearnBatch(batch, profile, loadDeps(), CATALOG);
+    const learn = checkLearnBatch(batch, profile, loadStackDeps(profile), CATALOG);
     if (!learn.ok) throw new Error(`${values.batch} is not a valid learn round:\n${learn.errors.map((e) => `  - ${e}`).join('\n')}\nThe rules are in reference/learn.md.`);
   }
   // The side panel shows what is already known; build it from the profile unless the batch brings its own.

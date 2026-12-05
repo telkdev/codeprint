@@ -1,0 +1,12 @@
+{
+  "id": "node-api-layered-2",
+  "fixture": "node-api-layered",
+  "prompt": "Add a limit on the total of one order, read from the environment, and log every order turned down for going over it.",
+  "touches": [
+    "node.config-access",
+    "node.logging",
+    "node.error-signalling",
+    "node.error-classes",
+    "node.test-location"
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "date": "2026-12-05",
+  "feature": "GET /api/tasks/stats: task counts per status",
+  "cap": 5,
+  "edits": [
+    {
+      "op": "replace",
+      "habitId": "node.handler-shape",
+      "before": {
+        "status": "split",
+        "choice": "fat",
+        "confidence": 0.33
+      },
+      "after": {
+        "status": "guessed",
+        "choice": "fat",
+        "confidence": 0.33
+      },
+      "reason": "not answered; went with best guess \"The logic lives in the handler\"",
+      "sourceAnswerId": "q1"
+    },
+    {
+      "op": "replace",
+      "habitId": "node.data-access",
+      "before": {
+        "status": "silent",
+        "choice": "repository",
+        "confidence": 0.2
+      },
+      "after": {
+        "status": "guessed",
+        "choice": "repository",
+        "confidence": 0.3
+      },
+      "reason": "not answered; went with best guess \"In a data-access module\"",
+      "sourceAnswerId": "q2"
+    },
+    {
+      "op": "replace",
+      "habitId": "node.test-doubles",
+      "before": {
+        "status": "split",
+        "choice": "real",
+        "confidence": 0.36
+      },
+      "after": {
+        "status": "guessed",
+        "choice": "real",
+        "confidence": 0.36
+      },
+      "reason": "not answered; went with best guess \"Real collaborators\"",
+      "sourceAnswerId": "q3"
+    }
+  ],
+  "learned": [
+    "Best guess for now: route handlers hold the endpoint's own checks and steps, and call the repositories decorated on fastify for data. Not confirmed.",
+    "Best guess for now: keep database calls in data-access modules (repositories); services call those. Not confirmed.",
+    "Best guess for now: in tests, use real collaborators (the app itself, a test database, in-memory fakes) instead of mocking modules. Not confirmed."
+  ]
+}

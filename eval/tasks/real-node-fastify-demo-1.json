@@ -1,0 +1,22 @@
+{
+  "id": "real-node-fastify-demo-1",
+  "real": "fastify-demo",
+  "prompt": "Add GET /api/tasks/stats: how many tasks there are in each status, optionally only those assigned to one user (an assigned_user_id query parameter, a positive integer; anything else is a 400). Add a test for it.",
+  "touches": [
+    "node.module-system",
+    "node.export-style",
+    "node.type-checking",
+    "node.folder-layout",
+    "node.handler-shape",
+    "node.data-access",
+    "node.dependency-passing",
+    "node.validation",
+    "node.response-shape",
+    "node.error-signalling",
+    "node.error-handling",
+    "node.async-style",
+    "node.test-runner",
+    "node.test-doubles",
+    "node.test-location"
+  ]
+}

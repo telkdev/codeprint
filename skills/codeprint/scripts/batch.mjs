@@ -21,7 +21,10 @@ export const MAX_DIFFERING_SHARE = 0.75;
 // Habits whose options reshape the whole snippet: a setup store and an option store share almost
 // no lines, and that is still one difference. For these the options only have to share something
 // (the same names, the same first line), which still catches two unrelated pieces of code.
-export const WHOLE_SHAPE = new Set(['vue.component-api', 'vue.store-style', 'vue.composable-state', 'vue.state-library', 'vue.test-library', 'vue.fetch-location', 'vue.composable-extraction', 'vue.folder-layout']);
+export const WHOLE_SHAPE = new Set([
+  'vue.component-api', 'vue.store-style', 'vue.composable-state', 'vue.state-library', 'vue.test-library', 'vue.fetch-location', 'vue.composable-extraction', 'vue.folder-layout',
+  'node.handler-shape', 'node.dependency-passing', 'node.error-signalling', 'node.folder-layout', 'node.data-access', 'node.validation', 'node.module-system', 'node.test-runner', 'node.test-doubles',
+]);
 
 /**
  * How much two or three options differ, line by line (trimmed). A line differs when

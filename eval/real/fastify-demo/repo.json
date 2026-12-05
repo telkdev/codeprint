@@ -1,0 +1,13 @@
+{
+  "slug": "fastify-demo",
+  "url": "https://github.com/fastify/demo",
+  "commit": "895908e4e706b896aa3991f3f6507617edddb1dd",
+  "licence": "MIT",
+  "heldOut": false,
+  "install": ["npm", "install", "--no-audit", "--no-fund", "--ignore-scripts", "--loglevel=error", "--registry=https://registry.npmjs.org"],
+  "checks": {
+    "typecheck": ["npx", "tsc", "--noEmit"],
+    "lint": ["npx", "eslint", "--ignore-pattern=dist"]
+  },
+  "note": "Shallow clone at the pinned commit. The official Fastify demo app: a small task API (about 35 source files and 12 test files). It has no lockfile, so an install takes the newest versions its ranges allow. Its tests need a MySQL server (docker-compose.yml); there was none where the runs were recorded, so the test check is left out and only the type check (src/) and lint (src/ and test/) run after a feature."
+}

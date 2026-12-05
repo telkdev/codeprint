@@ -1,0 +1,71 @@
+{
+  "description": "Release CLI. ESM JavaScript without type annotations (types ship as hand-written .d.ts), plugin classes per feature under lib/plugin/, collaborators passed in through a container, plain Error throws, its own logger with message strings, node:test in test/. No HTTP, no database. Held out.",
+  "writtenBy": "hand, from reading the source before the scanner was run on it",
+  "habits": {
+    "node.module-system": {
+      "status": "consistent",
+      "choice": "esm"
+    },
+    "node.export-style": {
+      "status": "split"
+    },
+    "node.type-checking": {
+      "status": "consistent",
+      "choice": "none"
+    },
+    "node.folder-layout": {
+      "status": "consistent",
+      "choice": "by-feature"
+    },
+    "node.data-access": {
+      "status": "silent"
+    },
+    "node.validation": {
+      "status": "silent"
+    },
+    "node.error-classes": {
+      "status": "consistent",
+      "choice": "plain"
+    },
+    "node.error-handling": {
+      "status": "silent"
+    },
+    "node.config-access": {
+      "status": "split"
+    },
+    "node.logging": {
+      "status": "consistent",
+      "choice": "message"
+    },
+    "node.async-style": {
+      "status": "split"
+    },
+    "node.test-runner": {
+      "status": "consistent",
+      "choice": "node-test"
+    },
+    "node.test-doubles": {
+      "status": "split"
+    },
+    "node.test-location": {
+      "status": "consistent",
+      "choice": "separate"
+    }
+  },
+  "read": {
+    "node.handler-shape": {
+      "status": "silent"
+    },
+    "node.dependency-passing": {
+      "status": "consistent",
+      "choice": "injected"
+    },
+    "node.response-shape": {
+      "status": "silent"
+    },
+    "node.error-signalling": {
+      "status": "consistent",
+      "choice": "throw"
+    }
+  }
+}

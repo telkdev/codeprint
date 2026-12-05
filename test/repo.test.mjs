@@ -6,6 +6,7 @@ import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDemo } from '../scripts/build-demo.mjs';
 import { scanVue } from '../skills/codeprint/scripts/scan-vue.mjs';
+import { CATALOG as NODE_CATALOG, READ_HABITS as NODE_READ, scanNode } from '../skills/codeprint/scripts/scan-node.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const read = (path) => readFileSync(join(ROOT, path), 'utf8');
@@ -59,9 +60,11 @@ test('SKILL.md is lean, has its frontmatter, and names the skill the way the REA
   assert.match(frontmatter, /^name: codeprint$/m);
   assert.match(frontmatter, /^description: .{80,}$/m);
   assert.ok(skill.split('\n').length < 150, 'details belong in reference/');
-  for (const script of ['scan-vue.mjs', 'scorer.mjs', 'profile.mjs']) {
+  for (const script of ['scan-vue.mjs', 'scan-node.mjs', 'scorer.mjs', 'profile.mjs']) {
     assert.ok(skill.includes(`"\${CLAUDE_SKILL_DIR}/scripts/${script}"`), `${script} is run from the skill folder`);
+    assert.ok(frontmatter.includes(`Bash(node "\${CLAUDE_SKILL_DIR}/scripts/${script}":*)`), `${script} is in allowed-tools`);
   }
+  assert.match(skill, /profile\.mjs" detect/, 'stage A detects the stack with the script');
   assert.ok(read('README.md').includes(`/${json('.claude-plugin/plugin.json').name}:codeprint `));
 });
 
@@ -84,8 +87,36 @@ test('the Vue catalog covers every habit the scanner counts, and at least 18 in 
   assert.equal(readmeRows.length, entries.length, 'the README table has one row per habit');
 });
 
-test('the Node.js stack is clearly marked as not usable yet', () => {
-  assert.match(read('skills/codeprint/stacks/node.md'), /\*\*Status: planned\. Not usable yet\.\*\*/);
+test('the Node.js catalog matches the scanner: every habit, option and rule sentence, and the index and README tables', () => {
+  const catalog = read('skills/codeprint/stacks/node.md');
+  assert.doesNotMatch(catalog, /not usable yet|Status: planned/i);
+  const entries = [...catalog.matchAll(/^### \d+\. `(node\.[a-z-]+)`: (.+)$/gm)].map((m) => m[1]);
+  assert.ok(entries.length >= 12 && entries.length <= 18, `${entries.length} habits`);
+  assert.equal(new Set(entries).size, entries.length, 'no habit is listed twice');
+  assert.deepEqual([...entries].sort(), Object.keys(NODE_CATALOG).sort(), 'the catalog and the scanner know the same habits');
+  const readIds = NODE_READ.map((h) => h.id);
+  assert.ok(entries.length - readIds.length >= 9, 'at least 9 counted');
+
+  for (const [id, habit] of Object.entries(NODE_CATALOG)) {
+    const section = catalog.slice(catalog.indexOf(`\`${id}\`: `)).split('\n### ')[0];
+    for (const option of habit.options) {
+      const line = section.split('\n').find((l) => l.startsWith(`- \`${option.id}\``));
+      assert.ok(line, `${id} lists option ${option.id}`);
+      const quoted = [...line.matchAll(/"([^"]+)"/g)].map((m) => m[1]).pop();
+      assert.equal(quoted, option.rule, `${id}.${option.id}: the rule sentence in node.md is the scanner's`);
+    }
+  }
+
+  const index = [...catalog.matchAll(/^\| \d+ \| `(node\.[a-z-]+)` \| .+ \| (Counted|Read) \| \d+ \|$/gm)];
+  assert.deepEqual(index.map((m) => m[1]).sort(), [...entries].sort(), 'the index table matches the entries');
+  for (const [, id, how] of index) assert.equal(how === 'Read', readIds.includes(id), `${id} is ${how} in the index`);
+
+  const scanned = scanNode(join(ROOT, 'eval/fixtures/node-api-layered')).habits.map((h) => h.id);
+  assert.deepEqual(scanned.sort(), entries.filter((id) => !readIds.includes(id)).sort(), 'the scanner counts every counted habit');
+
+  const readmeRows = read('README.md').split('## The Node.js habits it knows')[1].split('\n## ')[0].match(/^\| .+ \| .+ \| (counted|read) \|$/gm);
+  assert.equal(readmeRows.length, entries.length, 'the README table has one row per habit');
+  assert.equal(readmeRows.filter((r) => r.endsWith('| read |')).length, readIds.length, 'the README says which are read');
 });
 
 test('demo/ is up to date with the sources (run `npm run demo`)', () => {

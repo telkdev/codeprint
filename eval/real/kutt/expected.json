@@ -1,0 +1,76 @@
+{
+  "description": "URL shortener. CommonJS Express 4 with knex, handlers/ + routes/ + queries/ by layer, express-validator chains in the routes, one CustomError class, an asyncHandler wrapper and one error middleware, envalid config module, console logging, no tests.",
+  "writtenBy": "hand, from reading the source before the scanner was run on it",
+  "habits": {
+    "node.module-system": {
+      "status": "consistent",
+      "choice": "commonjs"
+    },
+    "node.export-style": {
+      "status": "split"
+    },
+    "node.type-checking": {
+      "status": "consistent",
+      "choice": "none"
+    },
+    "node.folder-layout": {
+      "status": "consistent",
+      "choice": "by-layer"
+    },
+    "node.data-access": {
+      "status": "consistent",
+      "choice": "repository"
+    },
+    "node.validation": {
+      "status": "consistent",
+      "choice": "schema"
+    },
+    "node.error-classes": {
+      "status": "consistent",
+      "choice": "custom"
+    },
+    "node.error-handling": {
+      "status": "consistent",
+      "choice": "edge"
+    },
+    "node.config-access": {
+      "status": "consistent",
+      "choice": "config-module"
+    },
+    "node.logging": {
+      "status": "consistent",
+      "choice": "console"
+    },
+    "node.async-style": {
+      "status": "consistent",
+      "choice": "async-await"
+    },
+    "node.test-runner": {
+      "status": "silent"
+    },
+    "node.test-doubles": {
+      "status": "silent"
+    },
+    "node.test-location": {
+      "status": "silent"
+    }
+  },
+  "read": {
+    "node.handler-shape": {
+      "status": "consistent",
+      "choice": "fat"
+    },
+    "node.dependency-passing": {
+      "status": "consistent",
+      "choice": "imported"
+    },
+    "node.response-shape": {
+      "status": "consistent",
+      "choice": "bare"
+    },
+    "node.error-signalling": {
+      "status": "consistent",
+      "choice": "throw"
+    }
+  }
+}

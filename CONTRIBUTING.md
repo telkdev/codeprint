@@ -42,8 +42,10 @@ Run `ui-check` after any change under `skills/codeprint/ui/`, and `npm run demo`
 | `skills/codeprint/stacks/` | One habit catalog per stack |
 | `skills/codeprint/scripts/batch.mjs` | Batch validation and the result shape. Pure, also runs in the browser demo |
 | `skills/codeprint/scripts/profile-core.mjs` | How scans and answers change the profile; rendering conventions.md. Pure |
-| `skills/codeprint/scripts/scan-vue.mjs`, `scorer.mjs`, `profile.mjs` | The three commands |
-| `skills/codeprint/scripts/touches.mjs` | Stage B made mechanical: which open habits the planned files touch, ranked, filling the budget (`profile.mjs open`) |
+| `skills/codeprint/scripts/scan-vue.mjs`, `scan-node.mjs`, `scorer.mjs`, `profile.mjs` | The commands |
+| `skills/codeprint/scripts/own-package.mjs` | Whether a folder inside a scanned package is a package of its own; both scanners skip such folders, so each package is scanned only in its own folder |
+| `skills/codeprint/scripts/stacks.mjs` | The stacks: which scanner, catalog, dependency map and file kinds each one has, and which stack each package of a repo is (`profile.mjs detect`) |
+| `skills/codeprint/scripts/touches.mjs` | Stage B made mechanical: which open habits the planned files touch, ranked, filling the budget (`profile.mjs open`). The tables per stack are in `touches-vue.mjs` and `touches-node.mjs` |
 | `skills/codeprint/ui/` | The question page: vanilla JS and CSS, no build step |
 | `eval/` | Fixture repos, real projects (`eval/real/`, outputs only), tasks, recorded runs, and the graders |
 | `examples/vue-demo/` | One feature followed all the way through |
@@ -73,10 +75,10 @@ A stack is a catalog plus evidence that it works. Open an issue with the "Propos
 1. **Catalog**: `skills/codeprint/stacks/<stack>.md`, in the same form as `vue.md`. Fifteen or more habits that developers on the stack really differ on. Leave out anything a formatter or linter settles.
 2. **Scanner**: `skills/codeprint/scripts/scan-<stack>.mjs` for the habits that can be counted. Same output shape as `scan-vue.mjs` (`stack`, `habits[]` with `counts` and `examples`, `signals`), so `profile.mjs merge-scan` works unchanged. Be plain in the output about what the scanner cannot see.
 3. **Fixtures**: at least three small repos under `eval/fixtures/` (consistent, split on two or three habits, too small to show most), each with `expected.json`, and two tasks each under `eval/tasks/`.
-4. **Detection**: how the workflow recognises the stack, in `reference/workflow.md` and `SKILL.md`.
+4. **Detection and registry**: an entry in `scripts/stacks.mjs` and a rule in `classifyPackage` there, the scanner in `SKILL.md`'s `allowed-tools`, and the description in `reference/workflow.md`.
 5. **Docs**: the README table and roadmap.
 
-Node.js is the next one planned; `stacks/node.md` has the draft habit list.
+Node.js is the second stack and the example to follow: `stacks/node.md`, `scripts/scan-node.mjs`, `scripts/touches-node.mjs`, `stacks/node-deps.json`, the `node-*` fixtures, and one entry in `scripts/stacks.mjs`, the registry every command reads the stacks from. Habit ids start with the stack (`node.`), so the ids of two stacks never clash and one profile can hold both.
 
 ## Improving the skill
 

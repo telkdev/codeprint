@@ -11,7 +11,7 @@ The graders are deterministic. No model is called and nothing touches the networ
 
 ## What has and has not been run
 
-- **Run for real:** grader 1, against `scan-vue.mjs`, on the four fixtures and on three real open-source projects (`real/`). Graders 2 and 3, against the hand-written runs and against the runs recorded from real `claude -p` sessions with `e2e.mjs` (`"handWritten": false` in their `run.json`, with date and Claude Code version; "default" model means Claude Code's default).
+- **Run for real:** grader 1, against `scan-vue.mjs`, on the four Vue fixtures and on three real open-source Vue projects (`real/`), and against `scan-node.mjs` on the three Node.js fixtures and on four real open-source Node.js projects (`real/`, one of them held out): seven real projects in all. End to end on Node.js: one `scan` and one feature recorded twice on a real project (fastify-demo), not yet on a Node.js fixture (see "Node.js, end to end (006)" below). Graders 2 and 3, against the hand-written runs and against the runs recorded from real `claude -p` sessions with `e2e.mjs` (`"handWritten": false` in their `run.json`, with date and Claude Code version; "default" model means Claude Code's default).
 - **Team merge (0.6.0), not scored by the graders:** two branches answered questions on a copy of the skywalking-booster-ui profile (one changed handler naming and v-model in review, the other picked differently; then one changed emits to runtime, the other kept typed and changed object state). Plain `git merge` stopped on a conflict in `profile.json` both times. `/codeprint:codeprint resolve` in a real `claude -p` session (4 turns, $0.20) merged the profile: the change made on one branch only was kept (object state), the habit both branches answered differently (emits) went to Tentative marked "two branches answered this differently", it told the developer exactly that, and `profile.mjs check` passed afterwards. The same flow on a throwaway repo is a test (`test/team.test.mjs`).
 - **Hand-written:** five runs, kept as calibration: they show that the graders separate good output from bad.
 - **Not run:** SkillOpt, or any other optimiser. The last section describes how it would connect.
@@ -20,9 +20,9 @@ The graders are deterministic. No model is called and nothing touches the networ
 
 | Path | What |
 | --- | --- |
-| `fixtures/` | Four small Vue 3 repos, each built to known conventions, each with an `expected.json`. Each is a real project: pinned dependencies, a Vitest config, and a type check where it is TypeScript |
-| `real/` | Three public Vue 3 projects nobody tuned the scanner for: `repo.json` (URL, pinned commit, licence, install and check commands), `expected.json` and `notes.md` written by hand from reading the code, and `scan.json`, the scanner's output at that commit. Their source is never copied here |
-| `tasks/` | Two features per fixture: the prompt, and the habits that feature touches |
+| `fixtures/` | Four small Vue 3 repos and three small Node.js repos (`node-*`), each built to known conventions, each with an `expected.json`. Each is a real project: the Vue ones have pinned dependencies, a Vitest config, and a type check where it is TypeScript; the Node.js ones run their tests with `node --test` |
+| `real/` | Public projects at pinned commits, three Vue 3 and four Node.js: `repo.json` (URL, pinned commit, licence, install and check commands), `expected.json` and `notes.md` written by hand from reading the code, and `scan.json`, the scanner's output at that commit. Their source is never copied here |
+| `tasks/` | Two features per fixture: the prompt, and the habits that feature touches (a task on a Node.js fixture touches only `node.` habits) |
 | `answers/` | Answers files for recorded runs: what a stand-in developer picks (format below) |
 | `runs/` | Recorded output of the skill for a task: the questions it asked, the code it wrote, and what it learned |
 | `score.mjs` | The graders and the report |
@@ -31,7 +31,7 @@ The graders are deterministic. No model is called and nothing touches the networ
 
 ### Real projects
 
-The fixtures were written alongside the scanner, so they prove little about a repo like yours. `real/` holds three public projects at pinned commits:
+The fixtures were written alongside the scanner, so they prove little about a repo like yours. `real/` holds public projects at pinned commits: the three Vue ones below, and four Node.js ones (see "Node.js" further down):
 
 | Project | Style | Used for |
 | --- | --- | --- |
@@ -53,6 +53,43 @@ Results, habit by habit, are in the report. In short: the scanner as it was at t
 
 The three misses left are the same three as before. The verb count is still a regex: a verb that only forwards to an emit is counted, and a handler declared in another file is not.
 
+#### Node.js
+
+Four public Node.js projects, each labelled by hand from reading the code before `scan-node.mjs` was run on it (`expected.json`, with the evidence and judgment calls in `notes.md`). `refresh.mjs` picks the scanner from the habit ids in `expected.json` and scans `repo.json`'s `path` when the package sits inside a monorepo.
+
+| Project | Style | Used for |
+| --- | --- | --- |
+| [kutt](https://github.com/thedevs-network/kutt) (MIT) | CommonJS Express, `handlers/` + `routes/` + `queries/`, express-validator chains in the routes, `asyncHandler` and one error middleware, no tests | finding fixes |
+| [fastify-demo](https://github.com/fastify/demo) (MIT) | TypeScript Fastify 5, repositories as decorators under `plugins/`, TypeBox route schemas, `@fastify/env`, `node:test` | finding fixes; `scan` and 1 feature, twice |
+| [actual-sync-server](https://github.com/actualbudget/actual) (MIT), `packages/sync-server` only | ESM TypeScript Express, one `app-*` folder per bank integration, checks by hand, try/catch in each handler, Vitest next to the code | finding fixes |
+| [release-it](https://github.com/release-it/release-it) (MIT) | A command-line tool, not a server: ESM JavaScript, plugin classes per feature, its own logger | held out |
+
+Habit readings right, out of 14 per project. "Before" is the scanner as it was when each project was first scanned, graded by the same grader against the same `expected.json`; only the latest scan of each project is stored here, so those first scans cannot be rerun from this repo, but each project's `notes.md` lists the habits its first scan missed:
+
+| Project | Before | After |
+| --- | --- | --- |
+| kutt | 10 | 13 |
+| fastify-demo | 10 | 13 |
+| actual-sync-server | 10 | 14 |
+| release-it (held out) | 11 | 11 |
+| All four | 41 of 56 (73.2%) | 51 of 56 (91.1%) |
+
+The three projects used to find the fixes went from 30 of 42 to 40 of 42. The held-out number is the honest one: release-it was not looked at while fixing, and it read 11 of 14 both before and after, so the fixes neither helped nor hurt it. Its three misses are type checking (labelled plain JavaScript, read as split), folder layout (labelled by feature, read as too few examples) and logging (labelled a logger with a message string, read as split). By habit, over all four, before and after: data access 1 to 3 of 4, error handling 1 to 4, config 2 to 4, folder layout 2 to 3, export style and validation 3 to 4; the rest did not move.
+
+The misses were scanner bugs, each with a unit test in `test/scan-node.test.mjs`:
+
+- A route file was only known by its path. actual-sync-server keeps its routes in `src/app-sync.ts` and `src/app-gocardless/app-gocardless.ts`, so no file was a handler and error handling read as too few examples. A file whose path says nothing but which registers routes (`app.get('/x', ...)`, `bankSync.post(...)`) now counts as a route file.
+- Kinds of file: `queries/` and `*.queries.js` (kutt's data access) were not data access, and `tasks-repository.ts` (a dash, not a dot) was not a repository. `scripts/` is now a command-line folder.
+- Database calls: `knex<Task>('tasks')` and `knex.select(` were not seen, nor a handle named for the database (`getAccountDb().first(`); opening a transaction in a handler is not a query.
+- Where errors are caught: any `.catch(` made a handler "local", so kutt's `.catch(() => { throw new CustomError(...) })` and fastify-demo's catch-and-rethrow counted against the edge handler they rely on. Now a catch counts as local only when it sends the response; and `await` in start-up code, or an `async` handler that awaits nothing, is no async work in a handler.
+- Validation: a 400 sent for a missing record counted as a check by hand, `Date.parse(` counted as a schema, and a route that puts `validators.createLink` in front of its handler did not count at all, because it never reads the body itself.
+- Config: `fastify.config.X` (from `@fastify/env`) and `import { config } from '#load-config'` were not seen as a config module; `process.env.NODE_ENV` and command-line entry points (`bin/`, `scripts/`) counted as reading settings inline.
+- Exports: a file with `export default` and a named helper counted for both options, so fastify-demo's 24 plugin files with a default export read as split. "Named exports only" means no default export, so such a file now counts as default.
+- Folder layout: feature folders not called `modules/` or `features/` were invisible. Two or more sibling folders that each hold the same layer folder (`app-sync/services/`, `app-gocardless/services/`) are now feature folders.
+- `throw new utils.CustomError(` was not seen as the repo's own class. Tool configuration at the package root (`eslint.config.js`, `vitest.config.ts`, `knexfile.js`) and `docs/` were scanned as app code.
+
+No label was changed. Two misses are left on the projects used for fixing, and neither is a bug: kutt's error classes are 9 files with its `CustomError` against 4 with a plain `Error` (69%, under the 85% line), labelled consistent because the plain ones are server set-up guards; and fastify-demo keeps every query in 2 repository files, under the three files a habit needs before the scan calls it.
+
 ### Fixtures
 
 | Fixture | Built to be |
@@ -61,8 +98,13 @@ The three misses left are the same three as before. The verb count is still a re
 | `dashboard-split` | The same, except three habits are done both ways in known proportions: props (5 typed, 4 runtime), handler names (4 `onX`, 3 `handleX`), object state (3 `ref`, 3 `reactive`) |
 | `notes-tiny` | Three components and a few helpers: too small to show most habits |
 | `admin-legacy` | Options API, JavaScript, Vuex, kebab-case files grouped by feature, `.then()` chains, `handleX` methods, index keys, `shallowMount` |
+| `node-api-layered` | Node.js, one way of doing everything: ES modules, TypeScript, named exports, routes, services and repositories in layer folders on plain `node:http`, schema validation, the repo's own error classes caught at the edge, one config module, a logger with fields, `node:test` with real collaborators in `test/`. No dependencies; its tests run with `node --test --experimental-strip-types` |
+| `node-orders-split` | Node.js, CommonJS JavaScript on Express and Joi, with four habits done both ways in known proportions: exports (7 default, 4 named), validation (2 schema, 2 by hand), where errors are caught (2 at the edge, 2 in the handler), logging (3 with fields, 2 with a message, 3 `console`). Pinned versions, no lockfile |
+| `node-cli-tiny` | Node.js, a small command-line tool with a `bin` field: ES modules and named exports, too small to show anything else |
 
-To try a fixture by hand: copy it somewhere outside this repo, then `npm ci`, `npm test`, and `npm run typecheck` (the TypeScript ones). Installed files are ignored by git and by the scanner. Each fixture has a `package-lock.json` resolved against the public npm registry, committed since 002 (before, fixtures had none, and a registry mirror that lacked a just-published version broke installs mid-run); `npm ci` from it installs the same versions every time.
+To try a Vue fixture by hand: copy it somewhere outside this repo, then `npm ci`, `npm test`, and `npm run typecheck` (the TypeScript ones). Installed files are ignored by git and by the scanner. Each Vue fixture has a `package-lock.json` resolved against the public npm registry, committed since 002 (before, fixtures had none, and a registry mirror that lacked a just-published version broke installs mid-run); `npm ci` from it installs the same versions every time.
+
+The Node.js fixtures have no lockfile, so `npm ci` does not work on them. `node-api-layered` and `node-cli-tiny` have no dependencies: `npm test` runs as it is (`node-api-layered` is TypeScript run with `--experimental-strip-types`, and has no type-check script). `node-orders-split` needs Express and Joi: run `npm install` first, or its tests fail.
 
 `expected.json` lists, for each habit the scanner counts, the status the fixture was built to have (`consistent`, `split` or `silent`) and the choice where it is consistent. It is written from the design of the fixture. Do not regenerate it from scanner output: that would make the grader agree with whatever the scanner does.
 
@@ -70,9 +112,11 @@ To try a fixture by hand: copy it somewhere outside this repo, then `npm ci`, `n
 
 ### 1. Scan accuracy (weight 40)
 
-Runs `scan-vue.mjs` on each fixture, turns the counts into statuses exactly as the skill would (`profile.mjs merge-scan`), and compares with `expected.json`. A reading is correct when the status matches and, for a consistent habit, the choice matches too. The report gives accuracy overall, precision and recall per status, and every miss with its counts.
+Runs the fixture's scanner (`scan-vue.mjs` or `scan-node.mjs`, from its `package.json`) on each fixture, turns the counts into statuses exactly as the skill would (`profile.mjs merge-scan`), and compares with `expected.json`. A reading is correct when the status matches and, for a consistent habit, the choice matches too. The report gives accuracy overall, precision and recall per status, and every miss with its counts.
 
 Current result: **100%, 80 of 80 readings** (4 fixtures, 20 habits each). The first run against these fixtures scored 92.5% (74 of 80). It found that the scanner did not see handler methods in Options API components, counted `axios.create()` as fetching data, and had no reading for Pinia against Vuex. All three were fixed in the scanner. The first end-to-end runs found a fourth gap: the styling habit had no option for a plain, unscoped `<style>` block, so `admin-legacy` read as silent and the model had to describe its style with the wrong option. `global` was added, and `admin-legacy`'s expectation corrected to consistent.
+
+For Node.js (since 006), `scan-node.mjs` on the three `node-*` fixtures: **100%, 42 of 42 readings** (14 counted habits each). Each `expected.json` was written before the scanner first ran on its fixture. That first run also gave 42 of 42 by status and choice, but on `node-orders-split` the logging counts were 4 / 3 / 3 where the fixture was built as 3 / 2 / 3: the logger's own doc comment counted as calls. The scanner now skips whole-line comments there, and the counts match. Accuracy is also reported per stack, and `npm run eval` fails if either stack drops below 90 on its own, so the larger Vue set cannot hide a Node.js regression.
 
 The fixtures are small and were written alongside the scanner, so read 100% as a floor that catches regressions, not as accuracy on real repos. The honest way to raise confidence is to add fixtures the scanner was not written against. `npm run eval` fails if accuracy drops below 90.
 
@@ -120,6 +164,8 @@ The score is the share that pass, and it is averaged into the question part. Wha
 Takes the files the skill wrote and the profile it was working from (the fixture's scan, plus whatever the run says the developer answered). It runs the scanner's detectors on the new files only and checks, habit by habit, that they show the settled option and none of the others. The score is the share of habits followed, counting only habits the new code shows at all.
 
 It can only judge habits the scanner can count. Habits that need reading (how loading is tracked, when logic is extracted) are not checked.
+
+A Node.js feature mostly adds to files that are already there (a route in the route file, a method in the repository), and on a real project only a diff of those is kept. So for a Node.js run the grader also reads the lines added in `changed.diff`, at their file's path. Those lines do not count for export style: a named export added to a file of named exports follows that file, whatever the repo does elsewhere. The first Node.js feature had no conformance score at all until this was added: it created no file.
 
 ### The score
 
@@ -318,6 +364,18 @@ Notes from reading the code (not graded):
 What it shows: with the import line, a later session followed the two learned habits that go against both the code and the repo's own skill in 12 of 12 chances; without the line, whether `.codeprint/` was committed or not, in 0 of 24. The habits the repo's code or written rules already lean to were followed in every condition, so they show nothing about the rules. What it does not show: a rate for other repos, other habits or other tasks (one project, two tasks, three repeats, one learned state, answers picked by us); whether a person would have wanted those answers; or that the extra error state the rules brought in is harmless. The probe confirms the "with" condition took effect in every run.
 
 Total cost of this round: $10.79 ($1.44 learn, $8.70 runs, $0.65 probes).
+
+#### Node.js, end to end (006)
+
+Recorded on 2026-12-05 with Claude Code 2.1.337 and its default model, on fastify-demo at its pinned commit ([repo.json](real/fastify-demo/repo.json)). Its tests need a MySQL server and there was none, so the repo checks after a run are the type check (`src/`) and lint (`src/` and `test/`); the tests the runs wrote were linted but never run. The task: `GET /api/tasks/stats`, the number of tasks in each status, optionally for one assigned user, with a 400 for a bad id, and a test ([task](tasks/real-node-fastify-demo-1.json)).
+
+| Run | What | Turns, cost, time | Result |
+| --- | --- | --- | --- |
+| `real-fastify-demo-scan` | `scan` | 10, $0.33, 18 s | `detect` named Node.js (fastify); `profile.json` has `stack: "node"`; 11 rules and 2 tentative written, in plain words (async/await, one config module, schema validation, `node:test` in `test/`). Said the A line. A scan has no B, C or D stage; it ends with the hint line, as printed |
+| `real-node-fastify-demo-1-guess` | The feature, every question left to the best guess ([answers](answers/real-node-fastify-demo-1-guess.json)) | 61, $1.65, 180 s | Read four habits first and recorded them, then asked 3 (handler shape, where queries sit, mocks or real collaborators); dropped two with a reason. Said A, B, C and D. The handler builds the per-status counts (the guess, "fat", 2 of 3 route files). Type check and lint pass. Questions 100, conformance 100 |
+| `real-node-fastify-demo-1-picks` | The same, with two picks ([answers](answers/real-node-fastify-demo-1-picks.json)): thin handlers, queries in the repository | 48, $1.46, 149 s | Asked 4. With "thin" picked, the counting moved into `tasksRepository.countByStatus` and the route became one call: the answer changed the code. Both picks are in the rules as "confirmed by you". Type check and lint pass. Questions 100, conformance 100. Its first B line ("4 questions") was not said; the B line after the answers was |
+
+What the runs found, each fixed with a test: TypeBox 1.x is published as `typebox`, which the scanner did not know, so the schema library read as none; the confirmed rules for thin handlers and for repositories said "call a service" in a repo that has none (the option rules now name the repository too); and the conformance grader saw nothing of a feature that only changed files (above). Not fixed: the missed B line in the second run, and in both runs Claude tried shell commands the run did not allow (compound commands, starting Docker) to look for a database.
 
 #### Real run for the walkthrough (0.5.1)
 

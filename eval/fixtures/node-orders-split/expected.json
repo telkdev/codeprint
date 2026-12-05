@@ -1,0 +1,19 @@
+{
+  "description": "A CommonJS Express app grouped by layer, consistent on most habits and split where it was built to be: request validation (2 route files with a Joi schema, 2 checking by hand), error handling (2 route files with try/catch, 2 wrapped in asyncHandler), logging (3 files log fields, 2 a message string, 3 use console) and exports (routers, the app, the logger and the wrapper as one default export; services and the database as named exports).",
+  "habits": {
+    "node.module-system": { "status": "consistent", "choice": "commonjs" },
+    "node.export-style": { "status": "split" },
+    "node.type-checking": { "status": "consistent", "choice": "none" },
+    "node.folder-layout": { "status": "consistent", "choice": "by-layer" },
+    "node.data-access": { "status": "consistent", "choice": "service" },
+    "node.validation": { "status": "split" },
+    "node.error-classes": { "status": "consistent", "choice": "plain" },
+    "node.error-handling": { "status": "split" },
+    "node.config-access": { "status": "consistent", "choice": "process-env" },
+    "node.logging": { "status": "split" },
+    "node.async-style": { "status": "consistent", "choice": "async-await" },
+    "node.test-runner": { "status": "consistent", "choice": "node-test" },
+    "node.test-doubles": { "status": "consistent", "choice": "real" },
+    "node.test-location": { "status": "consistent", "choice": "separate" }
+  }
+}

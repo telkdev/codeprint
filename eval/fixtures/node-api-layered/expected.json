@@ -1,0 +1,19 @@
+{
+  "description": "A small HTTP service on node:http in ESM TypeScript, built to one way of doing everything: grouped by layer (routes, services, repositories), thin handlers, a schema at the edge, one error handler, custom error classes, a config module, structured logs, async/await, and node:test against the real app in a separate test folder.",
+  "habits": {
+    "node.module-system": { "status": "consistent", "choice": "esm" },
+    "node.export-style": { "status": "consistent", "choice": "named" },
+    "node.type-checking": { "status": "consistent", "choice": "ts" },
+    "node.folder-layout": { "status": "consistent", "choice": "by-layer" },
+    "node.data-access": { "status": "consistent", "choice": "repository" },
+    "node.validation": { "status": "consistent", "choice": "schema" },
+    "node.error-classes": { "status": "consistent", "choice": "custom" },
+    "node.error-handling": { "status": "consistent", "choice": "edge" },
+    "node.config-access": { "status": "consistent", "choice": "config-module" },
+    "node.logging": { "status": "consistent", "choice": "structured" },
+    "node.async-style": { "status": "consistent", "choice": "async-await" },
+    "node.test-runner": { "status": "consistent", "choice": "node-test" },
+    "node.test-doubles": { "status": "consistent", "choice": "real" },
+    "node.test-location": { "status": "consistent", "choice": "separate" }
+  }
+}

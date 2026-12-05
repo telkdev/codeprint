@@ -1,0 +1,492 @@
+{
+  "tool": "codeprint scan-node",
+  "heuristic": true,
+  "note": "Regex counts, not a parser. Each count is the number of files showing that option; a file can count for more than one. Check a few example files before trusting a close call.",
+  "stack": "node",
+  "root": ".",
+  "detected": {
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0",
+    "type": "module",
+    "framework": null,
+    "typescript": true,
+    "tsModule": null,
+    "checkJs": false,
+    "schemaLibrary": null,
+    "logger": null,
+    "database": null,
+    "jest": false,
+    "mocha": false,
+    "vitest": false,
+    "bin": true,
+    "errorMiddleware": true
+  },
+  "files": {
+    "scanned": 68,
+    "handlers": 0,
+    "tests": 32,
+    "truncated": false
+  },
+  "habits": [
+    {
+      "id": "node.module-system",
+      "title": "How modules are loaded",
+      "options": [
+        {
+          "id": "esm",
+          "label": "ES modules",
+          "rule": "Write modules with import and export."
+        },
+        {
+          "id": "commonjs",
+          "label": "CommonJS",
+          "rule": "Write modules with require() and module.exports."
+        }
+      ],
+      "counts": {
+        "esm": 36,
+        "commonjs": 0
+      },
+      "examples": {
+        "esm": [
+          "bin/release-it.js",
+          "lib/args.js",
+          "lib/cli.js"
+        ],
+        "commonjs": []
+      }
+    },
+    {
+      "id": "node.export-style",
+      "title": "What a module exports",
+      "options": [
+        {
+          "id": "named",
+          "label": "Named exports only",
+          "rule": "Export functions and values by name, with no default export."
+        },
+        {
+          "id": "default",
+          "label": "One default export",
+          "rule": "Give each module one default export."
+        }
+      ],
+      "counts": {
+        "named": 11,
+        "default": 20
+      },
+      "examples": {
+        "named": [
+          "lib/args.js",
+          "lib/plugin/factory.js",
+          "lib/plugin/github/util.js"
+        ],
+        "default": [
+          "lib/cli.js",
+          "lib/config.js",
+          "lib/index.js"
+        ]
+      }
+    },
+    {
+      "id": "node.type-checking",
+      "title": "TypeScript, JSDoc types, or neither",
+      "options": [
+        {
+          "id": "ts",
+          "label": "TypeScript",
+          "rule": "Write new files in TypeScript."
+        },
+        {
+          "id": "jsdoc",
+          "label": "JavaScript with JSDoc types",
+          "rule": "Write JavaScript with JSDoc types (@param, @returns) on exported functions."
+        },
+        {
+          "id": "none",
+          "label": "Plain JavaScript",
+          "rule": "Write plain JavaScript without type annotations."
+        }
+      ],
+      "counts": {
+        "ts": 11,
+        "jsdoc": 2,
+        "none": 23
+      },
+      "examples": {
+        "ts": [
+          "types-test/complex-plugin.ts",
+          "types-test/config-properties.ts",
+          "types-test/disabled-steps.ts"
+        ],
+        "jsdoc": [
+          "lib/plugin/github/GitHub.js",
+          "types-test/types-test.js"
+        ],
+        "none": [
+          "bin/release-it.js",
+          "lib/args.js",
+          "lib/cli.js"
+        ]
+      }
+    },
+    {
+      "id": "node.folder-layout",
+      "title": "How code is grouped",
+      "options": [
+        {
+          "id": "by-layer",
+          "label": "Grouped by layer",
+          "rule": "Group files by layer, one folder per layer (routes, services, data access)."
+        },
+        {
+          "id": "by-feature",
+          "label": "Grouped by feature",
+          "rule": "Group files by feature, one folder per feature holding its routes, service and data access."
+        }
+      ],
+      "counts": {
+        "by-layer": 0,
+        "by-feature": 0
+      },
+      "examples": {
+        "by-layer": [],
+        "by-feature": []
+      }
+    },
+    {
+      "id": "node.data-access",
+      "title": "Where database calls sit",
+      "options": [
+        {
+          "id": "handler",
+          "label": "In the route handler",
+          "rule": "Call the database from the route handler."
+        },
+        {
+          "id": "service",
+          "label": "In the service",
+          "rule": "Call the database from the service layer; handlers never touch it."
+        },
+        {
+          "id": "repository",
+          "label": "In a data-access module",
+          "rule": "Keep database calls in data-access modules (repositories); handlers and services call those."
+        }
+      ],
+      "counts": {
+        "handler": 0,
+        "service": 0,
+        "repository": 0
+      },
+      "examples": {
+        "handler": [],
+        "service": [],
+        "repository": []
+      }
+    },
+    {
+      "id": "node.validation",
+      "title": "How request input is checked",
+      "options": [
+        {
+          "id": "schema",
+          "label": "A schema at the edge",
+          "rule": "Validate request input with a schema before it reaches the logic."
+        },
+        {
+          "id": "manual",
+          "label": "Checks by hand",
+          "rule": "Check request input by hand in the handler and answer 400 when it is wrong."
+        }
+      ],
+      "counts": {
+        "schema": 0,
+        "manual": 0
+      },
+      "examples": {
+        "schema": [],
+        "manual": []
+      }
+    },
+    {
+      "id": "node.error-classes",
+      "title": "What gets thrown",
+      "options": [
+        {
+          "id": "custom",
+          "label": "The repo's own error classes",
+          "rule": "Throw named error classes that say what failed, not a bare Error."
+        },
+        {
+          "id": "plain",
+          "label": "A plain Error with a message",
+          "rule": "Throw a plain Error with a message."
+        }
+      ],
+      "counts": {
+        "custom": 0,
+        "plain": 5
+      },
+      "examples": {
+        "custom": [],
+        "plain": [
+          "lib/config.js",
+          "lib/plugin/git/Git.js",
+          "lib/plugin/GitBase.js"
+        ]
+      }
+    },
+    {
+      "id": "node.error-handling",
+      "title": "Where errors from handlers are caught",
+      "options": [
+        {
+          "id": "edge",
+          "label": "One handler at the edge",
+          "rule": "Let errors from handlers reach the one error handler instead of catching them in each handler."
+        },
+        {
+          "id": "local",
+          "label": "try/catch in each handler",
+          "rule": "Catch errors in each handler and send the error response there."
+        }
+      ],
+      "counts": {
+        "edge": 0,
+        "local": 0
+      },
+      "examples": {
+        "edge": [],
+        "local": []
+      }
+    },
+    {
+      "id": "node.config-access",
+      "title": "How configuration is read",
+      "options": [
+        {
+          "id": "config-module",
+          "label": "One config module",
+          "rule": "Read configuration from the config module; only that module reads process.env."
+        },
+        {
+          "id": "process-env",
+          "label": "process.env where needed",
+          "rule": "Read process.env where the value is needed."
+        }
+      ],
+      "counts": {
+        "config-module": 1,
+        "process-env": 4
+      },
+      "examples": {
+        "config-module": [
+          "lib/index.js"
+        ],
+        "process-env": [
+          "lib/plugin/github/GitHub.js",
+          "lib/plugin/gitlab/GitLab.js",
+          "lib/plugin/GitRelease.js"
+        ]
+      }
+    },
+    {
+      "id": "node.logging",
+      "title": "How things are logged",
+      "options": [
+        {
+          "id": "structured",
+          "label": "Logger with fields",
+          "rule": "Log through the logger, with the details as fields of an object rather than inside the message."
+        },
+        {
+          "id": "message",
+          "label": "Logger with a message string",
+          "rule": "Log through the logger, with the details written into the message."
+        },
+        {
+          "id": "console",
+          "label": "console",
+          "rule": "Log with console."
+        }
+      ],
+      "counts": {
+        "structured": 5,
+        "message": 8,
+        "console": 3
+      },
+      "examples": {
+        "structured": [
+          "lib/index.js",
+          "lib/plugin/git/Git.js",
+          "lib/plugin/gitlab/GitLab.js"
+        ],
+        "message": [
+          "lib/index.js",
+          "lib/plugin/git/Git.js",
+          "lib/plugin/github/GitHub.js"
+        ],
+        "console": [
+          "lib/cli.js",
+          "lib/index.js",
+          "lib/log.js"
+        ]
+      }
+    },
+    {
+      "id": "node.async-style",
+      "title": "How async code is written",
+      "options": [
+        {
+          "id": "async-await",
+          "label": "async/await",
+          "rule": "Write async code with async and await."
+        },
+        {
+          "id": "then",
+          "label": "Promise chains",
+          "rule": "Write async code with .then() chains."
+        },
+        {
+          "id": "callback",
+          "label": "Node-style callbacks",
+          "rule": "Write async code with Node-style callbacks (error first)."
+        }
+      ],
+      "counts": {
+        "async-await": 16,
+        "then": 7,
+        "callback": 1
+      },
+      "examples": {
+        "async-await": [
+          "lib/config.js",
+          "lib/index.js",
+          "lib/plugin/factory.js"
+        ],
+        "then": [
+          "bin/release-it.js",
+          "lib/plugin/git/Git.js",
+          "lib/plugin/GitBase.js"
+        ],
+        "callback": [
+          "lib/shell.js"
+        ]
+      }
+    },
+    {
+      "id": "node.test-runner",
+      "title": "Which test runner the tests use",
+      "options": [
+        {
+          "id": "node-test",
+          "label": "node:test",
+          "rule": "Write tests for node:test, with node:assert."
+        },
+        {
+          "id": "vitest",
+          "label": "Vitest",
+          "rule": "Write tests for Vitest."
+        },
+        {
+          "id": "jest",
+          "label": "Jest",
+          "rule": "Write tests for Jest."
+        },
+        {
+          "id": "mocha",
+          "label": "Mocha",
+          "rule": "Write tests for Mocha."
+        }
+      ],
+      "counts": {
+        "node-test": 19,
+        "vitest": 0,
+        "jest": 0,
+        "mocha": 0
+      },
+      "examples": {
+        "node-test": [
+          "test/args.js",
+          "test/cli.js",
+          "test/config.js"
+        ],
+        "vitest": [],
+        "jest": [],
+        "mocha": []
+      }
+    },
+    {
+      "id": "node.test-doubles",
+      "title": "Mocks or real collaborators in tests",
+      "options": [
+        {
+          "id": "mocks",
+          "label": "Mock the collaborators",
+          "rule": "In tests, replace collaborators with mocks and check the calls made to them."
+        },
+        {
+          "id": "real",
+          "label": "Real collaborators",
+          "rule": "In tests, use real collaborators (the app itself, a test database, in-memory fakes) instead of mocking modules."
+        }
+      ],
+      "counts": {
+        "mocks": 11,
+        "real": 8
+      },
+      "examples": {
+        "mocks": [
+          "test/git.js",
+          "test/github.js",
+          "test/gitlab.js"
+        ],
+        "real": [
+          "test/args.js",
+          "test/cli.js",
+          "test/config.js"
+        ]
+      }
+    },
+    {
+      "id": "node.test-location",
+      "title": "Where tests live",
+      "options": [
+        {
+          "id": "colocated",
+          "label": "Next to the code",
+          "rule": "Put each test file next to the file it tests."
+        },
+        {
+          "id": "separate",
+          "label": "A test folder",
+          "rule": "Put tests in the separate top-level test folder."
+        }
+      ],
+      "counts": {
+        "colocated": 0,
+        "separate": 19
+      },
+      "examples": {
+        "colocated": [],
+        "separate": [
+          "test/args.js",
+          "test/cli.js",
+          "test/config.js"
+        ]
+      }
+    }
+  ],
+  "signals": {
+    "handlerFiles": 0,
+    "handlerLines": 0,
+    "handlersImportingServices": 0,
+    "throwStatements": 44,
+    "resultReturns": 0,
+    "tryCatch": 32,
+    "jsdocBlocks": 9,
+    "commentLines": 36,
+    "codeLines": 3389
+  },
+  "commit": "0d9cb2f4a146194dc6a6d837183897b3dbc9f7ca"
+}

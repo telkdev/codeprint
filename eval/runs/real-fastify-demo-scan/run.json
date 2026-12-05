@@ -1,0 +1,109 @@
+{
+  "real": "fastify-demo",
+  "repo": {
+    "url": "https://github.com/fastify/demo",
+    "commit": "895908e4e706b896aa3991f3f6507617edddb1dd",
+    "licence": "MIT"
+  },
+  "stack": {
+    "node": null,
+    "type": "module",
+    "framework": "fastify",
+    "typescript": true,
+    "tsModule": null,
+    "checkJs": false,
+    "schemaLibrary": null,
+    "logger": null,
+    "database": "knex",
+    "jest": false,
+    "mocha": false,
+    "vitest": false,
+    "bin": false
+  },
+  "handWritten": false,
+  "prompt": "/codeprint:codeprint scan",
+  "model": "default",
+  "date": "2026-12-05",
+  "claudeVersion": "2.1.337",
+  "answersFile": null,
+  "allowedTools": "Read,Edit,Write,Glob,Grep,Skill,Bash(node:*),Bash(npm:*),Bash(npx:*),Bash(pnpm:*),Bash(git:*),Bash(ls:*),Bash(mkdir:*),Bash(cat:*),Bash(cp:*)",
+  "permissionMode": "acceptEdits",
+  "confirmed": {},
+  "checks": {
+    "exitCode": 0,
+    "timedOut": false,
+    "batchValid": null,
+    "questions": 0,
+    "learnRounds": 0,
+    "guessed": null,
+    "typecheck": null,
+    "lint": null,
+    "test": null,
+    "profileWritten": true,
+    "conventionsWritten": true,
+    "changesFiles": [],
+    "claudeMdChanged": false,
+    "claudeMdImport": "unasked"
+  },
+  "stats": {
+    "turns": 10,
+    "costUsd": 0.3333602,
+    "durationSeconds": 18,
+    "usage": {
+      "input": 16,
+      "output": 1733,
+      "cacheRead": 394701,
+      "cacheWrite": 27462
+    },
+    "resultSubtype": "success",
+    "isError": false
+  },
+  "skillListed": true,
+  "permissionDenials": [],
+  "toolErrors": [],
+  "toolUses": [
+    {
+      "tool": "Grep",
+      "detail": "^## "
+    },
+    {
+      "tool": "Read",
+      "detail": "<plugin>/skills/codeprint/reference/workflow.md"
+    },
+    {
+      "tool": "Read",
+      "detail": "<plugin>/skills/codeprint/reference/workflow.md"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" detect"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/scan-node.mjs\" . --out .codeprint/tmp/scan-node.json"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" merge-scan --profile .codeprint/profile.json --scan .codeprint/tmp/scan-node.json --write"
+    },
+    {
+      "tool": "Glob",
+      "detail": "{CLAUDE.md,AGENTS.md,CONTRIBUTING.md,.cursor/rules/**,.github/copilot-instructions.md}"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" render --profile .codeprint/profile.json --out .codeprint/conventions.md --hint"
+    },
+    {
+      "tool": "Bash",
+      "detail": "node \"<plugin>/skills/codeprint/scripts/profile.mjs\" claude-md --profile .codeprint/profile.json"
+    }
+  ],
+  "stageLines": [
+    "A · Read — 45 files, 6 route files: 11 habits settled, 2 mixed, 1 with too few examples",
+    "A · Read — 45 files, 6 route files: 11 habits settled, 2 mixed, 1 with too few examples"
+  ],
+  "stagesSaid": "A",
+  "openedCodeprint": 4,
+  "note": ""
+}

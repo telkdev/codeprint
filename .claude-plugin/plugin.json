@@ -1,8 +1,8 @@
 {
   "name": "codeprint",
   "displayName": "codeprint",
-  "version": "0.6.0",
-  "description": "Teaches Claude your code style: you pick between two versions of the code it is about to write, it builds the feature in the style you chose, and remembers your picks for every later session.",
+  "version": "0.7.0",
+  "description": "Teaches Claude your Vue 3 or Node.js code style: you pick between two versions of the code it is about to write, it builds the feature in the style you chose, and remembers your picks for every later session.",
   "author": {
     "name": "codeprint contributors",
     "url": "https://github.com/telkdev/codeprint"
@@ -10,5 +10,5 @@
   "homepage": "https://github.com/telkdev/codeprint",
   "repository": "https://github.com/telkdev/codeprint",
   "license": "MIT",
-  "keywords": ["conventions", "code-style", "vue", "onboarding", "skills"]
+  "keywords": ["conventions", "code-style", "vue", "nodejs", "onboarding", "skills"]
 }

@@ -1,0 +1,14 @@
+{
+  "id": "node-cli-tiny-1",
+  "fixture": "node-cli-tiny",
+  "prompt": "Add a --check flag that prints the file name and exits with code 1 when the input is not already tidy.",
+  "touches": [
+    "node.module-system",
+    "node.export-style",
+    "node.error-signalling",
+    "node.error-classes",
+    "node.async-style",
+    "node.test-runner",
+    "node.test-location"
+  ]
+}

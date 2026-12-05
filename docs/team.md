@@ -169,7 +169,7 @@ This makes the marketplace known once a teammate trusts the folder. It does not 
 
 ## Limits worth knowing before you recommend it
 
-- **Vue 3 only.** Habits for other stacks are not covered yet. Node.js is next on the roadmap.
+- **Vue 3 and Node.js only.** Vue 3 apps, and Node.js servers (Express, Fastify, Koa, plain `node:http`) and command-line tools. NestJS, React, Next.js, Nuxt and other stacks get only a few general habits. Node.js has less behind it than Vue: four real projects scanned and one feature recorded on one of them, where Vue has features recorded on three; see "How we measure it" in the README.
 - **The person who answers sets the rule.** codeprint does not vote, and it records no names. Who answered is what git blame and the pull request show. Review is the gate, and that is why rule changes travel in pull requests.
 - **Start sessions in the repo root.** `@.codeprint/conventions.md` is resolved relative to `CLAUDE.md`. A session started in a subfolder still loads the root `CLAUDE.md`, but Claude Code may ask once before it reads an import from outside the folder the session started in.
 - **The rules are instructions, not a linter.** Claude follows them very consistently in our measurements, but nothing blocks code that breaks them. Keep your linter for what a linter can check.

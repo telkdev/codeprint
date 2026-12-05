@@ -1,0 +1,102 @@
+{
+  "feature": "Add GET /api/tasks/stats",
+  "budget": 5,
+  "questions": [
+    {
+      "id": "q1",
+      "habitId": "node.handler-shape",
+      "title": "Should the stats handler turn the counts into the response itself, or get them ready-made?",
+      "why": "Your code does both: the login and update-password handlers hold their logic, while most task handlers make one repository call and return it.",
+      "affects": "Decides whether filling in the zero counts happens in the route or in the repository.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "The handler builds the response from the rows",
+          "value": "fat",
+          "lang": "ts",
+          "code": "    async function (request) {\n      const rows = await tasksRepository.countByStatus(request.query)\n\n      const stats = Object.fromEntries(\n        Object.values(TaskStatusEnum).map((status) => [status, 0])\n      )\n      for (const { status, count } of rows) {\n        stats[status] = Number(count)\n      }\n\n      return stats\n    }"
+        },
+        {
+          "label": "The handler returns what the repository gives",
+          "value": "thin",
+          "lang": "ts",
+          "code": "    async function (request) {\n      const stats = await tasksRepository.countByStatus(request.query)\n\n\n\n\n\n\n\n\n      return stats\n    }"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "how much a route handler does"
+    },
+    {
+      "id": "q2",
+      "habitId": "node.data-access",
+      "title": "Where should the count-by-status query live?",
+      "why": "Only two files hold queries, both repositories, though routes also use fastify.knex for transactions.",
+      "affects": "Decides whether tasks-repository.ts gets a countByStatus method.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "In the tasks repository",
+          "value": "repository",
+          "lang": "ts",
+          "code": "    async countByStatus (q: TaskStatsQuery) {\n      const query = knex('tasks')\n        .select('status')\n        .count({ count: '*' })\n        .groupBy('status')\n\n      if (q.assigned_user_id !== undefined) {\n        query.where({ assigned_user_id: q.assigned_user_id })\n      }\n\n      return query\n    },"
+        },
+        {
+          "label": "In the route handler",
+          "value": "handler",
+          "lang": "ts",
+          "code": "    async function (request) {\n      const query = fastify.knex('tasks')\n        .select('status')\n        .count({ count: '*' })\n        .groupBy('status')\n\n      if (request.query.assigned_user_id !== undefined) {\n        query.where({ assigned_user_id: request.query.assigned_user_id })\n      }\n\n      return query\n    }"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "where database calls sit"
+    },
+    {
+      "id": "q3",
+      "habitId": "node.dependency-passing",
+      "title": "How should the repository get its database handle?",
+      "why": "Only two examples: both repositories are factories that take the Fastify instance.",
+      "affects": "Decides how countByStatus reaches knex.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "From the Fastify instance passed to the factory",
+          "value": "injected",
+          "lang": "ts",
+          "code": "function createRepository (fastify: FastifyInstance) {\n  const knex = fastify.knex\n\n  return {\n    async countByStatus (q: TaskStatsQuery) {\n      // ...\n    }\n  }\n}"
+        },
+        {
+          "label": "Imported from a shared module",
+          "value": "imported",
+          "lang": "ts",
+          "code": "import { knex } from '../../external/knex.js'\n\nfunction createRepository () {\n\n  return {\n    async countByStatus (q: TaskStatsQuery) {\n      // ...\n    }\n  }\n}"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "how a module gets what it depends on"
+    },
+    {
+      "id": "q4",
+      "habitId": "node.test-doubles",
+      "title": "Should the stats test use the real database or mock the repository?",
+      "why": "Your tests do both: 8 files use the real app and database, 3 mock something.",
+      "affects": "Decides how the new GET /api/tasks/stats test sets up its data.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "Real database, tasks inserted first",
+          "value": "real",
+          "lang": "ts",
+          "code": "    it('should count tasks by status', async (t) => {\n      const app = await build(t)\n      await app.knex<Task>('tasks').delete()\n      await createTask(app, { name: 'A', author_id: 1, status: TaskStatusEnum.New })\n\n      const res = await app.injectWithLogin('basic@example.com', {\n        method: 'GET',\n        url: '/api/tasks/stats'\n      })\n\n      assert.strictEqual(res.statusCode, 200)\n      assert.strictEqual(JSON.parse(res.payload).new, 1)\n    })"
+        },
+        {
+          "label": "Mock the repository method",
+          "value": "mocks",
+          "lang": "ts",
+          "code": "    it('should count tasks by status', async (t) => {\n      const app = await build(t)\n      t.mock.method(app.tasksRepository, 'countByStatus', async () => [{ status: 'new', count: 1 }])\n\n\n      const res = await app.injectWithLogin('basic@example.com', {\n        method: 'GET',\n        url: '/api/tasks/stats'\n      })\n\n      assert.strictEqual(res.statusCode, 200)\n      assert.strictEqual(JSON.parse(res.payload).new, 1)\n    })"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "mocks or real collaborators in tests"
+    }
+  ]
+}

@@ -83,6 +83,15 @@ test('skips node_modules and build output, and honours the file cap', () => {
   assert.deepEqual([capped.files.scanned, capped.files.truncated], [3, true]);
 });
 
+test('a folder with a package of its own (a server in server/) is left to its own scan', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'codeprint-scan-nested-'));
+  cpSync(FIXTURE, dir, { recursive: true });
+  mkdirSync(join(dir, 'server/src/routes'), { recursive: true });
+  writeFileSync(join(dir, 'server/package.json'), JSON.stringify({ name: 'server', dependencies: { express: '^4.19.0' } }));
+  for (const n of [1, 2, 3]) writeFileSync(join(dir, `server/src/routes/r${n}.js`), "export async function get(req, res) { res.json(await fetch('/x')); }\n");
+  assert.deepEqual(scanVue(dir).files, scan.files);
+});
+
 test('an empty folder scans cleanly', () => {
   const empty = scanVue(mkdtempSync(join(tmpdir(), 'codeprint-empty-')));
   assert.equal(empty.files.scanned, 0);

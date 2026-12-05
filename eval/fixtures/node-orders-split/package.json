@@ -1,0 +1,13 @@
+{
+  "name": "node-orders-split",
+  "private": true,
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "express": "4.21.2",
+    "joi": "17.13.3"
+  }
+}

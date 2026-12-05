@@ -1,0 +1,13 @@
+{
+  "id": "node-cli-tiny-2",
+  "fixture": "node-cli-tiny",
+  "prompt": "Read default options from a .tidyjsonrc file in the current folder, and let the TIDY_JSON_INDENT environment variable override the indent.",
+  "touches": [
+    "node.config-access",
+    "node.async-style",
+    "node.error-classes",
+    "node.export-style",
+    "node.dependency-passing",
+    "node.test-doubles"
+  ]
+}

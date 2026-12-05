@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { evaluate, gradeBatch, gradeConformance, gradeScan, readHabitCounts, report, JARGON, MIN_SCAN, WEIGHTS } from '../eval/score.mjs';
+import { addedLines, evaluate, gradeBatch, gradeConformance, gradeScan, readHabitCounts, report, JARGON, MIN_SCAN, WEIGHTS } from '../eval/score.mjs';
 import { mergeScan } from '../skills/codeprint/scripts/profile-core.mjs';
 import { scanVue } from '../skills/codeprint/scripts/scan-vue.mjs';
+import { scanNode } from '../skills/codeprint/scripts/scan-node.mjs';
 
 const EVAL = fileURLToPath(new URL('../eval/', import.meta.url));
 const readJson = (...parts) => JSON.parse(readFileSync(join(EVAL, ...parts), 'utf8'));
@@ -17,12 +18,16 @@ const countFiles = (dir) => readdirSync(dir, { withFileTypes: true })
   .filter((e) => !['node_modules', 'dist'].includes(e.name) && e.name !== 'package-lock.json')
   .reduce((n, e) => n + (e.isDirectory() ? countFiles(join(dir, e.name)) : 1), 0);
 
-test('fixtures: four small repos, each with its expected readings and two tasks', () => {
-  assert.deepEqual(result.fixtures.map((f) => f.name), ['admin-legacy', 'dashboard-split', 'notes-tiny', 'shop-consistent']);
-  for (const { name } of result.fixtures) {
+test('fixtures: four small Vue repos and three small Node.js ones, each with its expected readings and two tasks', () => {
+  assert.deepEqual(result.fixtures.filter((f) => f.stack === 'vue').map((f) => f.name), ['admin-legacy', 'dashboard-split', 'notes-tiny', 'shop-consistent']);
+  assert.deepEqual(result.fixtures.filter((f) => f.stack === 'node').map((f) => f.name), ['node-api-layered', 'node-cli-tiny', 'node-orders-split']);
+  for (const { name, stack } of result.fixtures) {
     const files = countFiles(join(EVAL, 'fixtures', name));
-    assert.ok(files >= 10 && files <= 30, `${name} has ${files} files`);
+    // A Node.js fixture is 8 to 20 files of its own, besides expected.json.
+    const [min, max] = stack === 'node' ? [9, 21] : [10, 30];
+    assert.ok(files >= min && files <= max, `${name} has ${files} files`);
     assert.equal(result.tasks.filter((t) => t.fixture === name).length, 2, `${name} has two tasks`);
+    assert.ok(result.tasks.filter((t) => t.fixture === name).every((t) => t.touches.every((id) => id.startsWith(`${stack}.`))), `${name}'s tasks touch ${stack} habits`);
   }
   for (const task of result.tasks) assert.ok(task.prompt.length > 20 && task.touches.length >= 3, task.id);
 });
@@ -133,12 +138,64 @@ test('hand-written runs are labelled, recorded runs say which model, and the rep
   assert.equal(result.modelRuns, result.runs.length - handWritten.length);
   const text = report(result);
   assert.match(text, result.modelRuns ? /runs were recorded from real sessions/ : /no run here was produced by a model/);
-  assert.match(text, /accuracy: \d+(\.\d)?% \(\d+ of 80 habit readings\)/);
+  assert.match(text, /\nvue +\d+(\.\d)?% +\d+ of 80\n/);
+  assert.match(text, /\nnode +\d+(\.\d)?% +\d+ of 42\n/);
+  assert.match(text, /accuracy: \d+(\.\d)?% \(\d+ of 122 habit readings; each stack must stay at 90 or above on its own\)/);
   assert.match(text, /score: \d+(\.\d)? \/ 100/);
 });
 
+test('Node.js fixtures are real projects: exact dependency versions, and tests that node:test runs', () => {
+  for (const { name } of result.fixtures.filter((f) => f.stack === 'node')) {
+    const pkg = readJson('fixtures', name, 'package.json');
+    for (const [dep, version] of Object.entries({ ...pkg.dependencies, ...pkg.devDependencies })) assert.match(version, /^\d+\.\d+\.\d+$/, `${name}: ${dep} is pinned`);
+    assert.match(pkg.scripts.test, /^node (?:--experimental-strip-types )?--test\b/, `${name} runs its tests with node:test`);
+  }
+});
+
+test('a Node.js fixture is read by scan-node, and a run on it is graded with the Node.js detectors', () => {
+  const split = result.fixtures.find((f) => f.name === 'node-orders-split');
+  const counts = Object.fromEntries(split.habits.map((h) => [h.id, h.counts]));
+  assert.deepEqual(counts['node.validation'], { schema: 2, manual: 2 });
+  assert.deepEqual(counts['node.error-handling'], { edge: 2, local: 2 });
+  assert.deepEqual(counts['node.logging'], { structured: 3, message: 2, console: 3 });
+  const profile = mergeScan(null, scanNode(join(EVAL, 'fixtures', 'node-api-layered')), '2026-01-01');
+  const handler = { path: 'src/routes/refunds.ts', src: "import { CreateRefund } from '../schemas.ts'\nexport function refundRoutes(refunds) {\n  return [{ handler: async (request) => {\n    try {\n      return { status: 201, body: await refunds.create(CreateRefund.parse(request.body)) }\n    } catch (error) {\n      return { status: 500, body: {} }\n    }\n  } }]\n}\n" };
+  const graded = gradeConformance([handler], profile, {});
+  assert.deepEqual(graded.habits.find((h) => h.id === 'node.error-handling'), { id: 'node.error-handling', expected: 'edge', followed: 0, against: ['local'], ok: false });
+  assert.ok(graded.habits.find((h) => h.id === 'node.validation').ok);
+});
+
+test('a Node.js run that only changed files is graded on the lines it added, and those lines do not decide the file\'s exports', () => {
+  // The first recorded Node.js feature (fastify-demo) added to four existing files and created none, so it had no conformance score.
+  const diff = [
+    'diff --git a/src/routes/api/tasks/index.ts b/src/routes/api/tasks/index.ts',
+    '--- a/src/routes/api/tasks/index.ts',
+    '+++ b/src/routes/api/tasks/index.ts',
+    '@@ -34,0 +35,3 @@',
+    "+  fastify.get('/stats', { schema: { querystring: QueryTaskStatsSchema } }, async function (request) {",
+    '+    return tasksRepository.countByStatus(request.query)',
+    '+  })',
+    'diff --git a/src/schemas/tasks.ts b/src/schemas/tasks.ts',
+    '--- a/src/schemas/tasks.ts',
+    '+++ b/src/schemas/tasks.ts',
+    '@@ -63,0 +64,1 @@',
+    '+export const QueryTaskStatsSchema = Type.Object({})',
+    '',
+  ].join('\n');
+  const added = addedLines(diff);
+  assert.deepEqual(added.map((f) => [f.path, f.src.split('\n').length - 1, f.added]), [['src/routes/api/tasks/index.ts', 3, true], ['src/schemas/tasks.ts', 1, true]]);
+  const profile = mergeScan(null, scanNode(join(EVAL, 'fixtures', 'node-orders-split')), '2026-01-01');
+  const exportsHabit = profile.habits.find((h) => h.id === 'node.export-style');
+  Object.assign(exportsHabit, { status: 'consistent', choice: 'default' });
+  const graded = gradeConformance(added, profile, {});
+  assert.equal(graded.habits.find((h) => h.id === 'node.export-style'), undefined);
+  // As a new file, the same named export is held to the repo's default export.
+  assert.deepEqual(gradeConformance([{ path: 'src/schemas/stats.ts', src: added[1].src }], profile, {}).habits.find((h) => h.id === 'node.export-style')?.against, ['named']);
+  assert.ok(run('real-node-fastify-demo-1-guess').conformance.habits.length >= 5);
+});
+
 test('fixtures are real projects: exact dependency versions, vitest configured, a test script', () => {
-  for (const { name } of result.fixtures) {
+  for (const { name } of result.fixtures.filter((f) => f.stack === 'vue')) {
     const pkg = readJson('fixtures', name, 'package.json');
     const versions = { ...pkg.dependencies, ...pkg.devDependencies };
     for (const [dep, version] of Object.entries(versions)) assert.match(version, /^\d+\.\d+\.\d+$/, `${name}: ${dep} is pinned`);

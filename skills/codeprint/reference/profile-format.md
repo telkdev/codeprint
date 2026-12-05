@@ -37,6 +37,8 @@
 
 | Field | Meaning |
 | --- | --- |
+| `stack` | The repo's main stack: `vue` or `node` (Vue when the repo has both). |
+| `stacks` | Only in a repo with more than one stack: each stack and its package folder, as `{ "vue": ".", "node": "server" }`. `profile.mjs open` uses it to tell which stack a planned file belongs to, and `conventions.md` puts the stack's name before each rule ("Node.js (server/): ..."). |
 | `budget` | Most questions per feature. Edit it to ask fewer. |
 | `claudeMdImport` | `unasked`, `added` or `declined`. The CLAUDE.md line is offered once, through `profile.mjs claude-md`. |
 | `habits[].title` | Plain language. Shown to the developer. |

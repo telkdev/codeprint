@@ -1,0 +1,9 @@
+{
+  "slug": "actual-sync-server",
+  "url": "https://github.com/actualbudget/actual",
+  "commit": "fe34284882eb7a5e6255df87e246ddc3fbac8598",
+  "licence": "MIT",
+  "heldOut": false,
+  "path": "packages/sync-server",
+  "note": "Scan only, and only the package folder packages/sync-server (the rest of the monorepo is the React front end and shared libraries). Shallow clone of the whole repo at the pinned commit; not installed, no features built."
+}

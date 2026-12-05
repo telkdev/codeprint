@@ -1,0 +1,8 @@
+{
+  "slug": "release-it",
+  "url": "https://github.com/release-it/release-it",
+  "commit": "0d9cb2f4a146194dc6a6d837183897b3dbc9f7ca",
+  "licence": "MIT",
+  "heldOut": true,
+  "note": "Scan only. Shallow clone at the pinned commit; not installed, no features built. A command-line tool, not a server: held out because it is the most unlike the other three, and labelled before anyone scored a scan."
+}

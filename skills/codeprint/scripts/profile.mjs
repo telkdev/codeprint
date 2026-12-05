@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Command line for the style profile. The logic lives in profile-core.mjs.
 //
-//   profile.mjs merge-scan --profile <file> --scan <file> [--write]
+//   profile.mjs detect     [--root <dir>]
+//   profile.mjs merge-scan --profile <file> --scan <file>[,<file>] [--write]
 //   profile.mjs apply      --profile <file> --answers <file> [--own <id=option,...>] [--edits <file>] [--feature <name>] [--write]
 //   profile.mjs render     --profile <file> [--out <file>] [--hint]
 //   profile.mjs show       --profile <file>
@@ -23,6 +24,11 @@
 // versions of profile.json from the git index, merges them (merge-profiles.mjs),
 // rewrites profile.json and conventions.md and stages both. `merge` is the same
 // merge as a git merge driver (%A %O %B), for teams that configure one.
+//
+// `detect` says which stack each package of the repo is (stacks.mjs detectStacks) and
+// prints the exact scan and merge-scan commands to run, so the stack is never judged
+// from package.json by eye. A repo with a Vue app and a Node.js server gets one scan
+// per package, both merged into the one profile (`merge-scan --scan a.json,b.json`).
 //
 // `uses` lists the files that show one option of a habit, over every file (not the
 // scan's sample): after a review changes a rule, the code written the old way.
@@ -71,11 +77,12 @@
 // adjusted by hand; it is checked the same way (cited, current, under the cap).
 
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
+import { basename, dirname, join, relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { CATALOG, READ_HABITS, scanVue } from './scan-vue.mjs';
+import { fileURLToPath } from 'node:url';
+import { CATALOG, READ_IDS, STACKS, detectStacks, stackFor, stackOfHabit } from './stacks.mjs';
 import { ANCHORS, excerpts, frontier, frontierReport, learnable } from './learn.mjs';
-import { loadDeps } from './stack-deps.mjs';
+import { loadStackDeps } from './stack-deps.mjs';
 import { applyEdits, conventionsCounts, editCap, knownStageLine, learnedLines, mergeScan, nothingAskedStageLine, planEdits, profileOverview, readStageLine, rememberStageLine, renderConventions, scanHint } from './profile-core.mjs';
 import { sayLine } from './say-line.mjs';
 import { disagreementLines, mergeProfiles } from './merge-profiles.mjs';
@@ -83,7 +90,8 @@ import { execFileSync } from 'node:child_process';
 import { openHabits, openReport } from './touches.mjs';
 
 const USAGE = `Usage:
-  profile.mjs merge-scan --profile <file> --scan <file> [--write]
+  profile.mjs detect     [--root <dir>]
+  profile.mjs merge-scan --profile <file> --scan <file>[,<file>] [--write]
   profile.mjs apply      --profile <file> --answers <file> [--own <id=option,...>] [--edits <file>] [--feature <name>] [--write]
   profile.mjs render     --profile <file> [--out <file>] [--hint] [--stage]
   profile.mjs show       --profile <file> [--stage]
@@ -97,8 +105,6 @@ const USAGE = `Usage:
   profile.mjs check      --profile <file> [--file CLAUDE.md]
   profile.mjs resolve    --profile <file>
   profile.mjs merge      --profile <ours> --base <file> --theirs <file> [--write]`;
-
-const READ_IDS = new Set(READ_HABITS.map((h) => h.id));
 
 /** .codeprint/ paths are relative to the repo root; from a subfolder they would point nowhere. */
 function checkRoot(paths) {
@@ -229,27 +235,31 @@ function claudeMd(values, profile) {
   }
 }
 
-// Where to look when no file shows a habit yet: files of the kind it would appear in.
-const SOURCE_HABITS = new Set(['vue.composable-extraction', 'vue.composable-state', 'vue.store-style', 'vue.state-library', 'vue.object-state', 'vue.async-style', 'vue.fetch-location', 'vue.loading-state', 'vue.error-reporting', 'vue.derived-state', 'vue.early-return', 'vue.comments', 'vue.auto-imports', 'vue.import-style']);
-const fallbackHabits = (id) => (id.startsWith('vue.test-') ? ['vue.test-naming'] : SOURCE_HABITS.has(id) ? ['vue.fetch-location', 'vue.async-style', 'vue.import-style'] : ['vue.component-api']);
+/** The folder a stack's package was scanned in ('.' for the profile's own stack). */
+const packageDir = (profile, stack) => profile?.stacks?.[stack] ?? '.';
+/** A path a scan listed, from the repo root: scan-vue lists paths inside its package folder, scan-node from the root. */
+const fromRoot = (profile, stack, path) => (stack === 'vue' && packageDir(profile, stack) !== '.' && !existsSync(path) ? join(packageDir(profile, stack), path).split('\\').join('/') : path);
+/** The default scan file for a habit's stack: tmp/scan.json for Vue, tmp/scan-<stack>.json for the others. */
+const defaultScan = (profilePath, id) => join(dirname(profilePath), 'tmp', stackFor(id).scanFile);
 
 /** Line ranges of the developer's own code that show a habit, for a learn question. */
 function printExcerpts(values, profile) {
   if (!profile) throw new Error(`no profile at ${values.profile}; run merge-scan first`);
   if (!values.habit) throw new Error('excerpt needs --habit');
-  const scanPath = values.scan ?? join(dirname(values.profile), 'tmp', 'scan.json');
+  const scanPath = values.scan ?? defaultScan(values.profile, values.habit);
+  const stack = stackFor(values.habit);
   // The scan lists example files for every option; the profile keeps only the leading one's.
-  const scan = existsSync(scanPath) ? readJson(scanPath, 'scan') : scanVue('.');
+  const scan = existsSync(scanPath) ? readJson(scanPath, 'scan') : stack.scan(packageDir(profile, stack.id));
   const examplesOf = (id) => {
     const found = scan.habits?.find((h) => h.id === id);
-    const fromScan = Object.entries(found?.examples ?? {}).flatMap(([option, paths]) => paths.map((path) => ({ path, option })));
+    const fromScan = Object.entries(found?.examples ?? {}).flatMap(([option, paths]) => paths.map((path) => ({ path: fromRoot(profile, stack.id, path), option })));
     const habit = profile.habits.find((h) => h.id === id);
-    const fromProfile = (habit?.evidence?.examples ?? []).map((path) => ({ path, option: habit.choice ?? undefined }));
+    const fromProfile = (habit?.evidence?.examples ?? []).map((path) => ({ path: fromRoot(profile, stack.id, path), option: habit.choice ?? undefined }));
     return [...fromScan, ...fromProfile];
   };
   let candidates = examplesOf(values.habit);
   const fallback = candidates.length === 0;
-  if (fallback) candidates = fallbackHabits(values.habit).flatMap((id) => examplesOf(id).map((c) => ({ path: c.path })));
+  if (fallback) candidates = stack.fallbackHabits(values.habit).flatMap((id) => examplesOf(id).map((c) => ({ path: c.path })));
   const seen = new Set();
   const files = candidates.filter((c) => !seen.has(c.path) && seen.add(c.path) && existsSync(c.path)).map((c) => ({ ...c, src: readFileSync(c.path, 'utf8') }));
   const found = excerpts(values.habit, files, { fallback });
@@ -293,8 +303,9 @@ function printUses(values, profile) {
     if (examples.length) out.push(`The files it was read from, which showed "${option.label}": ${examples.join(', ')}.`);
     out.push(`Read the files of the kind it lives in and find those that use "${option.label}". ${hint}`);
   } else {
-    const scan = scanVue('.', { maxFiles: ALL_FILES, examplesPerOption: ALL_FILES });
-    const files = scan.habits.find((h) => h.id === values.habit)?.examples?.[values.option] ?? [];
+    const stack = stackFor(values.habit);
+    const scan = stack.scan(packageDir(profile, stack.id), { maxFiles: ALL_FILES, examplesPerOption: ALL_FILES });
+    const files = (scan.habits.find((h) => h.id === values.habit)?.examples?.[values.option] ?? []).map((f) => fromRoot(profile, stack.id, f));
     out.push(files.length
       ? `${files.length} file${files.length === 1 ? ' uses' : 's use'} "${option.label}", by the scanner's count over all ${scan.files.scanned} files:`
       : `No file uses "${option.label}", by the scanner's count over all ${scan.files.scanned} files.`);
@@ -312,13 +323,13 @@ function printFrontier(values, profile) {
   const round = values.round === undefined ? 1 : Number(values.round);
   if (!Number.isInteger(round) || round < 1) throw new Error('--round must be 1, 2 or 3');
   const asked = (values.asked ?? '').split(',').map((s) => s.trim()).filter(Boolean);
-  const result = frontier(profile, loadDeps(), { round, asked, catalog: CATALOG });
+  const result = frontier(profile, loadStackDeps(profile), { round, asked, catalog: CATALOG });
   if (round === 1) save(join(dirname(values.profile), 'tmp', 'learn-start.json'), `${JSON.stringify(profile, null, 2)}\n`);
   process.stdout.write(frontierReport(result));
 }
 
 const MAX_EXAMPLE_LINES = 8;
-const LANG = { '.vue': 'vue', '.ts': 'ts', '.tsx': 'ts', '.js': 'js', '.jsx': 'js', '.mjs': 'js', '.css': 'css', '.scss': 'css', '.html': 'html' };
+const LANG = { '.vue': 'vue', '.ts': 'ts', '.tsx': 'ts', '.mts': 'ts', '.cts': 'ts', '.js': 'js', '.jsx': 'js', '.mjs': 'js', '.cjs': 'js', '.css': 'css', '.scss': 'css', '.html': 'html' };
 
 /** Copy lines from one of the developer's files into a habit's example. */
 function setExample(values, profile, date) {
@@ -366,8 +377,9 @@ function readHabit(values, profile) {
   const [top, topCount] = Object.entries(counts).sort((a, b) => b[1] - a[1])[0] ?? [];
   const rule = checkRule(values, topCount > 0 ? top : null);
   const examples = values.examples ? values.examples.split(',').map((f) => f.trim()).filter(Boolean) : [];
+  // The habit's own stack when codeprint knows it (a Node.js habit in a profile that also has Vue).
   return {
-    stack: profile.stack,
+    stack: STACKS[stackOfHabit(values.habit)] ? stackOfHabit(values.habit) : profile.stack,
     rule: rule && { option: top, text: rule },
     habits: [{ id: values.habit, title: values.title ?? known?.title ?? values.habit, options: options.map((o) => ({ ...o })), counts, examples: top ? { [top]: examples } : {} }],
   };
@@ -502,6 +514,42 @@ function mergeDriver(values, date) {
   if (values.write) process.stderr.write('codeprint: profile.json merged. Rebuild conventions.md: profile.mjs render --profile .codeprint/profile.json --out .codeprint/conventions.md\n');
 }
 
+// --- Which stack each package is ----------------------------------------------------
+
+// The folder as it was run from, not its real path: when the skill folder is reached through a link, the
+// printed commands must start with the same path as ${CLAUDE_SKILL_DIR}, or they fall outside allowed-tools.
+const SCRIPTS = process.argv[1] && basename(process.argv[1]) === 'profile.mjs' ? dirname(resolve(process.argv[1])) : dirname(fileURLToPath(import.meta.url));
+
+/** The stacks of the repo, per package folder, and the exact commands to scan them. */
+function detect(values) {
+  const root = values.root ?? '.';
+  const found = detectStacks(root);
+  const out = [];
+  const where = (dir) => (dir === '.' ? 'the repo root' : `${dir}/`);
+  const supported = [];
+  for (const p of found) {
+    if (STACKS[p.stack]) {
+      // One package per stack: the profile keeps one folder for each.
+      const first = !supported.some((s) => s.stack === p.stack);
+      out.push(`- ${STACKS[p.stack].name} in ${where(p.dir)} (${p.why})${first ? '' : `: not scanned, codeprint keeps one ${STACKS[p.stack].name} package per profile; it follows the rules of ${where(supported.find((s) => s.stack === p.stack).dir)}`}`);
+      if (first) supported.push(p);
+    } else if (p.stack === 'unsupported') out.push(`- ${p.why} in ${where(p.dir)}: not covered; Node.js habits are not asked there, only the general habits.`);
+    else out.push(`- ${p.why} in ${where(p.dir)}: not a stack codeprint knows; only the general habits there.`);
+  }
+  if (!supported.length) {
+    process.stdout.write(`${out.length ? `Found:\n${out.join('\n')}\n\n` : ''}No Vue 3 app or Node.js server or tool here. Say in one line that codeprint only knows Vue 3 and Node.js so far and use the general habits (reference/workflow.md, end). \`scan\` and \`learn\` stop here.\n`);
+    return;
+  }
+  const dirArg = (dir) => (root === '.' ? dir : join(root, dir));
+  const scans = supported.map((p) => ({ ...p, out: `.codeprint/tmp/${STACKS[p.stack].scanFile}` }));
+  out.unshift('Found:');
+  out.push('', `Run these from the repo root, one per Bash call:`);
+  for (const s of scans) out.push(`node "${join(SCRIPTS, STACKS[s.stack].scanner)}" ${dirArg(s.dir)} --out ${s.out}`);
+  out.push(`node "${join(SCRIPTS, 'profile.mjs')}" merge-scan --profile .codeprint/profile.json --scan ${scans.map((s) => s.out).join(',')} --write`);
+  if (scans.length > 1) out.push('', 'Each planned file follows its package: a .vue file is Vue; any other file follows the deepest package folder that holds it. One feature that touches both gets one set of questions.');
+  process.stdout.write(`${out.join('\n')}\n`);
+}
+
 function main(argv) {
   const { positionals, values } = parseArgs({
     args: argv,
@@ -527,6 +575,7 @@ function main(argv) {
       files: { type: 'string' },
       out: { type: 'string' },
       base: { type: 'string' },
+      root: { type: 'string' },
       theirs: { type: 'string' },
       hint: { type: 'boolean', default: false },
       stage: { type: 'boolean', default: false },
@@ -536,6 +585,7 @@ function main(argv) {
     },
   });
   const command = positionals[0];
+  if (command === 'detect') return detect(values);
   if (!values.profile) throw new Error(`--profile is required\n\n${USAGE}`);
   if (command !== 'merge-scan' && command !== 'merge') checkRoot([values.profile, values.answers, values.edits, values.out]);
   const date = values.date ?? new Date().toISOString().slice(0, 10);
@@ -565,7 +615,7 @@ function main(argv) {
     }
     save(values.out, text);
     const { rules, tentative, avoid } = conventionsCounts(profile);
-    const hint = values.hint ? scanHint(profile, { isOpen: learnable(profile, loadDeps(), CATALOG) }) : null;
+    const hint = values.hint ? scanHint(profile, { isOpen: learnable(profile, loadStackDeps(profile), CATALOG) }) : null;
     // --stage: after a feature that asked nothing (so `apply` did not run), the D line comes from here.
     process.stdout.write(`Saved ${values.out}: ${rules} rule${rules === 1 ? '' : 's'}, ${tentative} tentative${avoid ? `, ${avoid} to avoid` : ''}.\n${hint ? `${hint}\n` : ''}${values.stage ? sayLine(nothingAskedStageLine(profile)) : ''}`);
     return;
@@ -592,8 +642,10 @@ function main(argv) {
     next = withRule(mergeScan(existing, read, date, { partial: true }), values.habit, read.rule);
   } else {
     if (!values.scan) throw new Error('--scan is required for merge-scan');
-    scan = readJson(values.scan, 'scan');
-    next = mergeScan(existing, scan, date);
+    // One scan per package (profile.mjs detect lists them), merged in the order given.
+    scan = values.scan.split(',').map((p) => p.trim()).filter(Boolean).map((p) => readJson(p, 'scan'));
+    next = scan.reduce((profile, one) => mergeScan(profile, one, date), existing);
+    if (scan.length === 1) [scan] = scan;
   }
 
   const text = `${JSON.stringify(next, null, 2)}\n`;

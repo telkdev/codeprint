@@ -1,6 +1,6 @@
 # codeprint
 
-codeprint is a Claude Code plugin that teaches Claude your Vue code style by letting you pick between two versions of the code it is about to write.
+codeprint is a Claude Code plugin that teaches Claude your Vue or Node.js code style by letting you pick between two versions of the code it is about to write.
 
 **New here? Follow the [walkthrough](docs/guide.md)**: one real run on an open-source Vue app, from install to the sessions after, with every command and what it printed.
 
@@ -15,7 +15,7 @@ codeprint is a Claude Code plugin that teaches Claude your Vue code style by let
 
 ## Quick start
 
-In a Vue 3 repo, in Claude Code:
+In a Vue 3 or Node.js repo, in Claude Code:
 
 ```
 /plugin marketplace add telkdev/codeprint
@@ -103,6 +103,14 @@ In a Vue 3 repo:
 ```
 /codeprint:codeprint Add a saved-filters dropdown to the orders table
 ```
+
+In a Node.js repo:
+
+```
+/codeprint:codeprint Add GET /api/orders/stats with the number of orders in each status
+```
+
+In a repo with both (a Vue app and a server in their own packages), run it from the root; a feature that touches both gets one set of questions.
 
 The command is the plugin's name, then the skill's name. Other forms:
 
@@ -263,6 +271,35 @@ Twenty-nine, in [stacks/vue.md](skills/codeprint/stacks/vue.md). "Counted" means
 
 Most of these are never asked about in a given repo, because the repo answers them.
 
+## The Node.js habits it knows
+
+Eighteen, in [stacks/node.md](skills/codeprint/stacks/node.md), for HTTP servers on Express, Fastify, Koa or plain `node:http`, and for command-line tools. A package counts as Node.js when its `package.json` has a server framework, a `bin` field or `engines.node`, and no front-end framework. NestJS, and server routes inside Next.js or Nuxt, are left to the general habits.
+
+| Habit | Options | Found by |
+| --- | --- | --- |
+| How modules are loaded | ES modules, CommonJS | counted |
+| What a module exports | named exports, one default export | counted |
+| TypeScript, JSDoc types, or neither | TS, JSDoc, plain JS | counted |
+| How code is grouped | by layer, by feature | counted |
+| How much a route handler does | thin (calls a service), the logic in the handler | read |
+| Where database calls sit | route handler, service, data-access module | counted |
+| How a module gets what it depends on | passed in as arguments, imported directly | read |
+| How request input is checked | a schema at the edge, checks by hand | counted |
+| What a JSON response looks like | the resource itself, one envelope | read |
+| How a function reports failure | throw, return a result | read |
+| What gets thrown | the repo's own error classes, a plain `Error` | counted |
+| Where errors from handlers are caught | one handler at the edge, `try`/`catch` in each handler | counted |
+| How configuration is read | one config module, `process.env` where needed | counted |
+| How things are logged | logger with fields, logger with a message string, `console` | counted |
+| How async code is written | `async`/`await`, `.then()`, callbacks | counted |
+| Which test runner the tests use | `node:test`, Vitest, Jest, Mocha | counted |
+| Mocks or real collaborators in tests | mocks, real collaborators | counted |
+| Where tests live | next to the code, a test folder | counted |
+
+A repo with a Vue app and a Node.js server in separate packages gets both: each package is scanned in its own folder, and each planned file is asked about with the habits of the package it sits in.
+
+**What is behind the Node.js support, and what is not.** The scanner reads 91.1% of habits right (51 of 56) on four real projects labelled by hand (three Express and Fastify servers and one command-line tool), but three of those were used to find its fixes. On the one held out, release-it, the only command-line tool, it reads 11 of 14. One feature has been recorded end to end, twice, on one Fastify project. Not measured yet, so treat them as untested: Koa and Hono (detected and counted, but no Koa or Hono project has been scanned), plain `node:http` outside the fixtures, command-line tools beyond release-it, and a repo with both a Vue app and a Node.js server (covered by unit tests only, never by a recorded run). Numbers are in [How we measure it](#how-we-measure-it).
+
 ## Terminal-only mode
 
 Over SSH, in a cloud session, or anywhere a browser cannot be opened, the question script detects it, says so, and Claude asks the same questions in the terminal with the code shown as previews. You can force this with `--terminal`:
@@ -346,18 +383,28 @@ So the rules do change what Claude writes, where the repo pulls the other way, a
 
 Details for all of these are in [eval/README.md](eval/README.md#scan-writes-rules-and-the-next-session-040).
 
-**On fixtures.** Four small repos built to known conventions: 100% scan accuracy (80 of 80). They were written alongside the scanner, so treat that as a regression floor, not a claim about your repo.
+**On fixtures.** Four small Vue repos built to known conventions: 100% scan accuracy (80 of 80). Three small Node.js repos (a layered TypeScript API on `node:http`, a CommonJS Express app with split habits, a command-line tool): 42 of 42. The Node.js fixtures have not been through recorded feature runs yet. All were written alongside their scanner, so treat that as a regression floor, not a claim about your repo.
 
-Read the numbers for what they are. Each real-project scenario ran twice (once before the fixes, once after), which shows a direction, not a rate. The graders check rules, not whether a question was worth your time; the conformance grader sees only habits the scanner can count, and on real projects only new files, not lines added to existing ones. A feature run cost $0.70 to $1.40 with the default model; the mechanical stage B made runs about a third longer and costlier.
+**Node.js on real projects.** Four public projects, labelled by hand from the code before `scan-node.mjs` ran on them: [kutt](https://github.com/thedevs-network/kutt) (CommonJS Express), [fastify-demo](https://github.com/fastify/demo) (TypeScript Fastify), the sync server of [actual](https://github.com/actualbudget/actual) (TypeScript Express) and, held out, [release-it](https://github.com/release-it/release-it) (a command-line tool).
 
-**Tested with** Claude Code 2.1.334 and its default model, Node 22, Linux, 2026-12-02.
+| | Result |
+| --- | --- |
+| Scan accuracy, scanner as it was | 41 of 56 habit readings (73.2%) |
+| Scan accuracy after the fixes those misses led to | 51 of 56 (91.1%). The three projects used to find the fixes went from 30 to 40 of 42. The held-out one, release-it, read 11 of 14 before and after: the fixes did nothing for it. Its misses: type checking, folder layout and logging |
+| A feature on fastify-demo (`GET /api/tasks/stats`), recorded twice | Once on best guesses, once with two picks (thin handlers, queries in the repository). Both passed the type check and lint; the project's tests need MySQL and were not run. Questions 100, conformance 100 on both. With "thin" picked, the counting moved from the handler into the repository: the answer changed the code |
+
+One project and one task is a first check, not a rate. Details in [eval/README.md](eval/README.md#nodejs).
+
+Read the numbers for what they are. Each real-project scenario ran twice (once before the fixes, once after), which shows a direction, not a rate. The graders check rules, not whether a question was worth your time; the conformance grader sees only habits the scanner can count. On real Vue projects it sees only new files, not lines added to existing ones; on Node.js runs it also grades the lines added to existing files. A Vue feature run cost $0.70 to $1.40 with the default model, the two Node.js ones $1.46 and $1.65; the mechanical stage B made runs about a third longer and costlier.
+
+**Tested with** Claude Code 2.1.334 and its default model, Node 22, Linux, 2026-12-02 (Vue); Claude Code 2.1.337 and its default model, 2026-12-05 (Node.js).
 
 ## Roadmap
 
-- **Node.js** is next. There is a [stub](skills/codeprint/stacks/node.md) listing the habits it would cover; it is not usable yet.
+- **More Node.js evidence.** Recorded feature runs on the Node.js fixtures, more than one real Node.js feature, a Koa project, more command-line tools (the held-out one misses 3 of 14), and a recorded run on a repo with both a Vue app and a server.
 - API-module layering and object state near the 85% line in the scanner, the misses left on real projects.
 - More recorded runs per task, then tuning SKILL.md against the score.
-- React, after Node.js.
+- React.
 - A glossary of the project's own terms, and short records of architecture decisions, asked the same way as `learn` (left out of `learn` on purpose: it covers code style and where new files go).
 
 ## Design notes

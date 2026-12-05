@@ -1,0 +1,482 @@
+{
+  "tool": "codeprint scan-node",
+  "heuristic": true,
+  "note": "Regex counts, not a parser. Each count is the number of files showing that option; a file can count for more than one. Check a few example files before trusting a close call.",
+  "stack": "node",
+  "root": ".",
+  "detected": {
+    "node": null,
+    "type": null,
+    "framework": "express",
+    "typescript": false,
+    "tsModule": null,
+    "checkJs": false,
+    "schemaLibrary": "express-validator",
+    "logger": null,
+    "database": "knex",
+    "jest": false,
+    "mocha": false,
+    "vitest": false,
+    "bin": false,
+    "errorMiddleware": true
+  },
+  "files": {
+    "scanned": 56,
+    "handlers": 17,
+    "tests": 0,
+    "truncated": false
+  },
+  "habits": [
+    {
+      "id": "node.module-system",
+      "title": "How modules are loaded",
+      "options": [
+        {
+          "id": "esm",
+          "label": "ES modules",
+          "rule": "Write modules with import and export."
+        },
+        {
+          "id": "commonjs",
+          "label": "CommonJS",
+          "rule": "Write modules with require() and module.exports."
+        }
+      ],
+      "counts": {
+        "esm": 0,
+        "commonjs": 56
+      },
+      "examples": {
+        "esm": [],
+        "commonjs": [
+          "server/consts.js",
+          "server/cron.js",
+          "server/env.js"
+        ]
+      }
+    },
+    {
+      "id": "node.export-style",
+      "title": "What a module exports",
+      "options": [
+        {
+          "id": "named",
+          "label": "Named exports only",
+          "rule": "Export functions and values by name, with no default export."
+        },
+        {
+          "id": "default",
+          "label": "One default export",
+          "rule": "Give each module one default export."
+        }
+      ],
+      "counts": {
+        "named": 40,
+        "default": 13
+      },
+      "examples": {
+        "named": [
+          "server/consts.js",
+          "server/handlers/auth.handler.js",
+          "server/handlers/domains.handler.js"
+        ],
+        "default": [
+          "server/env.js",
+          "server/knex.js",
+          "server/mail/index.js"
+        ]
+      }
+    },
+    {
+      "id": "node.type-checking",
+      "title": "TypeScript, JSDoc types, or neither",
+      "options": [
+        {
+          "id": "ts",
+          "label": "TypeScript",
+          "rule": "Write new files in TypeScript."
+        },
+        {
+          "id": "jsdoc",
+          "label": "JavaScript with JSDoc types",
+          "rule": "Write JavaScript with JSDoc types (@param, @returns) on exported functions."
+        },
+        {
+          "id": "none",
+          "label": "Plain JavaScript",
+          "rule": "Write plain JavaScript without type annotations."
+        }
+      ],
+      "counts": {
+        "ts": 0,
+        "jsdoc": 5,
+        "none": 51
+      },
+      "examples": {
+        "ts": [],
+        "jsdoc": [
+          "server/migrations/20241103083933_user-roles.js",
+          "server/migrations/20241223062111_indexes.js",
+          "server/migrations/20241223103044_visits_user_id.js"
+        ],
+        "none": [
+          "server/consts.js",
+          "server/cron.js",
+          "server/env.js"
+        ]
+      }
+    },
+    {
+      "id": "node.folder-layout",
+      "title": "How code is grouped",
+      "options": [
+        {
+          "id": "by-layer",
+          "label": "Grouped by layer",
+          "rule": "Group files by layer, one folder per layer (routes, services, data access)."
+        },
+        {
+          "id": "by-feature",
+          "label": "Grouped by feature",
+          "rule": "Group files by feature, one folder per feature holding its routes, service and data access."
+        }
+      ],
+      "counts": {
+        "by-layer": 23,
+        "by-feature": 0
+      },
+      "examples": {
+        "by-layer": [
+          "server/handlers/auth.handler.js",
+          "server/handlers/domains.handler.js",
+          "server/handlers/helpers.handler.js"
+        ],
+        "by-feature": []
+      }
+    },
+    {
+      "id": "node.data-access",
+      "title": "Where database calls sit",
+      "options": [
+        {
+          "id": "handler",
+          "label": "In the route handler",
+          "rule": "Call the database from the route handler."
+        },
+        {
+          "id": "service",
+          "label": "In the service",
+          "rule": "Call the database from the service layer; handlers never touch it."
+        },
+        {
+          "id": "repository",
+          "label": "In a data-access module",
+          "rule": "Keep database calls in data-access modules (repositories); handlers and services call those."
+        }
+      ],
+      "counts": {
+        "handler": 0,
+        "service": 0,
+        "repository": 5
+      },
+      "examples": {
+        "handler": [],
+        "service": [],
+        "repository": [
+          "server/queries/domain.queries.js",
+          "server/queries/host.queries.js",
+          "server/queries/link.queries.js"
+        ]
+      }
+    },
+    {
+      "id": "node.validation",
+      "title": "How request input is checked",
+      "options": [
+        {
+          "id": "schema",
+          "label": "A schema at the edge",
+          "rule": "Validate request input with a schema before it reaches the logic."
+        },
+        {
+          "id": "manual",
+          "label": "Checks by hand",
+          "rule": "Check request input by hand in the handler and answer 400 when it is wrong."
+        }
+      ],
+      "counts": {
+        "schema": 6,
+        "manual": 0
+      },
+      "examples": {
+        "schema": [
+          "server/handlers/helpers.handler.js",
+          "server/handlers/validators.handler.js",
+          "server/routes/auth.routes.js"
+        ],
+        "manual": []
+      }
+    },
+    {
+      "id": "node.error-classes",
+      "title": "What gets thrown",
+      "options": [
+        {
+          "id": "custom",
+          "label": "The repo's own error classes",
+          "rule": "Throw named error classes that say what failed, not a bare Error."
+        },
+        {
+          "id": "plain",
+          "label": "A plain Error with a message",
+          "rule": "Throw a plain Error with a message."
+        }
+      ],
+      "counts": {
+        "custom": 9,
+        "plain": 4
+      },
+      "examples": {
+        "custom": [
+          "server/handlers/auth.handler.js",
+          "server/handlers/domains.handler.js",
+          "server/handlers/helpers.handler.js"
+        ],
+        "plain": [
+          "server/mail/mail.js",
+          "server/passport.js",
+          "server/utils/knex.js"
+        ]
+      }
+    },
+    {
+      "id": "node.error-handling",
+      "title": "Where errors from handlers are caught",
+      "options": [
+        {
+          "id": "edge",
+          "label": "One handler at the edge",
+          "rule": "Let errors from handlers reach the one error handler instead of catching them in each handler."
+        },
+        {
+          "id": "local",
+          "label": "try/catch in each handler",
+          "rule": "Catch errors in each handler and send the error response there."
+        }
+      ],
+      "counts": {
+        "edge": 7,
+        "local": 0
+      },
+      "examples": {
+        "edge": [
+          "server/handlers/auth.handler.js",
+          "server/handlers/domains.handler.js",
+          "server/handlers/helpers.handler.js"
+        ],
+        "local": []
+      }
+    },
+    {
+      "id": "node.config-access",
+      "title": "How configuration is read",
+      "options": [
+        {
+          "id": "config-module",
+          "label": "One config module",
+          "rule": "Read configuration from the config module; only that module reads process.env."
+        },
+        {
+          "id": "process-env",
+          "label": "process.env where needed",
+          "rule": "Read process.env where the value is needed."
+        }
+      ],
+      "counts": {
+        "config-module": 25,
+        "process-env": 1
+      },
+      "examples": {
+        "config-module": [
+          "server/handlers/auth.handler.js",
+          "server/handlers/domains.handler.js",
+          "server/handlers/helpers.handler.js"
+        ],
+        "process-env": [
+          "server/migrations/20241103083933_user-roles.js"
+        ]
+      }
+    },
+    {
+      "id": "node.logging",
+      "title": "How things are logged",
+      "options": [
+        {
+          "id": "structured",
+          "label": "Logger with fields",
+          "rule": "Log through the logger, with the details as fields of an object rather than inside the message."
+        },
+        {
+          "id": "message",
+          "label": "Logger with a message string",
+          "rule": "Log through the logger, with the details written into the message."
+        },
+        {
+          "id": "console",
+          "label": "console",
+          "rule": "Log with console."
+        }
+      ],
+      "counts": {
+        "structured": 0,
+        "message": 0,
+        "console": 6
+      },
+      "examples": {
+        "structured": [],
+        "message": [],
+        "console": [
+          "server/handlers/auth.handler.js",
+          "server/handlers/helpers.handler.js",
+          "server/migrations/20241223103044_visits_user_id.js"
+        ]
+      }
+    },
+    {
+      "id": "node.async-style",
+      "title": "How async code is written",
+      "options": [
+        {
+          "id": "async-await",
+          "label": "async/await",
+          "rule": "Write async code with async and await."
+        },
+        {
+          "id": "then",
+          "label": "Promise chains",
+          "rule": "Write async code with .then() chains."
+        },
+        {
+          "id": "callback",
+          "label": "Node-style callbacks",
+          "rule": "Write async code with Node-style callbacks (error first)."
+        }
+      ],
+      "counts": {
+        "async-await": 32,
+        "then": 0,
+        "callback": 2
+      },
+      "examples": {
+        "async-await": [
+          "server/handlers/auth.handler.js",
+          "server/handlers/domains.handler.js",
+          "server/handlers/helpers.handler.js"
+        ],
+        "then": [],
+        "callback": [
+          "server/handlers/auth.handler.js",
+          "server/utils/utils.js"
+        ]
+      }
+    },
+    {
+      "id": "node.test-runner",
+      "title": "Which test runner the tests use",
+      "options": [
+        {
+          "id": "node-test",
+          "label": "node:test",
+          "rule": "Write tests for node:test, with node:assert."
+        },
+        {
+          "id": "vitest",
+          "label": "Vitest",
+          "rule": "Write tests for Vitest."
+        },
+        {
+          "id": "jest",
+          "label": "Jest",
+          "rule": "Write tests for Jest."
+        },
+        {
+          "id": "mocha",
+          "label": "Mocha",
+          "rule": "Write tests for Mocha."
+        }
+      ],
+      "counts": {
+        "node-test": 0,
+        "vitest": 0,
+        "jest": 0,
+        "mocha": 0
+      },
+      "examples": {
+        "node-test": [],
+        "vitest": [],
+        "jest": [],
+        "mocha": []
+      }
+    },
+    {
+      "id": "node.test-doubles",
+      "title": "Mocks or real collaborators in tests",
+      "options": [
+        {
+          "id": "mocks",
+          "label": "Mock the collaborators",
+          "rule": "In tests, replace collaborators with mocks and check the calls made to them."
+        },
+        {
+          "id": "real",
+          "label": "Real collaborators",
+          "rule": "In tests, use real collaborators (the app itself, a test database, in-memory fakes) instead of mocking modules."
+        }
+      ],
+      "counts": {
+        "mocks": 0,
+        "real": 0
+      },
+      "examples": {
+        "mocks": [],
+        "real": []
+      }
+    },
+    {
+      "id": "node.test-location",
+      "title": "Where tests live",
+      "options": [
+        {
+          "id": "colocated",
+          "label": "Next to the code",
+          "rule": "Put each test file next to the file it tests."
+        },
+        {
+          "id": "separate",
+          "label": "A test folder",
+          "rule": "Put tests in the separate top-level test folder."
+        }
+      ],
+      "counts": {
+        "colocated": 0,
+        "separate": 0
+      },
+      "examples": {
+        "colocated": [],
+        "separate": []
+      }
+    }
+  ],
+  "signals": {
+    "handlerFiles": 17,
+    "handlerLines": 169,
+    "handlersImportingServices": 0,
+    "throwStatements": 59,
+    "resultReturns": 0,
+    "tryCatch": 8,
+    "jsdocBlocks": 12,
+    "commentLines": 177,
+    "codeLines": 5310
+  },
+  "commit": "029da42b2459693681886665589fd9512d6b473c"
+}

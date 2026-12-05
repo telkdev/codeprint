@@ -1,0 +1,15 @@
+{
+  "id": "node-orders-split-1",
+  "fixture": "node-orders-split",
+  "prompt": "Add a way to cancel an order: POST /orders/:id/cancel, refused when the order is already paid.",
+  "touches": [
+    "node.handler-shape",
+    "node.data-access",
+    "node.validation",
+    "node.response-shape",
+    "node.error-handling",
+    "node.error-classes",
+    "node.logging",
+    "node.export-style"
+  ]
+}

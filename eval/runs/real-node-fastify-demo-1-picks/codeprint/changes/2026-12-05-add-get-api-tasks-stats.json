@@ -1,0 +1,77 @@
+{
+  "date": "2026-12-05",
+  "feature": "Add GET /api/tasks/stats",
+  "cap": 6,
+  "edits": [
+    {
+      "op": "replace",
+      "habitId": "node.handler-shape",
+      "before": {
+        "status": "split",
+        "choice": "fat",
+        "confidence": 0.33
+      },
+      "after": {
+        "status": "confirmed",
+        "choice": "thin",
+        "confidence": 0.8
+      },
+      "reason": "chose \"Thin handlers that call a service\" over the best guess \"The logic lives in the handler\"",
+      "sourceAnswerId": "q1"
+    },
+    {
+      "op": "replace",
+      "habitId": "node.data-access",
+      "before": {
+        "status": "silent",
+        "choice": "repository",
+        "confidence": 0.2
+      },
+      "after": {
+        "status": "confirmed",
+        "choice": "repository",
+        "confidence": 0.8
+      },
+      "reason": "chose \"In a data-access module\" (the best guess)",
+      "sourceAnswerId": "q2"
+    },
+    {
+      "op": "replace",
+      "habitId": "node.dependency-passing",
+      "before": {
+        "status": "silent",
+        "choice": "injected",
+        "confidence": 0.2
+      },
+      "after": {
+        "status": "guessed",
+        "choice": "injected",
+        "confidence": 0.3
+      },
+      "reason": "not answered; went with best guess \"Passed in as arguments\"",
+      "sourceAnswerId": "q3"
+    },
+    {
+      "op": "replace",
+      "habitId": "node.test-doubles",
+      "before": {
+        "status": "split",
+        "choice": "real",
+        "confidence": 0.36
+      },
+      "after": {
+        "status": "guessed",
+        "choice": "real",
+        "confidence": 0.36
+      },
+      "reason": "not answered; went with best guess \"Real collaborators\"",
+      "sourceAnswerId": "q4"
+    }
+  ],
+  "learned": [
+    "Now sure: keep route handlers thin: read the request, call a service, send the response.",
+    "Now sure: keep database calls in data-access modules (repositories); services call those.",
+    "Best guess for now: a repository is a factory that takes the Fastify instance, registered with fastify-plugin and decorated onto fastify; routes take it from fastify. Not confirmed.",
+    "Best guess for now: in tests, use real collaborators (the app itself, a test database, in-memory fakes) instead of mocking modules. Not confirmed."
+  ]
+}

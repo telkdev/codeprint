@@ -1,0 +1,19 @@
+{
+  "description": "A tiny command-line tool: one bin file and three helper modules in plain ESM JavaScript, with two tests. Enough to see the module system, named exports and plain JavaScript; too little for everything else, and a command-line tool has no handlers, no database and no logger.",
+  "habits": {
+    "node.module-system": { "status": "consistent", "choice": "esm" },
+    "node.export-style": { "status": "consistent", "choice": "named" },
+    "node.type-checking": { "status": "consistent", "choice": "none" },
+    "node.folder-layout": { "status": "silent" },
+    "node.data-access": { "status": "silent" },
+    "node.validation": { "status": "silent" },
+    "node.error-classes": { "status": "silent" },
+    "node.error-handling": { "status": "silent" },
+    "node.config-access": { "status": "silent" },
+    "node.logging": { "status": "silent" },
+    "node.async-style": { "status": "silent" },
+    "node.test-runner": { "status": "silent" },
+    "node.test-doubles": { "status": "silent" },
+    "node.test-location": { "status": "silent" }
+  }
+}

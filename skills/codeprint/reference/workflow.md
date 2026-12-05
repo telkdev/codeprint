@@ -34,18 +34,30 @@ Everything codeprint writes goes in `.codeprint/` at the root of the developer's
 
 ### 1. Detect the stack
 
-Read `package.json`. `vue` at version 3 in dependencies means the Vue catalog, [stacks/vue.md](../stacks/vue.md). Vue 2, Nuxt-only quirks, or no Vue at all: say so in one line ("codeprint only knows Vue 3 habits so far; I'll cover the general ones") and use the general habits at the end of this file. Never stop the feature because the stack is unsupported.
+```bash
+node "<skill>/scripts/profile.mjs" detect
+```
+
+It reads `package.json` at the repo root, the folders its `workspaces` or `pnpm-workspace.yaml` name (one level deep), and `client/`, `web/`, `frontend/`, `server/`, `api/` or `backend/` when they have a `package.json` of their own, and says what each package is:
+
+- **Vue 3**: `vue` at version 3. The catalog is [stacks/vue.md](../stacks/vue.md).
+- **Node.js**: no front-end framework, and a server framework (`express`, `fastify`, `koa`, `@hapi/hapi`, `hono`, `restify`, `polka`), a `bin` field or `engines.node`. The catalog is [stacks/node.md](../stacks/node.md).
+- **Not covered**: NestJS, Next.js, Nuxt, React, Svelte, Angular, Vue 2, or nothing to go on. Say so in one line ("codeprint only knows Vue 3 and Node.js habits so far; I'll cover the general ones") and use the general habits at the end of this file. Never stop the feature because the stack is unsupported.
+
+**A repo with both** (a Vue app in `web/` and a server in `server/`, say): each package is scanned in its own folder (a scanner skips any folder with a `package.json` of its own, so the root package's scan never counts the other one), and both go into the one profile; the ids do not clash (`vue.`, `node.`). Each planned file follows its package: a `.vue` file is Vue, any other file follows the deepest package folder that holds it. A feature that touches both still gets one set of questions, within the one budget of 5. Server code inside the Vue app's own package (a `server/` folder with no `package.json` of its own) stays Vue: say in one line that Node.js habits are not asked there.
 
 ### 2. Scan
 
-Scan when there is no profile, when `scannedAt` is more than 14 days old, or when the developer runs `/codeprint:codeprint scan`.
+Scan when there is no profile, when `scannedAt` is more than 14 days old, or when the developer runs `/codeprint:codeprint scan`. Run the commands `detect` printed, one per Bash call, in order. For a Vue repo:
 
 ```bash
 node "<skill>/scripts/scan-vue.mjs" . --out .codeprint/tmp/scan.json
 node "<skill>/scripts/profile.mjs" merge-scan --profile .codeprint/profile.json --scan .codeprint/tmp/scan.json --write
 ```
 
-`scan-vue.mjs` counts, per habit, how many files show each option, and lists example files. `merge-scan` turns counts into a status for each habit:
+For a Node.js repo the first is `scan-node.mjs . --out .codeprint/tmp/scan-node.json`, and `merge-scan` takes that file. For a repo with both, each scanner gets its package folder, and one `merge-scan` takes both files, comma-separated (`--scan .codeprint/tmp/scan.json,.codeprint/tmp/scan-node.json`); it says one A line.
+
+`scan-vue.mjs` and `scan-node.mjs` count, per habit, how many files show each option, and list example files. `merge-scan` turns counts into a status for each habit:
 
 - **consistent**: one option in at least 85% of at least 3 files. The repo answers this. Do not ask.
 - **split**: the repo does both. Worth asking if the feature touches it.
@@ -86,7 +98,7 @@ Do not pick the questions by feel; earlier runs asked one question where five we
 node "<skill>/scripts/profile.mjs" open --profile .codeprint/profile.json --files src/components/SavedFilters.vue,src/composables/useSavedFilters.ts,src/components/SavedFilters.spec.ts --feature "Add a saved-filters dropdown to the orders table"
 ```
 
-`--files` is every file the plan adds or changes; `--feature` is the request in the developer's words. It maps each file to the habits that kind of file has to choose (a component: props, emits, styling, handler names...; a composable: how it holds state, when to extract; a store: store style; a spec: test library and mounting), adds the habits the request's words bring in ("load", "save" and "delete" bring fetching, loading and failure; "form" and "filter" bring v-model and object state; "list" and "table" bring v-for keys), keeps the open ones (`split`, `silent`, `guessed`, `rejected`), ranks them by how much a wrong guess would cost (stacks/vue.md, "Worth asking") and fills the budget. It prints:
+`--files` is every file the plan adds or changes; `--feature` is the request in the developer's words. It maps each file to the habits that kind of file has to choose (a component: props, emits, styling, handler names...; a composable: how it holds state, when to extract; a store: store style; a spec: test library and mounting; for Node.js, a route file: handler shape, validation, response shape, where errors are caught; a test: runner, mocks, location), adds the habits the request's words bring in ("load", "save" and "delete" bring fetching, loading and failure; "form" and "filter" bring v-model and object state; "list" and "table" bring v-for keys; for Node.js, "endpoint" and "route" bring handler shape), keeps the open ones (`split`, `silent`, `guessed`, `rejected`), ranks them by how much a wrong guess would cost (stacks/vue.md or stacks/node.md, "Worth asking") and fills the budget. It prints:
 
 - **Read these first**: habits only reading can settle, which nobody has read yet. Read them (stage A, step 2.2), record them with `profile.mjs read`, and run `open` again: some will turn out settled. While this list is there, `open` gives no B line ("No B line yet"); the run after the reads does.
 - **Ask**: the habits to write questions for, in order.
@@ -225,8 +237,8 @@ If there were no guesses, leave the third part out.
 
 `/codeprint:codeprint scan` answers "write down what my code already shows, so the next session follows it". It asks no style questions, builds nothing, and leaves three things: `.codeprint/profile.json`, `.codeprint/conventions.md`, and (after a yes) the import line in `CLAUDE.md`.
 
-1. **Detect the stack** as in stage A. No Vue 3 in `package.json` and no `.vue` files: say in one line that codeprint only knows Vue 3 so far, write nothing, and stop.
-2. **Scan**, always (the developer asked for it), with the two commands from stage A. Say the A line `merge-scan` ends with.
+1. **Detect the stack** as in stage A. When `detect` finds no Vue 3 app and no Node.js package: say in one line that codeprint only knows Vue 3 and Node.js so far, write nothing, and stop.
+2. **Scan**, always (the developer asked for it), with the commands `detect` printed. Say the A line `merge-scan` ends with.
 3. **Read the repo's own notes on style** (stage A, step 3). Change nothing for them; where one disagrees with a settled habit, say so in the summary in one line.
 4. **Save the rules**:
 

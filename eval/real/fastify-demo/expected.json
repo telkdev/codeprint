@@ -1,0 +1,78 @@
+{
+  "description": "Task API on Fastify 5. TypeScript ESM, routes/ + plugins/ + schemas/ by layer, TypeBox route schemas, repositories as Fastify decorators built from the instance, setErrorHandler at the edge, @fastify/env for config, pino through fastify.log, node:test against the real app in test/.",
+  "writtenBy": "hand, from reading the source before the scanner was run on it",
+  "habits": {
+    "node.module-system": {
+      "status": "consistent",
+      "choice": "esm"
+    },
+    "node.export-style": {
+      "status": "consistent",
+      "choice": "default"
+    },
+    "node.type-checking": {
+      "status": "consistent",
+      "choice": "ts"
+    },
+    "node.folder-layout": {
+      "status": "consistent",
+      "choice": "by-layer"
+    },
+    "node.data-access": {
+      "status": "consistent",
+      "choice": "repository"
+    },
+    "node.validation": {
+      "status": "consistent",
+      "choice": "schema"
+    },
+    "node.error-classes": {
+      "status": "consistent",
+      "choice": "plain"
+    },
+    "node.error-handling": {
+      "status": "consistent",
+      "choice": "edge"
+    },
+    "node.config-access": {
+      "status": "consistent",
+      "choice": "config-module"
+    },
+    "node.logging": {
+      "status": "split"
+    },
+    "node.async-style": {
+      "status": "consistent",
+      "choice": "async-await"
+    },
+    "node.test-runner": {
+      "status": "consistent",
+      "choice": "node-test"
+    },
+    "node.test-doubles": {
+      "status": "split"
+    },
+    "node.test-location": {
+      "status": "consistent",
+      "choice": "separate"
+    }
+  },
+  "read": {
+    "node.handler-shape": {
+      "status": "consistent",
+      "choice": "fat"
+    },
+    "node.dependency-passing": {
+      "status": "consistent",
+      "choice": "injected"
+    },
+    "node.response-shape": {
+      "status": "consistent",
+      "choice": "bare"
+    },
+    "node.error-signalling": {
+      "status": "consistent",
+      "choice": "result"
+    }
+  }
+}

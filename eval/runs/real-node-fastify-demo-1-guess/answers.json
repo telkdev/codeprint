@@ -1,0 +1,57 @@
+{
+  "feature": "GET /api/tasks/stats: task counts per status",
+  "status": "submitted",
+  "elapsedSeconds": 0,
+  "answers": [
+    {
+      "id": "q1",
+      "habitId": "node.handler-shape",
+      "trait": "how much a route handler does",
+      "kind": "pick",
+      "source": "guess",
+      "choice": 0,
+      "value": "fat",
+      "label": "The handler builds the counts",
+      "guess": {
+        "choice": 0,
+        "value": "fat",
+        "label": "The handler builds the counts"
+      }
+    },
+    {
+      "id": "q2",
+      "habitId": "node.data-access",
+      "trait": "where database calls sit",
+      "kind": "pick",
+      "source": "guess",
+      "choice": 0,
+      "value": "repository",
+      "label": "In tasksRepository",
+      "guess": {
+        "choice": 0,
+        "value": "repository",
+        "label": "In tasksRepository"
+      }
+    },
+    {
+      "id": "q3",
+      "habitId": "node.test-doubles",
+      "trait": "mocks or real collaborators in tests",
+      "kind": "pick",
+      "source": "guess",
+      "choice": 0,
+      "value": "real",
+      "label": "Real database: insert tasks, then call the endpoint",
+      "guess": {
+        "choice": 0,
+        "value": "real",
+        "label": "Real database: insert tasks, then call the endpoint"
+      }
+    }
+  ],
+  "guessed": [
+    "q1",
+    "q2",
+    "q3"
+  ]
+}

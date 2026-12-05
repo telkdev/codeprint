@@ -1,0 +1,80 @@
+{
+  "feature": "GET /api/tasks/stats: task counts per status",
+  "budget": 5,
+  "questions": [
+    {
+      "id": "q1",
+      "habitId": "node.handler-shape",
+      "title": "Should the stats handler build the per-status counts itself, or get them ready-made from the repository?",
+      "why": "Your code does both: the tasks routes mostly call the repository and return, while the users and auth handlers do their own steps (2 of 3 route files).",
+      "affects": "Decides whether filling in a 0 for statuses with no tasks happens in the route handler or in tasksRepository.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "The handler builds the counts",
+          "value": "fat",
+          "lang": "ts",
+          "code": "async function (request) {\n  const rows = await tasksRepository.countByStatus(request.query)\n\n  const stats = Object.fromEntries(\n    Object.values(TaskStatusEnum).map((status) => [status, 0])\n  ) as TaskStats\n  for (const { status, count } of rows) {\n    stats[status] = Number(count)\n  }\n\n  return stats\n}",
+          "note": "countByStatus returns the raw grouped rows."
+        },
+        {
+          "label": "The repository returns the counts ready to send",
+          "value": "thin",
+          "lang": "ts",
+          "code": "async function (request) {\n  const stats = await tasksRepository.countByStatus(request.query)\n\n\n\n\n\n\n\n\n  return stats\n}",
+          "note": "countByStatus fills in every status, the handler just returns it."
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "how much a route handler does"
+    },
+    {
+      "id": "q2",
+      "habitId": "node.data-access",
+      "title": "Where should the count-by-status query live?",
+      "why": "Too few examples to tell: the two files with queries are both repositories (tasks-repository.ts, users-repository.ts), and no route queries knex directly except to open a transaction.",
+      "affects": "Decides whether tasksRepository gets a new countByStatus method or the route queries fastify.knex itself.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "In tasksRepository",
+          "value": "repository",
+          "lang": "ts",
+          "code": "// src/plugins/app/tasks/tasks-repository.ts\nasync countByStatus (q: TaskStatsQuery) {\n  const query = knex<Task>('tasks')\n    .select('status')\n    .count('* as count')\n    .groupBy('status')\n\n  if (q.assigned_user_id !== undefined) {\n    query.where({ assigned_user_id: q.assigned_user_id })\n  }\n\n  return query\n}"
+        },
+        {
+          "label": "In the route handler",
+          "value": "handler",
+          "lang": "ts",
+          "code": "// src/routes/api/tasks/index.ts\nasync function (request) {\n  const query = fastify.knex<Task>('tasks')\n    .select('status')\n    .count('* as count')\n    .groupBy('status')\n\n  if (request.query.assigned_user_id !== undefined) {\n    query.where({ assigned_user_id: request.query.assigned_user_id })\n  }\n\n  const rows = await query"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "where database calls sit"
+    },
+    {
+      "id": "q3",
+      "habitId": "node.test-doubles",
+      "title": "How should the stats test get its data?",
+      "why": "Your code does both: 8 test files run against the real database, 3 use mocks.",
+      "affects": "Decides whether the new test inserts tasks with knex and counts them for real, or replaces tasksRepository.countByStatus with a mock.",
+      "kind": "pick",
+      "options": [
+        {
+          "label": "Real database: insert tasks, then call the endpoint",
+          "value": "real",
+          "lang": "ts",
+          "code": "it('should count tasks per status for one assigned user', async (t) => {\n  app = await build(t)\n  await createTask(app, { name: 'Stats 1', author_id: userId, assigned_user_id: userId, status: TaskStatusEnum.New })\n  await createTask(app, { name: 'Stats 2', author_id: userId, assigned_user_id: userId, status: TaskStatusEnum.New })\n\n  const res = await app.injectWithLogin('basic@example.com', {\n    method: 'GET',\n    url: '/api/tasks/stats',\n    query: { assigned_user_id: userId.toString() }\n  })\n\n  assert.strictEqual(res.statusCode, 200)\n  assert.strictEqual(JSON.parse(res.payload).new, 2)\n})"
+        },
+        {
+          "label": "Mock the repository method",
+          "value": "mocks",
+          "lang": "ts",
+          "code": "it('should count tasks per status for one assigned user', async (t) => {\n  app = await build(t)\n  t.mock.method(app.tasksRepository, 'countByStatus', async () => [{ status: 'new', count: 2 }])\n\n\n  const res = await app.injectWithLogin('basic@example.com', {\n    method: 'GET',\n    url: '/api/tasks/stats',\n    query: { assigned_user_id: userId.toString() }\n  })\n\n  assert.strictEqual(res.statusCode, 200)\n  assert.strictEqual(JSON.parse(res.payload).new, 2)\n})"
+        }
+      ],
+      "guess": 0,
+      "traitRevealed": "mocks or real collaborators in tests"
+    }
+  ]
+}

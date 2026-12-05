@@ -1,0 +1,5 @@
+{
+  "node.handler-shape": "thin",
+  "node.data-access": "repository",
+  "*": "guess"
+}

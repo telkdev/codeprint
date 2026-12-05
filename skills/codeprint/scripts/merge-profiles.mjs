@@ -115,6 +115,8 @@ export function mergeProfiles(base, ours, theirs, { date }) {
   }
 
   const claude = [ours.claudeMdImport, theirs.claudeMdImport];
+  // A package of another stack scanned on either branch stays in the profile.
+  const stacks = ours.stacks || theirs.stacks ? { ...theirs.stacks, ...ours.stacks } : null;
   const profile = {
     ...ours,
     version: Math.max(ours.version ?? 1, theirs.version ?? 1),
@@ -122,6 +124,7 @@ export function mergeProfiles(base, ours, theirs, { date }) {
     scannedAt: maxDate(ours.scannedAt, theirs.scannedAt),
     budget: pick(base, ours, theirs, 'budget'),
     claudeMdImport: claude.includes('added') ? 'added' : pick(base, ours, theirs, 'claudeMdImport'),
+    ...(stacks ? { stacks } : {}),
     habits,
   };
   return { profile, disagreements };

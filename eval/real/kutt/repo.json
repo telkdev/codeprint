@@ -1,0 +1,8 @@
+{
+  "slug": "kutt",
+  "url": "https://github.com/thedevs-network/kutt",
+  "commit": "029da42b2459693681886665589fd9512d6b473c",
+  "licence": "MIT",
+  "heldOut": false,
+  "note": "Scan only. Shallow clone at the pinned commit; not installed, no features built. The Node.js code is server/ plus knexfile.js; static/scripts/ is browser code for the server-rendered pages."
+}
